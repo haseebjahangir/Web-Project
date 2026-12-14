@@ -1,0 +1,321 @@
+// FoodLoop database schema.
+// All timestamps are stored in UTC (timestamptz). Each listing also stores the
+// provider's IANA time zone so the UI can show times in the listing's local time.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  RECIPIENT
+  ORGANIZATION
+  PROVIDER
+  VOLUNTEER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ListingMode {
+  DONATION // free; verified organizations get first claim
+  RESCUE_DEAL // at least 50% off, paid in cash at pickup
+}
+
+enum ListingStatus {
+  DRAFT // posted by a template, waiting for the provider to publish
+  ACTIVE // open for requests
+  PAUSED // hidden after "food not there" reports, provider can resume
+  CLOSED // provider marked "all gone" or everything was handed over
+  EXPIRED // deadline passed
+  REMOVED // provider deleted it
+}
+
+enum ReservationStatus {
+  QUEUED // waiting for the fair-share window to close
+  HELD // portions set aside, requester must confirm pickup
+  CONFIRMED // requester confirmed, waiting for handover
+  COLLECTED // both sides confirmed the handover
+  CANCELLED // requester or provider cancelled
+  EXPIRED // hold ran out before confirmation
+  REJECTED // lost in fair-share allocation or listing closed
+  NO_SHOW // confirmed but never collected
+}
+
+enum TaskStatus {
+  OPEN
+  ACCEPTED
+  PICKED_UP
+  DELIVERED
+  CANCELLED
+}
+
+enum ReportType {
+  NOT_AVAILABLE
+  MISDESCRIBED
+  SPOILED
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         Role
+  status       UserStatus @default(ACTIVE)
+  phone        String?
+  area         String?
+  // Set when the user reaches 3 no-shows in 30 days (7-day block).
+  blockedUntil DateTime?  @db.Timestamptz(3)
+  // No-shows before this time no longer count as strikes (cleared by an admin).
+  strikesClearedAt DateTime? @db.Timestamptz(3)
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+
+  provider      FoodProvider?
+  organization  Organization?
+  volunteer     Volunteer?
+  reservations  Reservation[]
+  reports       FeedbackReport[] @relation("reporter")
+  resolved      FeedbackReport[] @relation("resolver")
+  notifications Notification[]
+  auditLogs     AuditLog[]
+}
+
+model FoodProvider {
+  id                 Int                @id @default(autoincrement())
+  userId             Int                @unique
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessName       String
+  businessType       String
+  address            String
+  area               String
+  timezone           String             @default("Asia/Karachi")
+  verificationStatus VerificationStatus @default(PENDING)
+  verifiedAt         DateTime?          @db.Timestamptz(3)
+  rejectionReason    String?
+
+  listings  FoodListing[]
+  schedules SurplusSchedule[]
+}
+
+model Organization {
+  id                 Int                @id @default(autoincrement())
+  userId             Int                @unique
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name               String
+  registrationNo     String
+  address            String
+  area               String
+  // How many portions the organization can collect and distribute per pickup.
+  capacity           Int                @default(50)
+  verificationStatus VerificationStatus @default(PENDING)
+  verifiedAt         DateTime?          @db.Timestamptz(3)
+  rejectionReason    String?
+}
+
+model Volunteer {
+  id          Int     @id @default(autoincrement())
+  userId      Int     @unique
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  area        String
+  // Most portions the volunteer can carry in one trip.
+  maxPortions Int     @default(30)
+  available   Boolean @default(true)
+
+  tasks CollectionTask[]
+}
+
+model FoodListing {
+  id                Int           @id @default(autoincrement())
+  providerId        Int
+  provider          FoodProvider  @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  title             String
+  description       String?
+  category          String
+  mode              ListingMode   @default(DONATION)
+  price             Int           @default(0) // rupees, 0 for donations
+  originalPrice     Int? // rupees, required for rescue deals
+  unit              String        @default("portions")
+  // quantityTotal = available + reserved + collected + expired, always.
+  quantityTotal     Int
+  quantityAvailable Int
+  quantityReserved  Int           @default(0)
+  quantityCollected Int           @default(0)
+  quantityExpired   Int           @default(0)
+  maxPerRequest     Int?
+  listedAt          DateTime      @default(now()) @db.Timestamptz(3)
+  pickupStart       DateTime      @db.Timestamptz(3)
+  deadline          DateTime      @db.Timestamptz(3)
+  // Donations: end of the organizations-only priority window.
+  fairShareEndsAt   DateTime?     @db.Timestamptz(3)
+  // True once the priority-window queue has been allocated.
+  windowClosed      Boolean       @default(false)
+  address           String
+  area              String
+  timezone          String        @default("Asia/Karachi")
+  dietaryTags       String[]      @default([])
+  allergens         String[]      @default([])
+  handlingNotes     String?
+  imageUrl          String?
+  status            ListingStatus @default(ACTIVE)
+  scheduleId        Int?
+  schedule          SurplusSchedule? @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+  createdAt         DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime      @updatedAt @db.Timestamptz(3)
+
+  reservations Reservation[]
+  reports      FeedbackReport[]
+
+  @@index([status, deadline])
+  @@index([area, status])
+  @@index([providerId, status])
+}
+
+model Reservation {
+  id             Int               @id @default(autoincrement())
+  listingId      Int
+  listing        FoodListing       @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  requesterId    Int
+  requester      User              @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+  quantity       Int
+  status         ReservationStatus
+  score          Float?
+  needsVolunteer Boolean           @default(false)
+  holdExpiresAt  DateTime?         @db.Timestamptz(3)
+  confirmedAt    DateTime?         @db.Timestamptz(3)
+  collectedAt    DateTime?         @db.Timestamptz(3)
+  reason         String?
+  createdAt      DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime          @updatedAt @db.Timestamptz(3)
+
+  task     CollectionTask?
+  handover HandoverRecord?
+
+  @@index([status, holdExpiresAt])
+  @@index([listingId, status])
+  @@index([requesterId, status])
+}
+
+model CollectionTask {
+  id            Int         @id @default(autoincrement())
+  reservationId Int         @unique
+  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  volunteerId   Int?
+  volunteer     Volunteer?  @relation(fields: [volunteerId], references: [id], onDelete: SetNull)
+  status        TaskStatus  @default(OPEN)
+  acceptedAt    DateTime?   @db.Timestamptz(3)
+  pickedUpAt    DateTime?   @db.Timestamptz(3)
+  deliveredAt   DateTime?   @db.Timestamptz(3)
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@index([status, volunteerId])
+}
+
+// One per confirmed reservation. Linked to the reservation (not the task)
+// because recipients who collect food themselves have no collection task.
+model HandoverRecord {
+  id                 Int         @id @default(autoincrement())
+  reservationId      Int         @unique
+  reservation        Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  collectionCode     String
+  attempts           Int         @default(0)
+  providerConfirmed  Boolean     @default(false)
+  recipientConfirmed Boolean     @default(false)
+  providerConfirmedAt  DateTime? @db.Timestamptz(3)
+  recipientConfirmedAt DateTime? @db.Timestamptz(3)
+}
+
+// "Every day at 22:00 we usually have about 20 loaves left."
+// At that time the server posts a DRAFT listing from this template; the
+// provider only checks the quantity and taps Publish.
+model SurplusSchedule {
+  id              Int          @id @default(autoincrement())
+  providerId      Int
+  provider        FoodProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  title           String
+  description     String?
+  category        String
+  mode            ListingMode  @default(DONATION)
+  price           Int          @default(0)
+  originalPrice   Int?
+  unit            String       @default("portions")
+  quantity        Int
+  daysOfWeek      Int[] // 0 = Sunday … 6 = Saturday, in the provider's time zone
+  publishTime     String // "HH:MM" local time
+  pickupMinutes   Int // how long the listing stays open after publishing
+  dietaryTags     String[]     @default([])
+  allergens       String[]     @default([])
+  handlingNotes   String?
+  active          Boolean      @default(true)
+  lastPublishedOn String? // local date "YYYY-MM-DD" of the last automatic post
+  createdAt       DateTime     @default(now()) @db.Timestamptz(3)
+
+  listings FoodListing[]
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  message   String
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, read])
+}
+
+model FeedbackReport {
+  id           Int          @id @default(autoincrement())
+  reporterId   Int
+  reporter     User         @relation("reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  listingId    Int
+  listing      FoodListing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  type         ReportType
+  description  String
+  status       ReportStatus @default(OPEN)
+  resolution   String? // DISMISSED, LISTING_REMOVED or PROVIDER_WARNED
+  note         String?
+  resolvedById Int?
+  resolvedBy   User?        @relation("resolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  resolvedAt   DateTime?    @db.Timestamptz(3)
+
+  @@unique([reporterId, listingId])
+  @@index([status])
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  actorId   Int?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  Int
+  details   Json?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
