@@ -6,3 +6,6 @@ apps/api/uploads/*
 apps/web/dist/
 coverage/
 *.log
+
+# Private documents (proposal etc.) stay out of the repository
+*.pdf
