@@ -18,9 +18,9 @@ export default function Activity() {
       {items.length === 0 ? (
         <EmptyState icon={History} title="No activity recorded yet">Actions appear here as people use FoodLoop.</EmptyState>
       ) : (
-        <ol className="border-t border-line">
+        <ol className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
           {items.map((a) => (
-            <li key={a.id} className="grid grid-cols-[1fr_auto] gap-x-4 border-b border-line py-3 text-sm">
+            <li key={a.id} className="grid grid-cols-[1fr_auto] gap-x-4 px-4 py-3 text-sm">
               <p><span className="font-bold">{a.actor}</span> · {describe(a)} <span className="text-muted">({a.entity} {a.entityId})</span></p>
               <p className="tabular text-muted">{formatDateTime(a.at)}</p>
               {Object.keys(a.detail || {}).length > 0 && (

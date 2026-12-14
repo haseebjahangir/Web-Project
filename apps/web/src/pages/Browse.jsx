@@ -103,7 +103,7 @@ export default function Browse() {
           ) : (
             <>
               <p className="tabular mb-2 text-sm text-muted">{items.length} listing{items.length === 1 ? '' : 's'}</p>
-              <ul className="border-t border-line">{items.map((l) => <ListingRow key={l.id} listing={l} />)}</ul>
+              <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">{items.map((l) => <ListingRow key={l.id} listing={l} />)}</ul>
             </>
           )}
         </div>

@@ -80,7 +80,7 @@ function ActiveReservation({ r }) {
 
       {r.status === 'CONFIRMED' && (
         <div className="grid gap-4 border-t border-line bg-leaf/60 px-5 py-4 sm:grid-cols-[auto_1fr] sm:items-center">
-          <div className="rounded-md border-2 border-dashed border-basil bg-white px-5 py-3 text-center">
+          <div className="ticket rounded-lg border-2 border-dashed border-basil bg-white px-8 py-3 text-center">
             <p className="text-xs font-bold text-muted">Collection code</p>
             <p className="tabular font-display text-3xl font-extrabold tracking-[0.2em] text-basil">{r.code}</p>
           </div>
@@ -145,9 +145,9 @@ export default function MyReservations() {
       {past.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-3 text-xl font-bold">History</h2>
-          <ul className="border-t border-line">
+          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
             {past.map((r) => (
-              <li key={r.id} className="flex flex-col gap-1 border-b border-line py-3 sm:flex-row sm:items-center sm:justify-between">
+              <li key={r.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="font-bold">{r.quantity} {r.listing?.unit} · {r.listing?.title}</p>
                   <p className="text-sm text-muted">{r.listing?.provider.name} · {formatDateTime(r.createdAt)}</p>

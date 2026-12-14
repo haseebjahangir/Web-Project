@@ -2,19 +2,19 @@
 // most surfaces are plain panels with a hairline border.
 
 import { Link } from 'react-router-dom'
-import { Loader2, Minus, Plus } from 'lucide-react'
+import { Apple, Croissant, CupSoda, IceCreamCone, Loader2, Milk, Minus, Package, Plus, Soup, Utensils } from 'lucide-react'
 
 const buttonStyles = {
-  primary: 'bg-basil text-white hover:bg-basil-dark',
+  primary: 'press bg-basil text-white hover:bg-basil-dark',
   secondary: 'bg-white text-ink border border-line hover:border-basil hover:text-basil',
   danger: 'bg-white text-tomato border border-tomato/40 hover:bg-tomato hover:text-white',
   ghost: 'text-basil hover:bg-leaf',
-  sticker: 'bg-sticker text-ink hover:brightness-95',
+  sticker: 'press bg-sticker text-ink hover:brightness-95',
 }
 
 export function Button({ variant = 'primary', size = 'md', busy, className = '', children, to, ...props }) {
   const sizes = { sm: 'px-3 py-1.5 text-sm', md: 'px-4 py-2.5', lg: 'px-5 py-3 text-lg' }
-  const cls = `inline-flex items-center justify-center gap-2 rounded-md font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${buttonStyles[variant]} ${sizes[size]} ${className}`
+  const cls = `inline-flex items-center justify-center gap-2 rounded-lg font-bold transition-[color,background-color,border-color,transform] disabled:cursor-not-allowed disabled:opacity-50 ${buttonStyles[variant]} ${sizes[size]} ${className}`
   if (to) {
     return <Link to={to} className={cls} {...props}>{children}</Link>
   }
@@ -37,7 +37,7 @@ export function Field({ label, hint, error, children, id }) {
   )
 }
 
-const inputBase = 'w-full rounded-md border border-line bg-white px-3 py-2.5 text-base text-ink placeholder:text-muted/70 focus:border-basil focus:outline-none'
+const inputBase = 'w-full rounded-lg border border-line bg-white px-3 py-2.5 text-base text-ink placeholder:text-muted/70 transition-colors hover:border-muted/50 focus:border-basil focus:outline-none focus:ring-3 focus:ring-leaf'
 
 export function Input({ error, className = '', ...props }) {
   return <input className={`${inputBase} ${error ? 'border-tomato' : ''} ${className}`} aria-invalid={!!error} {...props} />
@@ -109,7 +109,35 @@ export function QuantityStepper({ value, onChange, min = 1, max, unit }) {
 }
 
 export function Panel({ className = '', children, ...props }) {
-  return <section className={`rounded-lg border border-line bg-white ${className}`} {...props}>{children}</section>
+  return <section className={`rounded-xl border border-line bg-white ${className}`} {...props}>{children}</section>
+}
+
+const categoryIcons = {
+  'Cooked meals': Soup,
+  Bakery: Croissant,
+  'Fruit & vegetables': Apple,
+  Dairy: Milk,
+  'Packaged food': Package,
+  Drinks: CupSoda,
+  Desserts: IceCreamCone,
+}
+
+/** Category with its icon on a paper-bag tile. */
+export function CategoryTag({ category, size = 'sm' }) {
+  const Icon = categoryIcons[category] || Utensils
+  if (size === 'tile') {
+    return (
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-kraft text-kraft-ink" title={category}>
+        <Icon size={24} aria-hidden="true" />
+        <span className="sr-only">{category}</span>
+      </span>
+    )
+  }
+  return (
+    <span className="inline-flex items-center gap-1 rounded bg-kraft/70 px-2 py-0.5 font-bold text-kraft-ink">
+      <Icon size={12} aria-hidden="true" /> {category}
+    </span>
+  )
 }
 
 export function PageHeader({ title, subtitle, actions }) {
@@ -126,8 +154,8 @@ export function PageHeader({ title, subtitle, actions }) {
 
 export function EmptyState({ icon: Icon, title, children, action }) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed border-line bg-white/60 p-6 sm:p-8">
-      {Icon && <Icon size={28} className="text-basil" />}
+    <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-line bg-white/60 p-6 sm:p-8">
+      {Icon && <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-leaf text-basil"><Icon size={24} /></span>}
       <h2 className="text-lg font-bold">{title}</h2>
       {children && <p className="max-w-prose text-muted">{children}</p>}
       {action}
@@ -192,14 +220,17 @@ export function StatusPill({ status, label }) {
   return <Pill tone={tone}>{label || text}</Pill>
 }
 
+/** Price shown like a shelf price tag: yellow for rescue deals, green for free food. */
 export function ModeBadge({ listing }) {
   if (listing.mode === 'RESCUE_DEAL') {
+    const off = listing.originalPrice ? Math.round((1 - listing.price / listing.originalPrice) * 100) : null
     return (
-      <span className="inline-flex items-baseline gap-1.5 text-sm">
-        <span className="font-bold text-ink">Rs {listing.price}</span>
-        {listing.originalPrice && <span className="text-muted line-through">Rs {listing.originalPrice}</span>}
+      <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+        <span className="tabular whitespace-nowrap rounded-md bg-sticker px-2 py-0.5 font-display font-extrabold text-ink">Rs {listing.price}</span>
+        {listing.originalPrice && <span className="tabular whitespace-nowrap text-muted line-through">Rs {listing.originalPrice}</span>}
+        {off > 0 && <span className="whitespace-nowrap font-bold text-tomato-dark">{off}% off</span>}
       </span>
     )
   }
-  return <span className="text-sm font-bold text-basil">Free</span>
+  return <span className="rounded-md bg-leaf px-2 py-0.5 font-display text-sm font-extrabold text-basil">Free</span>
 }

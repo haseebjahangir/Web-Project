@@ -12,7 +12,7 @@ const styles = {
   gone: 'bg-line text-muted',
 }
 
-export default function DeadlineTag({ deadline, left, unit = 'portions', size = 'md', className = '' }) {
+export default function DeadlineTag({ deadline, left, unit = 'portions', size = 'md', className = '', tilt = false }) {
   const now = useNow(1000)
   const state = urgencyOf(deadline, now)
   const remaining = new Date(deadline).getTime() - now
@@ -23,8 +23,9 @@ export default function DeadlineTag({ deadline, left, unit = 'portions', size = 
   const qtyText = left === 0 ? 'All taken' : left !== undefined ? `${left} ${unit}` : null
 
   return (
+    <div className={`${state === 'gone' ? '' : 'sticker-lift'} inline-flex ${tilt ? '-rotate-2' : ''} ${className}`}>
     <div
-      className={`deadline-tag inline-flex flex-col items-start ${big ? 'gap-0.5 px-4 py-3' : 'px-2.5 py-1.5'} ${styles[state]} ${className}`}
+      className={`deadline-tag flex w-full flex-col items-start ${big ? 'gap-0.5 px-4 py-3' : 'px-2.5 py-1.5'} ${styles[state]}`}
       aria-label={[qtyText, timeText].filter(Boolean).join(', ')}
     >
       {qtyText && (
@@ -36,6 +37,7 @@ export default function DeadlineTag({ deadline, left, unit = 'portions', size = 
         <Icon size={big ? 16 : 12} aria-hidden="true" />
         {timeText}
       </span>
+    </div>
     </div>
   )
 }

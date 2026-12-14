@@ -23,7 +23,7 @@ function DraftCard({ l }) {
     <Panel className="flex flex-col gap-3 border-2 border-sticker p-4 sm:flex-row sm:items-center">
       <div className="flex-1">
         <p className="text-sm font-bold text-muted">{l.templateId ? 'Drafted by your schedule' : 'Draft'}</p>
-        <p className="text-lg font-bold">{units(l.quantityTotal, l.unit)} · {l.title}</p>
+        <p className="text-lg font-bold">{l.title}, {units(l.quantityTotal, l.unit)}</p>
         <p className="text-sm text-muted">Collect before {formatDateTime(l.deadline, l.timezone)}. Nobody sees it until you publish.</p>
       </div>
       <div className="flex gap-2">
@@ -71,17 +71,17 @@ export default function ProviderDashboard() {
       <ErrorNote error={error} onRetry={reload} />
 
       {impact && (
-        <dl className="mb-10 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-4">
+        <dl className="mb-10 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
           {[
             ['Rescued', impact.collected, 'portions reached people'],
             ['Listed', impact.listed, 'portions posted'],
             ['Expired', impact.expired, 'not collected in time'],
             ['People and groups', impact.recipients, 'received your food'],
-          ].map(([label, value, note]) => (
-            <div key={label} className="bg-white p-4">
-              <dt className="text-sm text-muted">{label}</dt>
-              <dd className="tabular font-display text-3xl font-extrabold">{value}</dd>
-              <dd className="text-xs text-muted">{note}</dd>
+          ].map(([label, value, note], i) => (
+            <div key={label} className={i === 0 ? 'bg-basil p-4 text-white' : 'bg-white p-4'}>
+              <dt className={`text-sm ${i === 0 ? 'text-white/80' : 'text-muted'}`}>{label}</dt>
+              <dd className={`tabular font-display text-3xl font-extrabold ${i === 0 ? 'text-sticker' : ''}`}>{value}</dd>
+              <dd className={`text-xs ${i === 0 ? 'text-white/80' : 'text-muted'}`}>{note}</dd>
             </div>
           ))}
         </dl>
@@ -101,18 +101,18 @@ export default function ProviderDashboard() {
             Have food left at the end of service? Posting takes about 20 seconds.
           </EmptyState>
         ) : (
-          <ul className="border-t border-line">
+          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
             {live.map((l) => (
               <li key={l.id}>
-                <Link to={`/provider/listings/${l.id}`} className="flex gap-4 border-b border-line px-1 py-4 hover:bg-white sm:px-3">
+                <Link to={`/provider/listings/${l.id}`} className="group flex gap-4 px-3 py-4 transition-colors hover:bg-leaf/40 sm:px-4">
                   <DeadlineTag deadline={l.deadline} left={l.quantityAvailable} unit={l.unit} className="w-32 shrink-0" />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <p className="text-lg font-bold">{l.title}</p>
+                      <p className="text-lg font-bold decoration-2 underline-offset-4 group-hover:text-basil group-hover:underline">{l.title}</p>
                       <ModeBadge listing={l} />
                     </div>
                     <p className="tabular text-sm text-muted">
-                      {l.quantityReserved} reserved · {l.quantityCollected} collected · {l.activeReservations} active reservation{l.activeReservations === 1 ? '' : 's'}
+                      {l.quantityReserved} reserved, {l.quantityCollected} collected, {l.activeReservations} active reservation{l.activeReservations === 1 ? '' : 's'}
                     </p>
                     {l.queuedCount > 0 && <p className="text-sm font-bold text-basil">{l.queuedCount} organizations queued in the priority window</p>}
                   </div>
@@ -126,13 +126,13 @@ export default function ProviderDashboard() {
       {closed.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-3 text-xl font-bold">Recent</h2>
-          <ul className="border-t border-line">
+          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
             {closed.slice(0, 12).map((l) => (
-              <li key={l.id} className="flex flex-col gap-2 border-b border-line py-3 sm:flex-row sm:items-center sm:justify-between">
+              <li key={l.id} className="flex flex-col gap-2 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
                 <div>
                   <p className="font-bold">{l.title}</p>
                   <p className="tabular text-sm text-muted">
-                    {formatDateTime(l.listedAt, l.timezone)} · {l.quantityCollected} of {units(l.quantityTotal, l.unit)} rescued
+                    {formatDateTime(l.listedAt, l.timezone)}, {l.quantityCollected} of {units(l.quantityTotal, l.unit)} rescued
                   </p>
                 </div>
                 <div className="flex items-center gap-2">

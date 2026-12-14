@@ -34,42 +34,48 @@ export default function Landing() {
           </div>
         </div>
 
-        <div className="rounded-lg border border-line bg-white p-4 sm:p-6">
-          <div className="mb-4 flex items-baseline justify-between">
+        <div className="pegboard min-w-0 rounded-2xl p-3 shadow-[inset_0_2px_0_rgb(255_255_255/0.08)] sm:p-5">
+          <div className="mb-3 flex items-baseline justify-between px-1 text-white">
             <h2 className="text-lg font-bold">Closing soonest</h2>
-            <p className="tabular text-sm text-muted">{totalLeft} portions waiting</p>
+            <p className="tabular text-sm text-white/75">{totalLeft} portions waiting</p>
           </div>
-          {data && live.length === 0 && <p className="py-6 text-muted">Nothing listed right now. New food usually appears after lunch and after 9 pm.</p>}
-          <ul className="flex flex-col gap-3">
-            {live.map((l) => (
+          {data && live.length === 0 && (
+            <p className="rounded-xl bg-white px-4 py-6 text-muted">Nothing listed right now. New food usually appears after lunch and after 9 pm.</p>
+          )}
+          <ul className="flex flex-col gap-2.5">
+            {live.map((l, i) => (
               <li key={l.id}>
-                <Link to={`/listings/${l.id}`} className="flex items-center gap-4 rounded-md p-2 hover:bg-crate">
-                  <DeadlineTag deadline={l.deadline} left={l.quantityAvailable} unit={l.unit} className="w-32 shrink-0" />
-                  <div className="min-w-0">
-                    <p className="truncate font-bold">{l.title}</p>
-                    <p className="truncate text-sm text-muted">{l.provider.name}, {l.area}</p>
+                <Link
+                  to={`/listings/${l.id}`}
+                  className="group flex items-center gap-4 rounded-xl bg-white p-3 transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
+                >
+                  <DeadlineTag deadline={l.deadline} left={l.quantityAvailable} unit={l.unit} tilt={i % 2 === 0} className="w-28 shrink-0 sm:w-32" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-bold group-hover:text-basil">{l.title}</p>
+                    <p className="mb-1.5 truncate text-sm text-muted">{l.provider.name}, {l.area}</p>
                     <ModeBadge listing={l} />
                   </div>
                 </Link>
               </li>
             ))}
           </ul>
-          <Link to="/browse" className="mt-4 inline-block font-bold text-basil underline-offset-4 hover:underline">See all listings</Link>
+          <Link to="/browse" className="mt-3 inline-block px-1 font-bold text-sticker underline-offset-4 hover:underline">See all listings</Link>
         </div>
       </section>
 
       {/* How it works: a real sequence, so it is numbered */}
       <section>
         <h2 className="text-2xl font-bold">How food moves through FoodLoop</h2>
-        <ol className="mt-6 grid gap-6 md:grid-cols-3">
+        <ol className="mt-8 grid gap-8 md:grid-cols-3">
           {[
             ['A provider posts what is left', 'Quantity, pickup deadline, allergens and handling notes. Regulars set a schedule once and FoodLoop drafts the listing every evening.'],
             ['Someone reserves a share', 'Portions are held for 15 minutes while they confirm. Two people can never get the same portion.'],
             ['It is collected and confirmed', 'The provider checks a 6-digit collection code, the recipient confirms they got it, and the meal is counted as rescued.'],
           ].map(([title, body], i) => (
-            <li key={title} className="border-t-4 border-basil pt-4">
-              <p className="tabular font-display text-3xl font-extrabold text-basil">{i + 1}</p>
-              <h3 className="mt-2 text-lg font-bold">{title}</h3>
+            <li key={title} className="relative">
+              {i < 2 && <span className="absolute left-14 right-0 top-6 hidden border-t-2 border-dashed border-basil/30 md:block" aria-hidden="true" />}
+              <p className="tabular sticker-lift relative flex h-12 w-12 items-center justify-center rounded-full bg-sticker font-display text-2xl font-extrabold text-ink">{i + 1}</p>
+              <h3 className="mt-4 text-lg font-bold">{title}</h3>
               <p className="mt-1 text-muted">{body}</p>
             </li>
           ))}
@@ -78,7 +84,7 @@ export default function Landing() {
 
       {/* Who gets what: the answer to "if it's free, who is it for?" */}
       <section className="grid gap-6 md:grid-cols-2">
-        <div className="rounded-lg bg-basil p-6 text-white sm:p-8">
+        <div className="rounded-2xl bg-basil p-6 text-white sm:p-8">
           <HandHeart size={28} className="text-sticker" />
           <h2 className="mt-3 text-2xl font-bold">Free donations</h2>
           <p className="mt-2 text-white/85">
@@ -86,7 +92,7 @@ export default function Landing() {
             and can carry larger amounts. After that, anyone can claim up to 3 free portions a day.
           </p>
         </div>
-        <div className="rounded-lg bg-sticker p-6 text-ink sm:p-8">
+        <div className="rounded-2xl bg-sticker p-6 text-ink sm:p-8">
           <Store size={28} />
           <h2 className="mt-3 text-2xl font-bold">Rescue deals</h2>
           <p className="mt-2 text-ink/80">

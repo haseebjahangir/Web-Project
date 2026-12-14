@@ -12,6 +12,8 @@
   --color-sticker: #ffce3a;
   --color-tomato: #d33a2c;
   --color-tomato-dark: #a92a1f;
+  --color-kraft: #ead9bb; /* paper bag: category icons only */
+  --color-kraft-ink: #6b4f22;
 
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
@@ -59,6 +61,39 @@ h1, h2, h3 {
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
 }
 
+/* A sticker stuck onto a surface: clip-path cuts box-shadow, so the
+   shadow sits on a wrapper with drop-shadow filters instead. */
+.sticker-lift {
+  filter: drop-shadow(0 1px 0 rgb(22 32 28 / 0.18)) drop-shadow(0 4px 6px rgb(22 32 28 / 0.18));
+}
+
+/* A pickup ticket: half-circle notches cut into both sides. */
+.ticket {
+  -webkit-mask:
+    radial-gradient(circle 9px at 0 50%, transparent 95%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% 50%, transparent 95%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 9px at 0 50%, transparent 95%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% 50%, transparent 95%, #000) right / 51% 100% no-repeat;
+}
+
+/* The market pegboard behind the live listings on the home page. */
+.pegboard {
+  background-color: var(--color-basil-dark);
+  background-image: radial-gradient(circle at center, rgb(0 0 0 / 0.28) 2.5px, transparent 3px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+}
+
+/* Buttons with a pressed edge, so they read as something to push. */
+.press {
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.2);
+}
+.press:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.2);
+}
+
 /* One deliberate motion moment: the tag "peels" onto a reservation. */
 @keyframes peel {
   0% { transform: rotate(-8deg) translateY(-6px) scale(1.08); opacity: 0; }
@@ -71,4 +106,5 @@ h1, h2, h3 {
 
 @media (prefers-reduced-motion: reduce) {
   .peel-in { animation: none; }
+  .press:active:not(:disabled) { transform: none; }
 }

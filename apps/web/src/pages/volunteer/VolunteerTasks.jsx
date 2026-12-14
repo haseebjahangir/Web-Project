@@ -60,7 +60,7 @@ function TaskCard({ task, mine }) {
           {['ACCEPTED', 'PICKED_UP', 'DELIVERED'].includes(task.status) ? <Stepper status={task.status} /> : <StatusPill status={task.status} />}
           {task.status === 'ACCEPTED' && (
             <div className="mt-4 grid gap-3 sm:grid-cols-[auto_1fr] sm:items-center">
-              <div className="rounded-md border-2 border-dashed border-basil bg-leaf px-5 py-3 text-center">
+              <div className="ticket rounded-lg border-2 border-dashed border-basil bg-white px-8 py-3 text-center">
                 <p className="text-xs font-bold text-muted">Show this code at pickup</p>
                 <p className="tabular font-display text-3xl font-extrabold tracking-[0.2em] text-basil">{r.code}</p>
               </div>
@@ -130,12 +130,12 @@ export default function VolunteerTasks() {
             {myDone.length > 0 && (
               <section className="mt-10">
                 <h2 className="mb-3 text-xl font-bold">Done</h2>
-                <ul className="border-t border-line">
+                <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
                   {myDone.map((t) => (
-                    <li key={t.id} className="flex items-center justify-between border-b border-line py-3">
+                    <li key={t.id} className="flex items-center justify-between px-4 py-3">
                       <div>
                         <p className="font-bold">{units(t.reservation.quantity, t.reservation.listing.unit)} · {t.reservation.listing.title}</p>
-                        <p className="text-sm text-muted">{t.reservation.listing.provider.name} → {t.reservation.requester.name}</p>
+                        <p className="text-sm text-muted">From {t.reservation.listing.provider.name} to {t.reservation.requester.name}</p>
                       </div>
                       <StatusPill status={t.status} />
                     </li>

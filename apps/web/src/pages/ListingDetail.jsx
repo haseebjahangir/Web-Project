@@ -170,7 +170,7 @@ export default function ListingDetail() {
       <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
         <article>
           <div className="flex flex-wrap items-start gap-5">
-            <DeadlineTag deadline={listing.deadline} left={listing.quantityAvailable} unit={listing.unit} size="lg" />
+            <DeadlineTag deadline={listing.deadline} left={listing.quantityAvailable} unit={listing.unit} size="lg" tilt />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap gap-2">
                 <Pill tone={listing.mode === 'DONATION' ? 'green' : 'yellow'}>{listing.mode === 'DONATION' ? 'Free donation' : 'Rescue deal'}</Pill>
@@ -184,7 +184,7 @@ export default function ListingDetail() {
 
           {listing.description && <p className="mt-6 max-w-prose text-lg">{listing.description}</p>}
 
-          <dl className="mt-8 grid gap-x-8 gap-y-5 border-t border-line pt-6 sm:grid-cols-2">
+          <dl className="mt-8 grid gap-x-8 gap-y-5 rounded-xl border border-line bg-white p-5 sm:grid-cols-2 sm:p-6">
             <div>
               <dt className="text-sm text-muted">Pickup address</dt>
               <dd className="font-bold">{listing.address}, {listing.area}</dd>

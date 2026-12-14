@@ -150,7 +150,7 @@ export default function Layout() {
 
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted sm:flex-row sm:justify-between">
-          <p>FoodLoop · Islamabad pilot · CSC336 Web Technologies, COMSATS</p>
+          <p>FoodLoop, an Islamabad pilot for CSC336 Web Technologies at COMSATS</p>
           <p>Providers are responsible for food suitability. Report anything that looks wrong.</p>
         </div>
       </footer>
