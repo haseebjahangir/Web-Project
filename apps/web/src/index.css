@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+/* FoodLoop design tokens (see docs/ROADMAP.md §6.1) */
+@theme {
+  --color-basil: #1e4d3b;
+  --color-basil-dark: #143628;
+  --color-leaf: #dcebd5;
+  --color-crate: #f3f5f2;
+  --color-ink: #16201c;
+  --color-muted: #55615c;
+  --color-line: #d5dcd7;
+  --color-sticker: #ffce3a;
+  --color-tomato: #d33a2c;
+  --color-tomato-dark: #a92a1f;
+
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+
+  /* 1.25 type scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-4xl: 3.052rem;
+}
+
+html {
+  background: var(--color-crate);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-sticker);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* The deadline tag: a supermarket "reduced" sticker with a notched corner. */
+.deadline-tag {
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+}
+
+/* One deliberate motion moment: the tag "peels" onto a reservation. */
+@keyframes peel {
+  0% { transform: rotate(-8deg) translateY(-6px) scale(1.08); opacity: 0; }
+  60% { transform: rotate(2deg) translateY(0) scale(1); opacity: 1; }
+  100% { transform: rotate(0) translateY(0) scale(1); }
+}
+.peel-in {
+  animation: peel 320ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peel-in { animation: none; }
+}
