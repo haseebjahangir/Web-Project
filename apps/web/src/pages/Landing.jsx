@@ -1,0 +1,123 @@
+import { Link } from 'react-router-dom'
+import { HandHeart, Store, Bike, ShieldCheck } from 'lucide-react'
+import { api } from '../lib/api.js'
+import { useApi } from '../lib/hooks.js'
+import { useAuth, homeFor } from '../auth/AuthContext.jsx'
+import DeadlineTag from '../components/DeadlineTag.jsx'
+import { Button, ModeBadge } from '../components/ui.jsx'
+
+export default function Landing() {
+  const { user } = useAuth()
+  const { data } = useApi(() => api.listings({ sort: 'deadline' }), [], { interval: 20000 })
+  const live = (data?.items || []).slice(0, 4)
+  const totalLeft = (data?.items || []).reduce((s, l) => s + l.quantityAvailable, 0)
+
+  return (
+    <div className="flex flex-col gap-16 sm:gap-24">
+      {/* Hero: what is about to be wasted, right now */}
+      <section className="grid items-start gap-10 lg:grid-cols-[1.1fr_1fr]">
+        <div className="pt-2">
+          <h1 className="max-w-xl text-4xl font-extrabold leading-[1.05] sm:text-[3.6rem]">
+            Good food is leaving Islamabad's kitchens tonight.
+          </h1>
+          <p className="mt-5 max-w-lg text-lg text-muted">
+            Restaurants and bakeries post what they couldn't sell. Welfare organizations and neighbours reserve it,
+            collect it before the deadline, and nothing ends up in the bin.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button to="/browse" size="lg">Find food near you</Button>
+            {user ? (
+              <Button to={homeFor(user)} size="lg" variant="secondary">Go to your dashboard</Button>
+            ) : (
+              <Button to="/register?role=PROVIDER" size="lg" variant="secondary">Post surplus food</Button>
+            )}
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-line bg-white p-4 sm:p-6">
+          <div className="mb-4 flex items-baseline justify-between">
+            <h2 className="text-lg font-bold">Closing soonest</h2>
+            <p className="tabular text-sm text-muted">{totalLeft} portions waiting</p>
+          </div>
+          {data && live.length === 0 && <p className="py-6 text-muted">Nothing listed right now. New food usually appears after lunch and after 9 pm.</p>}
+          <ul className="flex flex-col gap-3">
+            {live.map((l) => (
+              <li key={l.id}>
+                <Link to={`/listings/${l.id}`} className="flex items-center gap-4 rounded-md p-2 hover:bg-crate">
+                  <DeadlineTag deadline={l.deadline} left={l.quantityAvailable} unit={l.unit} className="w-32 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="truncate font-bold">{l.title}</p>
+                    <p className="truncate text-sm text-muted">{l.provider.name}, {l.area}</p>
+                    <ModeBadge listing={l} />
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link to="/browse" className="mt-4 inline-block font-bold text-basil underline-offset-4 hover:underline">See all listings</Link>
+        </div>
+      </section>
+
+      {/* How it works: a real sequence, so it is numbered */}
+      <section>
+        <h2 className="text-2xl font-bold">How food moves through FoodLoop</h2>
+        <ol className="mt-6 grid gap-6 md:grid-cols-3">
+          {[
+            ['A provider posts what is left', 'Quantity, pickup deadline, allergens and handling notes. Regulars set a schedule once and FoodLoop drafts the listing every evening.'],
+            ['Someone reserves a share', 'Portions are held for 15 minutes while they confirm. Two people can never get the same portion.'],
+            ['It is collected and confirmed', 'The provider checks a 6-digit collection code, the recipient confirms they got it, and the meal is counted as rescued.'],
+          ].map(([title, body], i) => (
+            <li key={title} className="border-t-4 border-basil pt-4">
+              <p className="tabular font-display text-3xl font-extrabold text-basil">{i + 1}</p>
+              <h3 className="mt-2 text-lg font-bold">{title}</h3>
+              <p className="mt-1 text-muted">{body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* Who gets what: the answer to "if it's free, who is it for?" */}
+      <section className="grid gap-6 md:grid-cols-2">
+        <div className="rounded-lg bg-basil p-6 text-white sm:p-8">
+          <HandHeart size={28} className="text-sticker" />
+          <h2 className="mt-3 text-2xl font-bold">Free donations</h2>
+          <p className="mt-2 text-white/85">
+            Verified welfare organizations get the first hour on every donation, because they already know who needs food
+            and can carry larger amounts. After that, anyone can claim up to 3 free portions a day.
+          </p>
+        </div>
+        <div className="rounded-lg bg-sticker p-6 text-ink sm:p-8">
+          <Store size={28} />
+          <h2 className="mt-3 text-2xl font-bold">Rescue deals</h2>
+          <p className="mt-2 text-ink/80">
+            Providers can sell surplus at least 50% off instead of giving it away. You reserve online and pay cash at
+            pickup. FoodLoop never handles money.
+          </p>
+        </div>
+      </section>
+
+      <section className="grid gap-8 border-t border-line pt-10 md:grid-cols-3">
+        <div>
+          <Store className="text-basil" />
+          <h3 className="mt-2 font-bold">For restaurants and bakeries</h3>
+          <p className="mt-1 text-muted">Post in 20 seconds, or schedule it. Quantities update themselves as people reserve.</p>
+          <Link to="/register?role=PROVIDER" className="mt-2 inline-block font-bold text-basil hover:underline">Register your business</Link>
+        </div>
+        <div>
+          <Bike className="text-basil" />
+          <h3 className="mt-2 font-bold">For volunteers</h3>
+          <p className="mt-1 text-muted">Pick up food for organizations that can't collect it themselves, near where you are.</p>
+          <Link to="/register?role=VOLUNTEER" className="mt-2 inline-block font-bold text-basil hover:underline">Become a volunteer</Link>
+        </div>
+        <div>
+          <ShieldCheck className="text-basil" />
+          <h3 className="mt-2 font-bold">Food safety</h3>
+          <p className="mt-1 text-muted">
+            Providers stay responsible for what they list. FoodLoop records times and handling notes, closes listings at
+            their deadline, and lets anyone report a problem.
+          </p>
+        </div>
+      </section>
+    </div>
+  )
+}
