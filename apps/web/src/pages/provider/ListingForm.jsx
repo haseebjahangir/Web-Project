@@ -1,0 +1,151 @@
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { api } from '../../lib/api.js'
+import { useAction } from '../../lib/hooks.js'
+import { ALLERGENS, CATEGORIES, DIETARY, UNITS } from '../../lib/constants.js'
+import { fromLocalInput, serverNow, toLocalInput } from '../../lib/time.js'
+import { useToast } from '../../components/Toast.jsx'
+import { Button, ChipGroup, Field, Input, Loading, PageHeader, Select, Textarea } from '../../components/ui.jsx'
+
+const defaultDeadline = () => toLocalInput(new Date(serverNow() + 2 * 3600000).toISOString())
+
+export default function ListingForm() {
+  const { id } = useParams()
+  const editing = !!id
+  const navigate = useNavigate()
+  const toast = useToast()
+  const [loaded, setLoaded] = useState(!editing)
+  const [status, setStatus] = useState('ACTIVE')
+  const [form, setForm] = useState({
+    title: '', description: '', category: CATEGORIES[0], mode: 'DONATION', price: '', originalPrice: '',
+    quantityTotal: 10, unit: 'portions', deadline: defaultDeadline(), dietary: ['Halal'], allergens: [], handlingNotes: '',
+  })
+  const [errors, setErrors] = useState({})
+  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
+
+  useEffect(() => {
+    if (!editing) return
+    api.listing(id).then(({ listing: l }) => {
+      setStatus(l.status)
+      setForm({
+        title: l.title, description: l.description, category: l.category, mode: l.mode,
+        price: l.price || '', originalPrice: l.originalPrice || '', quantityTotal: l.quantityTotal, unit: l.unit,
+        deadline: toLocalInput(l.deadline, l.timezone), dietary: l.dietary, allergens: l.allergens, handlingNotes: l.handlingNotes,
+      })
+      setLoaded(true)
+    })
+  }, [id, editing])
+
+  const [submit, busy] = useAction(async (e) => {
+    e.preventDefault()
+    setErrors({})
+    const payload = {
+      ...form,
+      quantityTotal: Number(form.quantityTotal),
+      price: Number(form.price) || 0,
+      originalPrice: Number(form.originalPrice) || null,
+      deadline: fromLocalInput(form.deadline),
+    }
+    try {
+      if (editing) {
+        await api.updateListing(id, payload)
+        toast('Changes saved')
+        navigate(status === 'DRAFT' ? '/provider' : `/provider/listings/${id}`)
+      } else {
+        const { listing } = await api.createListing(payload)
+        toast(`"${listing.title}" is live`)
+        navigate(`/provider/listings/${listing.id}`)
+      }
+    } catch (err) {
+      setErrors(err.details || { form: err.message })
+    }
+  })
+
+  if (!loaded) return <Loading />
+  const saving = form.originalPrice && form.price ? Math.round((1 - form.price / form.originalPrice) * 100) : null
+
+  return (
+    <div className="max-w-2xl">
+      <PageHeader
+        title={editing ? 'Edit listing' : 'Post surplus food'}
+        subtitle={editing ? 'Quantities that are already reserved stay reserved.' : 'Only the essentials. Everything else is optional.'}
+      />
+      <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
+        {!editing && (
+          <fieldset>
+            <legend className="mb-2 font-bold">How do you want to pass it on?</legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                ['DONATION', 'Donate it free', 'Welfare organizations get first pick, then individuals.'],
+                ['RESCUE_DEAL', 'Sell it at a discount', 'At least 50% off. Buyers pay cash at pickup.'],
+              ].map(([value, title, body]) => (
+                <label key={value} className={`cursor-pointer rounded-lg border-2 bg-white p-4 ${form.mode === value ? 'border-basil' : 'border-line'}`}>
+                  <input type="radio" name="mode" className="sr-only" checked={form.mode === value} onChange={() => set('mode', value)} />
+                  <span className="block font-bold">{title}</span>
+                  <span className="block text-sm text-muted">{body}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        <Field label="What is it?" id="title" error={errors.title}>
+          <Input id="title" placeholder="e.g. Chicken biryani" value={form.title} onChange={(e) => set('title', e.target.value)} error={errors.title} />
+        </Field>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field label="Quantity" id="qty" error={errors.quantityTotal}>
+            <Input id="qty" type="number" min="1" value={form.quantityTotal} onChange={(e) => set('quantityTotal', e.target.value)} error={errors.quantityTotal} />
+          </Field>
+          <Field label="Unit" id="unit">
+            <Select id="unit" value={form.unit} onChange={(e) => set('unit', e.target.value)}>
+              {UNITS.map((u) => <option key={u}>{u}</option>)}
+            </Select>
+          </Field>
+          <Field label="Category" id="cat" error={errors.category}>
+            <Select id="cat" value={form.category} onChange={(e) => set('category', e.target.value)}>
+              {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+            </Select>
+          </Field>
+        </div>
+
+        <Field label="Collect before (Islamabad time)" id="deadline" error={errors.deadline} hint="When the food stops being good to eat or you close.">
+          <Input id="deadline" type="datetime-local" value={form.deadline} onChange={(e) => set('deadline', e.target.value)} error={errors.deadline} />
+        </Field>
+
+        {form.mode === 'RESCUE_DEAL' && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Normal price per unit (Rs)" id="orig" error={errors.originalPrice}>
+              <Input id="orig" type="number" min="1" value={form.originalPrice} onChange={(e) => set('originalPrice', e.target.value)} error={errors.originalPrice} />
+            </Field>
+            <Field label="Rescue price per unit (Rs)" id="price" error={errors.price} hint={saving !== null && saving > 0 ? `${saving}% off` : 'At least 50% off.'}>
+              <Input id="price" type="number" min="1" value={form.price} onChange={(e) => set('price', e.target.value)} error={errors.price} />
+            </Field>
+          </div>
+        )}
+
+        <div>
+          <p className="mb-2 font-bold">Dietary</p>
+          <ChipGroup name="Dietary" options={DIETARY} value={form.dietary} onChange={(v) => set('dietary', v)} />
+        </div>
+        <div>
+          <p className="mb-2 font-bold">Contains</p>
+          <ChipGroup name="Allergens" options={ALLERGENS} value={form.allergens} onChange={(v) => set('allergens', v)} />
+        </div>
+
+        <Field label="Description (optional)" id="desc">
+          <Textarea id="desc" placeholder="When it was cooked, how it's packed" value={form.description} onChange={(e) => set('description', e.target.value)} />
+        </Field>
+        <Field label="Handling notes (optional)" id="notes" hint="Storage or reheating instructions shown to everyone who reserves.">
+          <Textarea id="notes" value={form.handlingNotes} onChange={(e) => set('handlingNotes', e.target.value)} />
+        </Field>
+
+        {errors.form && <p className="font-bold text-tomato" role="alert">{errors.form}</p>}
+        <div className="flex gap-3">
+          <Button type="submit" size="lg" busy={busy}>{editing ? 'Save changes' : 'Publish listing'}</Button>
+          <Button type="button" variant="ghost" size="lg" onClick={() => navigate(-1)}>Cancel</Button>
+        </div>
+      </form>
+    </div>
+  )
+}
