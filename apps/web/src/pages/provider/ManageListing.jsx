@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { Suspense, lazy, useCallback, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Bike, KeyRound, Pencil, Trash2 } from 'lucide-react'
+import { ArrowLeft, Bike, KeyRound, Pencil, ScanLine, Trash2 } from 'lucide-react'
 import { api } from '../../lib/api.js'
 import { useAction, useApi } from '../../lib/hooks.js'
 import { formatDateTime, formatTime } from '../../lib/time.js'
@@ -9,21 +9,32 @@ import DeadlineTag from '../../components/DeadlineTag.jsx'
 import { Button, ErrorNote, Input, Loading, ModeBadge, Panel, StatusPill } from '../../components/ui.jsx'
 import { units } from '../../lib/constants.js'
 import WhyPanel from '../../components/WhyPanel.jsx'
+const QrScanner = lazy(() => import('../../components/QrScanner.jsx'))
 
 function CodeEntry({ r }) {
   const toast = useToast()
   const [code, setCode] = useState('')
   const [error, setError] = useState(null)
-  const [submit, busy] = useAction(async (e) => {
-    e.preventDefault()
+  const [scanning, setScanning] = useState(false)
+  const [check, busy] = useAction(async (value) => {
     setError(null)
     try {
-      await api.verifyCode(r.id, code)
+      await api.verifyCode(r.id, value)
       toast('Code accepted. Hand over the food.')
     } catch (err) {
       setError(err.message)
     }
   })
+  const submit = (e) => {
+    e.preventDefault()
+    check(code)
+  }
+  // A scanned code fills the box and is checked straight away.
+  const scanned = useCallback((value) => {
+    setScanning(false)
+    setCode(value)
+    check(value)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   if (r.providerConfirmed) {
     return <p className="text-sm font-bold text-basil">Handed over. Waiting for the recipient to confirm they received it.</p>
   }
@@ -44,6 +55,8 @@ function CodeEntry({ r }) {
         {error && <p className="mt-1 text-sm font-bold text-tomato" role="alert">{error}</p>}
       </div>
       <Button type="submit" busy={busy} disabled={code.length !== 6}><KeyRound size={16} /> Check code</Button>
+      <Button type="button" variant="secondary" onClick={() => setScanning(true)}><ScanLine size={16} /> Scan</Button>
+      {scanning && <Suspense fallback={null}><QrScanner onCode={scanned} onClose={() => setScanning(false)} /></Suspense>}
     </form>
   )
 }
@@ -108,7 +121,7 @@ export default function ManageListing() {
 
       <section className="mb-10">
         <h2 className="text-xl font-bold">Waiting for handover</h2>
-        <p className="mb-3 text-muted">Ask the person collecting for their 6-digit code and type it in.</p>
+        <p className="mb-3 text-muted">Ask the person collecting for their 6-digit code, then scan its QR code or type it in.</p>
         {handover.length === 0 ? (
           <p className="rounded-lg border border-dashed border-line bg-white/60 p-5 text-muted">No one is waiting to collect right now.</p>
         ) : (

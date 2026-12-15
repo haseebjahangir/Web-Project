@@ -10,6 +10,7 @@ import { useToast } from '../../components/Toast.jsx'
 import DeadlineTag from '../../components/DeadlineTag.jsx'
 import { Button, EmptyState, ErrorNote, Loading, PageHeader, Panel, StatusPill } from '../../components/ui.jsx'
 import WhyPanel from '../../components/WhyPanel.jsx'
+import QrCode from '../../components/QrCode.jsx'
 
 function HoldTimer({ expiresAt }) {
   const now = useNow(1000)
@@ -82,9 +83,10 @@ function ActiveReservation({ r }) {
 
       {r.status === 'CONFIRMED' && (
         <div className="grid gap-4 border-t border-line bg-leaf/60 px-5 py-4 sm:grid-cols-[auto_1fr] sm:items-center">
-          <div className="ticket rounded-lg border-2 border-dashed border-basil bg-white px-8 py-3 text-center">
+          <div className="ticket flex flex-col items-center rounded-lg border-2 border-dashed border-basil bg-white px-6 py-3 text-center">
             <p className="text-xs font-bold text-muted">Collection code</p>
             <p className="tabular font-display text-3xl font-extrabold tracking-[0.2em] text-basil">{r.code}</p>
+            {r.code && <QrCode value={r.code} size={144} className="mt-2" />}
           </div>
           <div>
             {r.task ? (
@@ -95,7 +97,7 @@ function ActiveReservation({ r }) {
                 {r.task.status === 'DELIVERED' && <>Volunteer <strong>{r.task.volunteer?.name}</strong> says it was delivered.</>}
               </p>
             ) : (
-              <p>Show this code at the counter. The provider types it in to hand over your food.</p>
+              <p>Show this code at the counter. The provider scans the QR code or types the numbers to hand over your food.</p>
             )}
             {r.providerConfirmed ? (
               <Button className="mt-3" busy={receiving} onClick={received}><PackageCheck size={18} /> I received it</Button>
