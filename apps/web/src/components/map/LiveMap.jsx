@@ -131,11 +131,11 @@ export default function LiveMap({ className = '', scrollWheelZoom = true, showLe
 
   return (
     <div className={`fl-map relative overflow-hidden ${tilesDown ? 'fl-map--offline' : ''} ${className}`}>
-      <div ref={box} className="absolute inset-0" aria-label="Live map of food rescues in Islamabad" role="region" />
+      <div ref={box} className="absolute inset-0 z-0" aria-label="Live map of food rescues in Islamabad" role="region" />
       {state?.liveNight && <LiveNightBanner step={state.liveNight} />}
       {state?.decision && state.decision.until > now && <DecisionCard decision={state.decision} />}
       {showLegend && (
-        <div className="pointer-events-none absolute bottom-2 left-2 z-[500] flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-white/90 px-3 py-1.5 text-xs text-ink shadow-sm">
+        <div className="pointer-events-none absolute bottom-2 left-2 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-white/90 px-3 py-1.5 text-xs text-ink shadow-sm">
           <span className="flex items-center gap-1.5 font-semibold">
             <span className={`inline-block h-2 w-2 rounded-full ${status === 'open' ? 'bg-basil fl-live-dot' : status === 'down' ? 'bg-tomato' : 'bg-sticker'}`} />
             {status === 'open' ? 'Live' : status === 'down' ? 'Reconnecting…' : 'Connecting…'}
@@ -145,7 +145,7 @@ export default function LiveMap({ className = '', scrollWheelZoom = true, showLe
           <span className="flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-full bg-basil" />Volunteers (estimated)</span>
         </div>
       )}
-      {error && <div className="absolute inset-x-2 top-2 z-[600] rounded-lg bg-white p-2 text-sm text-tomato-dark shadow">{error.message}</div>}
+      {error && <div className="absolute inset-x-2 top-2 z-20 rounded-lg bg-white p-2 text-sm text-tomato-dark shadow">{error.message}</div>}
     </div>
   )
 }

@@ -5,6 +5,8 @@ import { useApi } from '../lib/hooks.js'
 import { useAuth, homeFor } from '../auth/AuthContext.jsx'
 import DeadlineTag from '../components/DeadlineTag.jsx'
 import { Button, ModeBadge } from '../components/ui.jsx'
+import LiveMap from '../components/map/LiveMap.jsx'
+import ImpactCounter from '../components/ImpactCounter.jsx'
 
 export default function Landing() {
   const { user } = useAuth()
@@ -14,27 +16,43 @@ export default function Landing() {
 
   return (
     <div className="flex flex-col gap-16 sm:gap-24">
-      {/* Hero: what is about to be wasted, right now */}
-      <section className="grid items-start gap-10 lg:grid-cols-[1.1fr_1fr]">
-        <div className="pt-2">
-          <h1 className="max-w-xl text-4xl font-extrabold leading-[1.05] sm:text-[3.6rem]">
-            Good food is leaving Islamabad's kitchens tonight.
-          </h1>
-          <p className="mt-5 max-w-lg text-lg text-muted">
-            Restaurants and bakeries post what they couldn't sell. Welfare organizations and neighbours reserve it,
-            collect it before the deadline, and nothing ends up in the bin.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button to="/browse" size="lg">Find food near you</Button>
-            {user ? (
-              <Button to={homeFor(user)} size="lg" variant="secondary">Go to your dashboard</Button>
-            ) : (
-              <Button to="/register?role=PROVIDER" size="lg" variant="secondary">Post surplus food</Button>
-            )}
+      {/* Hero: the city, live. Food lights up, organizations pulse, volunteers move. */}
+      <section className="flex flex-col gap-4">
+        <div className="relative">
+          <LiveMap className="h-[60vh] min-h-[360px] rounded-3xl shadow-xl ring-1 ring-line lg:h-[calc(100vh-8rem)] lg:min-h-[560px]" scrollWheelZoom={false} />
+          <div className="pointer-events-none absolute inset-x-4 top-4 z-10 hidden lg:block">
+            <div className="pointer-events-auto max-w-md rounded-2xl bg-white/95 p-5 shadow-lg ring-1 ring-line backdrop-blur">
+              <h1 className="text-3xl font-extrabold leading-[1.05]">Good food is leaving Islamabad's kitchens tonight.</h1>
+              <p className="mt-3 text-muted">Watch it being rescued, live. Every pin is a real restaurant, organization or volunteer on FoodLoop.</p>
+              <div className="mt-4 flex flex-wrap gap-3">
+              <Button to="/browse" size="lg">Find food near you</Button>
+              {user ? (
+                <Button to={homeFor(user)} size="lg" variant="secondary">Go to your dashboard</Button>
+              ) : (
+                <Button to="/register?role=PROVIDER" size="lg" variant="secondary">Post surplus food</Button>
+              )}
+            </div>
+            </div>
           </div>
+          <ImpactCounter className="absolute bottom-10 right-4 z-10 hidden w-[34rem] lg:block" />
         </div>
+        <div className="lg:hidden">
+          <ImpactCounter />
+          <h1 className="mt-6 text-3xl font-extrabold leading-[1.05] sm:text-4xl">Good food is leaving Islamabad's kitchens tonight.</h1>
+          <p className="mt-3 text-muted">Watch it being rescued, live. Every pin is a real restaurant, organization or volunteer on FoodLoop.</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+              <Button to="/browse" size="lg">Find food near you</Button>
+              {user ? (
+                <Button to={homeFor(user)} size="lg" variant="secondary">Go to your dashboard</Button>
+              ) : (
+                <Button to="/register?role=PROVIDER" size="lg" variant="secondary">Post surplus food</Button>
+              )}
+            </div>
+        </div>
+      </section>
 
-        <div className="pegboard min-w-0 rounded-2xl p-3 shadow-[inset_0_2px_0_rgb(255_255_255/0.08)] sm:p-5">
+      {/* What is about to be wasted, right now */}
+      <section className="pegboard min-w-0 rounded-2xl p-3 shadow-[inset_0_2px_0_rgb(255_255_255/0.08)] sm:p-5">
           <div className="mb-3 flex items-baseline justify-between px-1 text-white">
             <h2 className="text-lg font-bold">Closing soonest</h2>
             <p className="tabular text-sm text-white/75">{totalLeft} portions waiting</p>
@@ -60,7 +78,6 @@ export default function Landing() {
             ))}
           </ul>
           <Link to="/browse" className="mt-3 inline-block px-1 font-bold text-sticker underline-offset-4 hover:underline">See all listings</Link>
-        </div>
       </section>
 
       {/* How it works: a real sequence, so it is numbered */}
