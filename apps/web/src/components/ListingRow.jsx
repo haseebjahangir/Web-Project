@@ -25,8 +25,10 @@ export default function ListingRow({ listing }) {
             <h3 className="text-lg font-bold decoration-2 underline-offset-4 group-hover:text-basil group-hover:underline">{listing.title}</h3>
             <ModeBadge listing={listing} />
           </div>
-          <p className="mt-0.5 flex items-center gap-1 text-sm text-muted">
-            <MapPin size={14} aria-hidden="true" /> {listing.provider.name}, {listing.area}
+          <p className="mt-0.5 flex min-w-0 items-center gap-1 text-sm text-muted">
+            <MapPin size={14} aria-hidden="true" className="shrink-0" />
+            <span className="truncate">{listing.provider.name},</span>
+            <span className="shrink-0 whitespace-nowrap">{listing.area}</span>
           </p>
           <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
             <CategoryTag category={listing.category} />

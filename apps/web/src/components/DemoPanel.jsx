@@ -134,8 +134,8 @@ export default function DemoPanel() {
           </p>
         </div>
       ) : (
-        <button onClick={() => setOpen(true)} className="flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-bold text-white shadow-lg">
-          <FlaskConical size={16} /> Demo
+        <button onClick={() => setOpen(true)} className="flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-xs font-bold text-white shadow-lg" aria-label="Open demo controls">
+          <FlaskConical size={14} aria-hidden="true" /> Demo
         </button>
       )}
     </div>

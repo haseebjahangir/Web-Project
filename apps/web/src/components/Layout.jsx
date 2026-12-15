@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { Bell, LogOut, Menu, X } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext.jsx'
-import { api } from '../lib/api.js'
+import { api, SHOW_DEMO } from '../lib/api.js'
 import { useApi } from '../lib/hooks.js'
 import { timeAgo } from '../lib/time.js'
 import DemoPanel from './DemoPanel.jsx'
@@ -145,7 +145,7 @@ export default function Layout() {
         )}
       </header>
 
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-10">
+      <main id="main" className={`mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-10 ${SHOW_DEMO ? 'pb-20 sm:pb-20' : ''}`}>
         <Outlet />
       </main>
 

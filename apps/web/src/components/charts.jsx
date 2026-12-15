@@ -10,10 +10,14 @@ export const SERIES = {
   expired: { label: 'Expired', color: '#C76E1F' },
 }
 
-function niceMax(v) {
-  if (v <= 0) return 10
-  const pow = 10 ** Math.floor(Math.log10(v))
-  return Math.ceil(v / pow) * pow
+/** Axis ticks from 0 in even, round steps (1, 2, 2.5 or 5 × 10ⁿ), ending at or above max. */
+export function niceTicks(max, count = 4) {
+  if (!(max > 0)) return [0, 1]
+  const raw = max / count
+  const pow = 10 ** Math.floor(Math.log10(raw))
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * pow).find((s) => s >= raw - 1e-12)
+  const n = Math.ceil(max / step - 1e-9)
+  return Array.from({ length: n + 1 }, (_, i) => +(i * step).toFixed(10))
 }
 
 /** Path for a bar with 4px rounded top corners only, anchored to the baseline. */
@@ -30,11 +34,12 @@ export function DailyStackedBars({ days }) {
   const W = 640, H = 220, padL = 36, padB = 26, padT = 10
   const plotW = W - padL - 8
   const plotH = H - padB - padT
-  const max = niceMax(Math.max(...days.map((d) => d.collected + d.expired)))
+  const ticks = niceTicks(Math.max(...days.map((d) => d.collected + d.expired)))
+  const max = ticks.at(-1)
+  const todayIdx = days.length - 1 // the series ends with today, which is still going
   const slot = plotW / days.length
   const barW = Math.min(28, slot - 6)
   const y = (v) => padT + plotH - (v / max) * plotH
-  const ticks = [0, max / 2, max]
 
   return (
     <div>
@@ -58,7 +63,7 @@ export function DailyStackedBars({ days }) {
             <thead className="text-left text-muted"><tr><th className="py-1 font-normal">Day</th><th className="py-1 font-normal">Rescued</th><th className="py-1 font-normal">Expired</th></tr></thead>
             <tbody>
               {days.map((d) => (
-                <tr key={d.day} className="border-t border-line"><td className="py-1">{formatDay(d.day)}</td><td className="py-1">{d.collected}</td><td className="py-1">{d.expired}</td></tr>
+                <tr key={d.day} className="border-t border-line"><td className="py-1">{formatDay(d.day)}{days.indexOf(d) === todayIdx && ' (today so far)'}</td><td className="py-1">{d.collected}</td><td className="py-1">{d.expired}</td></tr>
               ))}
             </tbody>
           </table>
@@ -79,7 +84,7 @@ export function DailyStackedBars({ days }) {
               const gap = d.collected > 0 && d.expired > 0 ? 2 : 0
               const base = padT + plotH
               return (
-                <g key={d.day}>
+                <g key={d.day} opacity={i === todayIdx ? 0.5 : 1}>
                   {/* collected sits on the baseline; square top if expired stacks on it */}
                   {d.collected > 0 && (
                     d.expired > 0
@@ -89,7 +94,9 @@ export function DailyStackedBars({ days }) {
                   {d.expired > 0 && (
                     <path d={topRoundedRect(x, base - hCol - gap - hExp, barW, hExp)} fill={SERIES.expired.color} />
                   )}
-                  {(i % 2 === 0 || days.length <= 7) && (
+                  {i === todayIdx ? (
+                    <text x={x + barW / 2} y={H - 8} textAnchor="end" fontSize="11" fill="#55615C">today so far</text>
+                  ) : (i % 2 === 0 || days.length <= 7) && i < todayIdx - 1 && (
                     <text x={x + barW / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="#55615C">{formatDay(d.day)}</text>
                   )}
                   {/* generous invisible hit target */}
@@ -97,7 +104,7 @@ export function DailyStackedBars({ days }) {
                     x={padL + i * slot} y={padT} width={slot} height={plotH} fill="transparent"
                     onMouseEnter={() => setHover({ i, d })} onMouseLeave={() => setHover(null)}
                     onFocus={() => setHover({ i, d })} onBlur={() => setHover(null)} tabIndex={0}
-                    aria-label={`${formatDay(d.day)}: ${d.collected} rescued, ${d.expired} expired`}
+                    aria-label={`${formatDay(d.day)}${i === todayIdx ? ' (today so far)' : ''}: ${d.collected} rescued, ${d.expired} expired`}
                   />
                 </g>
               )
@@ -108,7 +115,7 @@ export function DailyStackedBars({ days }) {
               className="pointer-events-none absolute top-0 rounded-md border border-line bg-white px-3 py-2 text-sm shadow-lg"
               style={{ left: `${Math.min(80, ((padL + hover.i * slot) / W) * 100)}%` }}
             >
-              <p className="font-bold">{formatDay(hover.d.day)}</p>
+              <p className="font-bold">{formatDay(hover.d.day)}{hover.i === todayIdx && ', so far'}</p>
               <p className="tabular flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: SERIES.collected.color }} />{hover.d.collected} rescued</p>
               <p className="tabular flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: SERIES.expired.color }} />{hover.d.expired} expired</p>
             </div>

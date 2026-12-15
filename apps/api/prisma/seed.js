@@ -143,7 +143,8 @@ export async function seed(prisma, { tonight = true } = {}) {
       const listedAt = new Date(now.getTime() - day * DAY - (6 + i * 3) * 60 * MIN);
       const mode = rand() < 0.65 ? 'DONATION' : 'RESCUE_DEAL';
       const total = 10 + Math.floor(rand() * 25);
-      const collected = Math.round(total * (0.55 + rand() * 0.4));
+      // 82–98% collected: a platform that mostly works, with some waste left to show (#14).
+      const collected = Math.round(total * (0.82 + rand() * 0.16));
       const l = await listing(prov, {
         title, category, mode, allergens, listedAt, deadline: new Date(listedAt.getTime() + 3 * 60 * MIN),
         price: mode === 'DONATION' ? 0 : 80, originalPrice: mode === 'DONATION' ? null : 200,
