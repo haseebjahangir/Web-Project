@@ -1,9 +1,6 @@
 // Leaflet marker icons for the live map, as small HTML badges styled in index.css.
 import L from 'leaflet'
-
-export function escapeHtml(s = '') {
-  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-}
+import { escapeHtml } from './popups.js'
 
 export function providerIcon(p, { lit = false } = {}) {
   const cls = ['fl-pin', 'fl-pin--provider', lit && 'is-lit', p.dim && 'is-dim'].filter(Boolean).join(' ')
@@ -39,16 +36,4 @@ export function volunteerIcon() {
   })
 }
 
-export function providerPopup(p) {
-  const items = p.listings.length
-    ? p.listings
-      .map((l) => `<li><a href="/listings/${l.id}">${escapeHtml(l.title)}</a> <span class="fl-popup__qty">${l.quantityAvailable} ${escapeHtml(l.unit)} left</span></li>`)
-      .join('')
-    : '<li class="fl-popup__none">Nothing listed right now.</li>'
-  return `<div class="fl-popup"><strong>${escapeHtml(p.name)}</strong><span class="fl-popup__area">${escapeHtml(p.area)}</span><ul>${items}</ul></div>`
-}
-
-export function orgPopup(o) {
-  const waiting = o.queued ? `<span class="fl-popup__qty">Waiting for ${o.queued} donation${o.queued === 1 ? '' : 's'}</span>` : ''
-  return `<div class="fl-popup"><strong>${escapeHtml(o.name)}</strong><span class="fl-popup__area">${escapeHtml(o.area)} · welfare organization</span>${waiting}</div>`
-}
+export { escapeHtml, providerPopup, orgPopup } from './popups.js'

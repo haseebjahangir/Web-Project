@@ -65,6 +65,22 @@ async function realRequest(method, path, body) {
   return data
 }
 
+// multipart/form-data: the browser sets the boundary, so no Content-Type here.
+async function uploadImage(path, file) {
+  const form = new FormData()
+  form.append('image', file)
+  let res
+  try {
+    res = await fetch(BASE + path, { method: 'POST', credentials: 'include', body: form })
+  } catch {
+    throw new ApiError(0, 'NETWORK', 'Could not reach FoodLoop. Check your connection and try again.')
+  }
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new ApiError(res.status, data.error?.code || 'ERROR', data.error?.message || 'The photo could not be uploaded.')
+  emitChange()
+  return data
+}
+
 let mockModule = null
 async function mockCall(method, path, body) {
   mockModule = mockModule || (await import('../mocks/server.js'))
@@ -105,6 +121,7 @@ export const api = {
   publishListing: (id) => request('POST', `/listings/${id}/publish`),
   repostListing: (id) => request('POST', `/listings/${id}/repost`),
   removeListing: (id) => request('DELETE', `/listings/${id}`),
+  uploadListingImage: (id, file) => uploadImage(`/listings/${id}/image`, file),
 
   // provider
   myListings: () => request('GET', '/provider/listings'),

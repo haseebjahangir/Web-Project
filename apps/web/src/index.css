@@ -143,6 +143,8 @@ h1, h2, h3 {
 .fl-popup li { margin: 2px 0; }
 .fl-popup a { font-weight: 700; color: var(--color-ink); }
 .fl-popup__qty { display: block; font-size: 12px; color: var(--color-muted); }
+.fl-popup__photo { float: left; width: 40px; height: 40px; margin: 0 8px 4px 0; border-radius: 6px; object-fit: cover; }
+.fl-popup li { overflow: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
   .fl-pin--provider.is-lit .fl-pin__ripple { animation: fl-ripple 1.3s ease-out infinite; border: 3px solid var(--color-sticker); }

@@ -14,6 +14,8 @@
 //  - 14 days of history                            → dashboard charts
 import bcrypt from 'bcryptjs';
 import { PrismaClient } from '@prisma/client';
+import fs from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resetClock, now as clockNow } from '../src/lib/clock.js';
 import { priorityEndsAt } from '../src/modules/allocation/rules.js';
@@ -24,6 +26,27 @@ import { AREA_CENTERS } from '@foodloop/shared/geo';
 const near = (area, dLat, dLng) => ({ lat: +(AREA_CENTERS[area].lat + dLat).toFixed(5), lng: +(AREA_CENTERS[area].lng + dLng).toFixed(5) });
 
 export const DEMO_PASSWORD = 'foodloop123';
+
+// Photos (#7): the team drops pictures into prisma/seed-photos/, named after the
+// listing title ("Chicken biryani" → chicken-biryani.jpg). Seeding copies each one
+// into uploads/ and attaches it. Listings without a photo show their category art.
+const here = path.dirname(fileURLToPath(import.meta.url));
+const PHOTO_DIR = path.join(here, 'seed-photos');
+const UPLOAD_DIR = path.join(here, '..', 'uploads');
+export const slugFor = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+function seedPhoto(title) {
+  const slug = slugFor(title);
+  for (const ext of ['jpg', 'jpeg', 'png', 'webp']) {
+    const from = path.join(PHOTO_DIR, `${slug}.${ext}`);
+    if (!fs.existsSync(from)) continue;
+    const name = `seed-${slug}.${ext}`;
+    fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+    fs.copyFileSync(from, path.join(UPLOAD_DIR, name));
+    return `/uploads/${name}`;
+  }
+  return null;
+}
 const MIN = 60_000;
 const DAY = 24 * 60 * MIN;
 
@@ -88,6 +111,7 @@ export async function seed(prisma, { tonight = true } = {}) {
     return prisma.foodListing.create({
       data: {
         providerId: prov.id, address: prov.address, area: prov.area, unit: 'portions', dietaryTags: ['Halal'],
+        imageUrl: seedPhoto(d.title),
         pickupStart: listedAt, createdAt: listedAt,
         fairShareEndsAt: mode === 'DONATION' ? priorityEndsAt(listedAt, d.deadline) : null,
         windowClosed: mode === 'RESCUE_DEAL' || now >= priorityEndsAt(listedAt, d.deadline),

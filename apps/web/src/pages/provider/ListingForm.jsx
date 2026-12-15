@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { api } from '../../lib/api.js'
+import { api, USE_MOCK } from '../../lib/api.js'
 import { useAction } from '../../lib/hooks.js'
 import { ALLERGENS, CATEGORIES, DIETARY, UNITS } from '../../lib/constants.js'
 import { fromLocalInput, serverNow, toLocalInput } from '../../lib/time.js'
 import { useToast } from '../../components/Toast.jsx'
 import { Button, ChipGroup, Field, Input, Loading, PageHeader, Select, Textarea } from '../../components/ui.jsx'
+import CategoryArt from '../../components/CategoryArt.jsx'
+
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+const PHOTO_MAX = 2 * 1024 * 1024
 
 const defaultDeadline = () => toLocalInput(new Date(serverNow() + 2 * 3600000).toISOString())
 
@@ -21,12 +25,15 @@ export default function ListingForm() {
     quantityTotal: 10, unit: 'portions', deadline: defaultDeadline(), dietary: ['Halal'], allergens: [], handlingNotes: '',
   })
   const [errors, setErrors] = useState({})
+  const [photo, setPhoto] = useState(null) // { file, url } chosen now, or { url } already saved
+  useEffect(() => () => { if (photo?.file) URL.revokeObjectURL(photo.url) }, [photo])
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
 
   useEffect(() => {
     if (!editing) return
     api.listing(id).then(({ listing: l }) => {
       setStatus(l.status)
+      if (l.photo) setPhoto({ url: l.photo })
       setForm({
         title: l.title, description: l.description, category: l.category, mode: l.mode,
         price: l.price || '', originalPrice: l.originalPrice || '', quantityTotal: l.quantityTotal, unit: l.unit,
@@ -49,17 +56,41 @@ export default function ListingForm() {
     try {
       if (editing) {
         await api.updateListing(id, payload)
-        toast('Changes saved')
+        const uploaded = await savePhoto(id)
+        if (uploaded) toast('Changes saved')
         navigate(status === 'DRAFT' ? '/provider' : `/provider/listings/${id}`)
       } else {
         const { listing } = await api.createListing(payload)
-        toast(`"${listing.title}" is live`)
+        const uploaded = await savePhoto(listing.id)
+        if (uploaded) toast(`"${listing.title}" is live`)
         navigate(`/provider/listings/${listing.id}`)
       }
     } catch (err) {
       setErrors(err.details || { form: err.message })
     }
   })
+
+  // The listing is saved first; a failed photo upload never loses the listing.
+  async function savePhoto(listingId) {
+    if (!photo?.file) return true
+    try {
+      await api.uploadListingImage(listingId, photo.file)
+      return true
+    } catch (err) {
+      toast(`Listing saved, but the photo was not: ${err.message}`, 'error')
+      return false
+    }
+  }
+
+  const choosePhoto = (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (!PHOTO_TYPES.includes(file.type)) return setErrors((x) => ({ ...x, photo: 'Choose a JPEG, PNG or WebP image.' }))
+    if (file.size > PHOTO_MAX) return setErrors((x) => ({ ...x, photo: 'Images must be 2 MB or smaller.' }))
+    setErrors(({ photo: _, ...rest }) => rest)
+    setPhoto({ file, url: URL.createObjectURL(file) })
+  }
 
   if (!loaded) return <Loading />
   const saving = form.originalPrice && form.price ? Math.round((1 - form.price / form.originalPrice) * 100) : null
@@ -132,6 +163,25 @@ export default function ListingForm() {
           <p className="mb-2 font-bold">Contains</p>
           <ChipGroup name="Allergens" options={ALLERGENS} value={form.allergens} onChange={(v) => set('allergens', v)} />
         </div>
+
+        {!USE_MOCK && (
+          <div>
+            <p className="mb-2 font-bold">Photo (optional)</p>
+            <div className="flex items-center gap-4">
+              {photo
+                ? <img src={photo.url} alt="Preview of the listing photo" className="h-20 w-20 rounded-lg object-cover ring-1 ring-line" />
+                : <CategoryArt category={form.category} className="h-20 w-20 rounded-lg ring-1 ring-line" />}
+              <div>
+                <label htmlFor="photo" className="inline-flex cursor-pointer rounded-md border border-line bg-white px-3 py-2 text-sm font-bold hover:border-basil focus-within:ring-2 focus-within:ring-basil">
+                  {photo ? 'Choose another photo' : 'Add a photo'}
+                  <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={choosePhoto} aria-describedby="photo-hint" />
+                </label>
+                <p id="photo-hint" className="mt-1 text-xs text-muted">JPEG, PNG or WebP, up to 2 MB. Without one, people see an illustration of the category.</p>
+                {errors.photo && <p className="mt-1 text-sm font-bold text-tomato" role="alert">{errors.photo}</p>}
+              </div>
+            </div>
+          </div>
+        )}
 
         <Field label="Description (optional)" id="desc">
           <Textarea id="desc" placeholder="When it was cooked, how it's packed" value={form.description} onChange={(e) => set('description', e.target.value)} />

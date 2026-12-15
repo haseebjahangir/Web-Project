@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { MapPin, Users } from 'lucide-react'
 import DeadlineTag from './DeadlineTag.jsx'
+import { ListingImage } from './CategoryArt.jsx'
 import { CategoryTag, ModeBadge } from './ui.jsx'
 import { useNow } from '../lib/hooks.js'
 import { formatDuration } from '../lib/time.js'
@@ -17,6 +18,7 @@ export default function ListingRow({ listing }) {
         to={`/listings/${listing.id}`}
         className="group flex gap-4 px-3 py-4 transition-colors hover:bg-leaf/40 sm:px-4"
       >
+        <ListingImage listing={listing} className="hidden h-[72px] w-[72px] shrink-0 self-start rounded-lg ring-1 ring-line sm:block" />
         <DeadlineTag deadline={listing.deadline} left={listing.quantityAvailable} unit={listing.unit} className="w-32 shrink-0 self-start sm:w-36" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">

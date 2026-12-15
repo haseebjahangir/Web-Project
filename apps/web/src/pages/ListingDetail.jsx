@@ -9,6 +9,7 @@ import { useAuth } from '../auth/AuthContext.jsx'
 import DeadlineTag from '../components/DeadlineTag.jsx'
 import { useToast } from '../components/Toast.jsx'
 import { Button, ErrorNote, Field, Loading, ModeBadge, Panel, Pill, QuantityStepper, Select, StatusPill, Textarea } from '../components/ui.jsx'
+import { ListingImage } from '../components/CategoryArt.jsx'
 
 function ReservePanel({ listing, viewer }) {
   const { user } = useAuth()
@@ -169,6 +170,7 @@ export default function ListingDetail() {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
         <article>
+          <ListingImage listing={listing} className="mb-6 aspect-[16/7] w-full rounded-2xl ring-1 ring-line" />
           <div className="flex flex-wrap items-start gap-5">
             <DeadlineTag deadline={listing.deadline} left={listing.quantityAvailable} unit={listing.unit} size="lg" tilt />
             <div className="min-w-0 flex-1">
