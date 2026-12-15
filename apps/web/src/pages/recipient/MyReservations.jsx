@@ -9,6 +9,7 @@ import { useAuth } from '../../auth/AuthContext.jsx'
 import { useToast } from '../../components/Toast.jsx'
 import DeadlineTag from '../../components/DeadlineTag.jsx'
 import { Button, EmptyState, ErrorNote, Loading, PageHeader, Panel, StatusPill } from '../../components/ui.jsx'
+import WhyPanel from '../../components/WhyPanel.jsx'
 
 function HoldTimer({ expiresAt }) {
   const now = useNow(1000)
@@ -51,6 +52,7 @@ function ActiveReservation({ r }) {
           </h2>
           <p className="mt-1 flex items-center gap-1 text-muted"><MapPin size={14} /> {l.provider.name}, {l.address}, {l.area}</p>
           <p className="mt-1 text-sm text-muted">Collect before {formatDateTime(l.deadline, l.timezone)}</p>
+          <WhyPanel reasons={r.reasons} className="mt-2" />
         </div>
       </div>
 
@@ -152,6 +154,7 @@ export default function MyReservations() {
                   <p className="font-bold">{r.quantity} {r.listing?.unit} · {r.listing?.title}</p>
                   <p className="text-sm text-muted">{r.listing?.provider.name} · {formatDateTime(r.createdAt)}</p>
                   {r.rejectReason && <p className="text-sm text-muted">{r.rejectReason}</p>}
+                  <WhyPanel reasons={r.reasons} className="mt-1" />
                 </div>
                 <StatusPill status={r.status} />
               </li>

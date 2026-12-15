@@ -14,6 +14,7 @@ import { notify, notifyAdmins } from '../../lib/notify.js';
 import { AppError, conflict, gone, notFound, forbidden, invalid } from '../../lib/errors.js';
 import { priorityEndsAt, maxPerRequest, holdExpiry, startOfLocalDay } from './rules.js';
 import { scoreRequest, allocate } from './scoring.js';
+import { explainAllocation } from '@foodloop/shared/reasons';
 import { announceReservation, announceAllocation, announceListing, announceTask, announceCollected } from '../live/announce.js';
 import {
   reservationInclude, reservationView, displayName, isVerified, isBlocked, strikeCount,
@@ -222,26 +223,28 @@ export async function allocateQueue(listingId) {
         _sum: { quantity: true },
         where: { requesterId: r.requesterId, status: 'COLLECTED', collectedAt: { gte: new Date(now - minutes(60 * 24 * 7)) } },
       });
-      const { score } = scoreRequest({
+      const strikes = await strikeCount(r.requester, tx, now);
+      const { score, parts } = scoreRequest({
         requestedQty: r.quantity,
         sameArea: r.requester.area === listing.area,
         receivedLast7d: received._sum.quantity ?? 0,
         capacity: r.requester.organization?.capacity,
-        strikes: await strikeCount(r.requester, tx, now),
+        strikes,
       });
-      scored.push({ ...r, score });
+      scored.push({ ...r, score, parts, strikes });
     }
 
     const results = allocate(open ? listing.quantityAvailable : 0, scored);
     let given = 0;
     let allocated = 0;
-    for (const { id, granted } of results) {
+    for (const [i, { id, granted }] of results.entries()) {
       const r = scored.find((x) => x.id === id);
+      const scoreParts = { ...r.parts, strikes: r.strikes, requested: r.quantity, rank: i + 1 };
       if (granted > 0) {
         given += granted;
         allocated += 1;
         await tx.reservation.update({
-          where: { id }, data: { status: 'HELD', quantity: granted, score: r.score, holdExpiresAt: holdExpiry(now, listing.deadline) },
+          where: { id }, data: { status: 'HELD', quantity: granted, score: r.score, scoreParts, holdExpiresAt: holdExpiry(now, listing.deadline) },
         });
         await notify(tx, r.requesterId, 'reservation.held',
           `You were allocated ${granted} ${listing.unit} of "${listing.title}"${granted < r.quantity ? ' (part of what you asked for)' : ''}. Confirm pickup within ${RULES.HOLD_MINUTES} minutes.`,
@@ -250,7 +253,7 @@ export async function allocateQueue(listingId) {
         await tx.reservation.update({
           where: { id },
           data: {
-            status: 'REJECTED', score: r.score,
+            status: 'REJECTED', score: r.score, scoreParts,
             reason: open
               ? 'Other organizations ranked higher for this listing. It is now open to everyone, so you can still request what is left.'
               : 'The listing closed before allocation.',
@@ -259,7 +262,7 @@ export async function allocateQueue(listingId) {
         await notify(tx, r.requesterId, 'reservation.rejected', `"${listing.title}" was allocated to other organizations this time.`, '/me/reservations');
       }
       await audit(tx, { action: 'WINDOW_ALLOCATED', entity: 'Reservation', entityId: id, details: { score: r.score, granted } });
-      decided.push({ reservationId: id, requested: r.quantity, granted });
+      decided.push({ reservationId: id, requested: r.quantity, granted, reasons: explainAllocation({ name: displayName(r.requester), parts: r.parts, strikes: r.strikes, requested: r.quantity, granted, rank: i + 1, unit: listing.unit }) });
     }
     if (given > 0) {
       await tx.foodListing.update({

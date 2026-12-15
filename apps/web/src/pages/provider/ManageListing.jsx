@@ -8,6 +8,7 @@ import { useToast } from '../../components/Toast.jsx'
 import DeadlineTag from '../../components/DeadlineTag.jsx'
 import { Button, ErrorNote, Input, Loading, ModeBadge, Panel, StatusPill } from '../../components/ui.jsx'
 import { units } from '../../lib/constants.js'
+import WhyPanel from '../../components/WhyPanel.jsx'
 
 function CodeEntry({ r }) {
   const toast = useToast()
@@ -145,7 +146,7 @@ export default function ManageListing() {
               <tbody>
                 {others.map((r) => (
                   <tr key={r.id} className="border-b border-line">
-                    <td className="py-3 pr-4 font-bold">{r.requester.name}<span className="block text-xs font-normal text-muted">{r.requester.role === 'ORGANIZATION' ? 'Organization' : 'Individual'}{r.score !== null && ` · score ${r.score}`}</span></td>
+                    <td className="py-3 pr-4 font-bold">{r.requester.name}<span className="block text-xs font-normal text-muted">{r.requester.role === 'ORGANIZATION' ? 'Organization' : 'Individual'}{r.score !== null && ` · score ${r.score}`}</span><WhyPanel reasons={r.reasons} className="mt-1 font-normal" /></td>
                     <td className="tabular py-3 pr-4">{r.quantity}</td>
                     <td className="py-3 pr-4"><StatusPill status={r.status} /></td>
                     <td className="py-3 text-sm text-muted">{formatDateTime(r.createdAt, l.timezone)}</td>

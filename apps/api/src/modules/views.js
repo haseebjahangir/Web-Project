@@ -1,6 +1,7 @@
 // Turns database rows into the JSON shapes the web app uses. Keeping this in
 // one file means the database can change without breaking the pages.
 import { RULES } from '@foodloop/shared';
+import { explainAllocation } from '@foodloop/shared/reasons';
 import { prisma } from '../lib/prisma.js';
 import { now as clockNow, minutes } from '../lib/clock.js';
 import { priorityEndsAt, capLiftsAt } from './allocation/rules.js';
@@ -144,6 +145,7 @@ export function reservationView(r, { showCode = false } = {}) {
     quantity: r.quantity,
     status: r.status,
     score: r.score,
+    reasons: reasonsFor(r),
     needsVolunteer: r.needsVolunteer,
     code: showCode && h ? h.collectionCode : null,
     codeAttempts: h?.attempts ?? 0,
@@ -160,6 +162,14 @@ export function reservationView(r, { showCode = false } = {}) {
       : null,
     task: r.task ? taskSummary(r.task) : null,
   };
+}
+
+// Plain-language explanation of an allocation, for reservations that went through a priority window.
+function reasonsFor(r) {
+  const p = r.scoreParts;
+  if (!p || !r.requester) return null;
+  const granted = r.status === 'REJECTED' ? 0 : r.quantity;
+  return explainAllocation({ name: displayName(r.requester), parts: p, strikes: p.strikes, requested: p.requested, granted, rank: p.rank, unit: r.listing?.unit });
 }
 
 function taskSummary(t) {

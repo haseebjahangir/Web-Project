@@ -206,6 +206,8 @@ model Reservation {
   quantity       Int
   status         ReservationStatus
   score          Float?
+  // Allocation breakdown for "Why this decision": the score parts plus strikes, requested and rank.
+  scoreParts     Json?
   needsVolunteer Boolean           @default(false)
   holdExpiresAt  DateTime?         @db.Timestamptz(3)
   confirmedAt    DateTime?         @db.Timestamptz(3)
