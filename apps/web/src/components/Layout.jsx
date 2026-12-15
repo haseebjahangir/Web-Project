@@ -85,7 +85,7 @@ export default function Layout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
-  const links = user ? navByRole[user.role] || [] : [['/browse', 'Find food']]
+  const links = [...(user ? navByRole[user.role] || [] : [['/browse', 'Find food']]), ['/map', 'Live map']]
 
   const linkClass = ({ isActive }) =>
     `rounded-md px-3 py-2 font-bold ${isActive ? 'bg-leaf text-basil' : 'text-ink hover:text-basil'}`

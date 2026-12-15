@@ -1,3 +1,4 @@
+import MapPage from '../pages/MapPage.jsx'
 import { createBrowserRouter } from 'react-router-dom'
 import Layout from '../components/Layout.jsx'
 import RoleGuard from '../components/RoleGuard.jsx'
@@ -31,6 +32,7 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <Landing /> },
       { path: '/browse', element: <Browse /> },
+      { path: '/map', element: <MapPage /> },
       { path: '/listings/:id', element: <ListingDetail /> },
       { path: '/login', element: <Login /> },
       { path: '/register', element: <Register /> },

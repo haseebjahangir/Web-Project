@@ -1,0 +1,96 @@
+import { describe, it, expect } from 'vitest'
+import { AREA_CENTERS, travelMinutes } from '@foodloop/shared/geo'
+import { initialMapState, mapReducer, volunteerPosition, FLASH_MS } from './mapState.js'
+
+const G9 = AREA_CENTERS['G-9']
+const I8 = AREA_CENTERS['I-8']
+const provider = { id: 1, name: 'Karachi Grill', initials: 'KG', area: 'G-9', lat: G9.lat, lng: G9.lng }
+const org = { id: 7, name: 'Hope Foundation', area: 'I-8', lat: I8.lat, lng: I8.lng }
+const listing = (over = {}) => ({ id: 10, title: 'Chicken biryani', unit: 'portions', status: 'ACTIVE', quantityAvailable: 40, provider, ...over })
+const ev = (type, data) => ({ id: 1, type, at: '2026-12-15T15:00:00.000Z', data })
+const empty = () => initialMapState({ providers: [], organizations: [], tasks: [] })
+
+describe('map state', () => {
+  it('listing.posted adds the provider and lights it up for 4 seconds', () => {
+    const s = mapReducer(empty(), ev('listing.posted', { listing: listing() }), 1000)
+    expect(s.providers[1].listings.map((l) => l.id)).toEqual([10])
+    expect(s.providers[1].dim).toBe(false)
+    expect(s.flashes).toContainEqual({ kind: 'provider', id: 1, until: 1000 + FLASH_MS })
+    expect(FLASH_MS).toBe(4000)
+  })
+
+  it('listing.updated with nothing left dims the provider', () => {
+    let s = mapReducer(empty(), ev('listing.posted', { listing: listing() }), 0)
+    s = mapReducer(s, ev('listing.updated', { listing: listing({ quantityAvailable: 0 }) }), 10)
+    expect(s.providers[1].listings).toEqual([])
+    expect(s.providers[1].dim).toBe(true)
+  })
+
+  it('listing.expired removes the listing', () => {
+    let s = mapReducer(empty(), ev('listing.posted', { listing: listing() }), 0)
+    s = mapReducer(s, ev('listing.expired', { listing: listing({ status: 'EXPIRED', quantityAvailable: 0 }) }), 10)
+    expect(s.providers[1].listings).toEqual([])
+  })
+
+  it('queue.joined adds the organization and makes it pulse', () => {
+    const s = mapReducer(empty(), ev('queue.joined', { listingId: 10, organization: org, quantity: 5 }), 500)
+    expect(s.organizations[7]).toMatchObject({ name: 'Hope Foundation', queued: 1 })
+    expect(s.flashes).toContainEqual({ kind: 'org', id: 7, until: 500 + FLASH_MS })
+  })
+
+  it('allocation.decided pulses each organization and remembers the decision', () => {
+    let s = mapReducer(empty(), ev('queue.joined', { listingId: 10, organization: org, quantity: 5 }), 0)
+    s = mapReducer(s, ev('allocation.decided', { listingId: 10, results: [{ organization: org, requested: 5, granted: 5, reasons: ['x'] }] }), 100)
+    expect(s.organizations[7].queued).toBe(0)
+    expect(s.decision).toMatchObject({ listingId: 10, until: 100 + 6000 })
+  })
+
+  it('task.picked_up stores the task and task.delivered marks it delivered', () => {
+    const task = { id: 3, status: 'PICKED_UP', from: G9, to: I8, start: null, pickedUpAt: '2026-12-15T15:00:00.000Z' }
+    let s = mapReducer(empty(), ev('task.picked_up', { task }), 0)
+    expect(s.tasks[3].status).toBe('PICKED_UP')
+    s = mapReducer(s, ev('task.delivered', { task: { ...task, status: 'DELIVERED' } }), 0)
+    expect(s.tasks[3].status).toBe('DELIVERED')
+  })
+
+  it('an unknown event returns the same state', () => {
+    const s = empty()
+    expect(mapReducer(s, ev('something.else', {}), 0)).toBe(s)
+  })
+
+  it('drops flashes that have ended on the next event', () => {
+    let s = mapReducer(empty(), ev('listing.posted', { listing: listing() }), 0)
+    s = mapReducer(s, ev('queue.joined', { listingId: 10, organization: org, quantity: 1 }), FLASH_MS + 1)
+    expect(s.flashes.map((f) => f.kind)).toEqual(['org'])
+  })
+})
+
+describe('volunteer position', () => {
+  const pickedUpAt = Date.parse('2026-12-15T15:00:00.000Z')
+  const task = { id: 3, status: 'PICKED_UP', from: G9, to: I8, start: null, pickedUpAt: new Date(pickedUpAt).toISOString() }
+
+  it('is at the restaurant right after pickup', () => {
+    const p = volunteerPosition(task, pickedUpAt)
+    expect(p.lat).toBeCloseTo(G9.lat, 6)
+    expect(p.lng).toBeCloseTo(G9.lng, 6)
+  })
+
+  it('arrives at the organization after the travel time, and stays there', () => {
+    const later = pickedUpAt + travelMinutes(G9, I8) * 60000 + 1
+    for (const t of [later, later + 3_600_000]) {
+      const p = volunteerPosition(task, t)
+      expect(p.lat).toBeCloseTo(I8.lat, 6)
+      expect(p.lng).toBeCloseTo(I8.lng, 6)
+    }
+  })
+
+  it('heads to the restaurant from the volunteer\'s home after accepting', () => {
+    const home = AREA_CENTERS['F-7']
+    const p = volunteerPosition({ ...task, status: 'ACCEPTED', start: home, acceptedAt: new Date(pickedUpAt).toISOString(), pickedUpAt: null }, pickedUpAt)
+    expect(p.lat).toBeCloseTo(home.lat, 6)
+  })
+
+  it('has no position without a destination', () => {
+    expect(volunteerPosition({ ...task, to: { lat: null, lng: null } }, pickedUpAt)).toBeNull()
+  })
+})

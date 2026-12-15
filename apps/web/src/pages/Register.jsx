@@ -4,6 +4,7 @@ import { Bike, HandHeart, Store, User } from 'lucide-react'
 import { useAuth, homeFor } from '../auth/AuthContext.jsx'
 import { useAction } from '../lib/hooks.js'
 import { AREAS } from '../lib/constants.js'
+import LocationPicker from '../components/map/LocationPicker.jsx'
 import { Button, Field, Input, Select } from '../components/ui.jsx'
 
 const ROLE_OPTIONS = [
@@ -85,6 +86,16 @@ export default function Register() {
                 </Select>
               </Field>
             </div>
+
+            {['PROVIDER', 'ORGANIZATION', 'VOLUNTEER'].includes(form.role) && form.area && (
+              <Field label="Your location on the map" id="pin" error={errors.lat || errors.lng}>
+                <LocationPicker
+                  area={form.area}
+                  value={form.lat != null ? { lat: form.lat, lng: form.lng } : null}
+                  onChange={(p) => setForm((f) => ({ ...f, lat: p.lat, lng: p.lng }))}
+                />
+              </Field>
+            )}
 
             {form.role === 'PROVIDER' && (
               <div className="grid gap-4 border-t border-line pt-6 sm:grid-cols-2">
