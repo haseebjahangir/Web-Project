@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useState } from 'react'
-import { CheckCircle2, AlertTriangle, X } from 'lucide-react'
+import { CheckCircle2, AlertTriangle, Radio, X } from 'lucide-react'
 
 const ToastContext = createContext(() => {})
 
@@ -20,10 +20,12 @@ export function ToastProvider({ children }) {
           <div
             key={t.id}
             className={`flex items-start gap-3 rounded-lg px-4 py-3 text-sm shadow-lg ${
-              t.kind === 'error' ? 'bg-tomato text-white' : 'bg-ink text-white'
+              t.kind === 'error' ? 'bg-tomato text-white' : t.kind === 'live' ? 'bg-basil text-white' : 'bg-ink text-white'
             }`}
           >
-            {t.kind === 'error' ? <AlertTriangle size={18} className="mt-0.5 shrink-0" /> : <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-sticker" />}
+            {t.kind === 'error' ? <AlertTriangle size={18} className="mt-0.5 shrink-0" />
+              : t.kind === 'live' ? <Radio size={18} className="mt-0.5 shrink-0 text-sticker" aria-label="Live:" />
+              : <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-sticker" />}
             <span className="flex-1">{t.message}</span>
             <button onClick={() => setToasts((x) => x.filter((y) => y.id !== t.id))} aria-label="Dismiss">
               <X size={16} />

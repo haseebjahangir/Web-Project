@@ -42,7 +42,7 @@ describe('live events', () => {
     events = [];
     await as(recipient).post(`/listings/${l.id}/reservations`, { quantity: 2 });
     const made = events.find((x) => x.type === 'reservation.made');
-    expect(made.data).toMatchObject({ listingId: l.id, who: 'A neighbour', quantity: 2 });
+    expect(made.data).toMatchObject({ listingId: l.id, who: 'A neighbour', quantity: 2, title: 'Fresh naan', unit: 'portions' });
     const json = JSON.stringify(events);
     expect(json).not.toContain(recipient.name);
     expect(json).not.toContain(recipient.email);
@@ -80,7 +80,7 @@ describe('live events', () => {
     const t = types();
     expect(t).toContain('handover.confirmed');
     expect(t.indexOf('impact.changed')).toBeGreaterThan(t.indexOf('handover.confirmed'));
-    expect(events.find((x) => x.type === 'handover.confirmed').data).toMatchObject({ listingId: l.id, quantity: 3, who: org.organization.name });
+    expect(events.find((x) => x.type === 'handover.confirmed').data).toMatchObject({ listingId: l.id, quantity: 3, who: org.organization.name, title: 'Fresh naan', unit: 'portions' });
   });
 
   it('GET /live streams text/event-stream', async () => {

@@ -6,6 +6,7 @@ import { api } from '../lib/api.js'
 import { useApi } from '../lib/hooks.js'
 import { timeAgo } from '../lib/time.js'
 import DemoPanel from './DemoPanel.jsx'
+import LiveToasts from './LiveToasts.jsx'
 
 const navByRole = {
   RECIPIENT: [['/browse', 'Find food'], ['/me/reservations', 'My reservations']],
@@ -155,6 +156,7 @@ export default function Layout() {
         </div>
       </footer>
       <DemoPanel />
+      <LiveToasts />
     </div>
   )
 }

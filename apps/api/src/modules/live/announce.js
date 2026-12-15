@@ -28,12 +28,12 @@ export function announceReservation(reservationId) {
   return safely(async () => {
     const r = await prisma.reservation.findUnique({ where: { id: reservationId }, include: { requester: { include: { organization: true } } } });
     if (!r) return;
+    const l = await loadListing(r.listingId);
     if (r.status === 'QUEUED' && r.requester.organization) {
       publish('queue.joined', { listingId: r.listingId, organization: publicOrg(r.requester.organization), quantity: r.quantity });
     } else {
-      publish('reservation.made', { listingId: r.listingId, who: actorLabel(r.requester), quantity: r.quantity });
+      publish('reservation.made', { listingId: r.listingId, title: l.title, unit: l.unit, who: actorLabel(r.requester), quantity: r.quantity });
     }
-    const l = await loadListing(r.listingId);
     publish('listing.updated', { listing: publicListing(l) });
   });
 }
@@ -46,14 +46,15 @@ export function announceAllocation(listingId, results) {
       where: { id: { in: results.map((x) => x.reservationId) } },
       include: { requester: { include: { organization: true } } },
     });
+    const l = await loadListing(listingId);
     publish('allocation.decided', {
       listingId,
+      title: l.title,
       results: results.map((x) => {
         const org = rows.find((r) => r.id === x.reservationId)?.requester.organization;
         return { organization: org ? publicOrg(org) : null, requested: x.requested, granted: x.granted, reasons: x.reasons ?? [] };
       }),
     });
-    const l = await loadListing(listingId);
     publish('listing.updated', { listing: publicListing(l) });
   });
 }
@@ -72,8 +73,8 @@ export function announceCollected(reservationId, { taskWasDelivered } = {}) {
     const r = await prisma.reservation.findUnique({ where: { id: reservationId }, include: { requester: { include: { organization: true } }, task: true } });
     if (!r) return;
     if (r.task && !taskWasDelivered) await announceTask('task.delivered', r.task.id);
-    publish('handover.confirmed', { listingId: r.listingId, quantity: r.quantity, who: actorLabel(r.requester) });
     const l = await loadListing(r.listingId);
+    publish('handover.confirmed', { listingId: r.listingId, title: l.title, unit: l.unit, quantity: r.quantity, who: actorLabel(r.requester) });
     publish('listing.updated', { listing: publicListing(l) });
     publish('impact.changed', {});
   });

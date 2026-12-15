@@ -38,9 +38,14 @@ export function onDataChange(fn) {
   listeners.add(fn)
   return () => listeners.delete(fn)
 }
+let lastChangeAt = -Infinity
+/** When this tab last changed something on the server (ms), so live popups can skip our own actions. */
+export const lastChangeTime = () => lastChangeAt
 function emitChange() {
+  lastChangeAt = Date.now()
   listeners.forEach((fn) => fn())
 }
+const isChange = (method, path) => method !== 'GET' && !path.startsWith('/auth/')
 
 async function realRequest(method, path, body) {
   let res
@@ -67,6 +72,7 @@ async function realRequest(method, path, body) {
 
 // multipart/form-data: the browser sets the boundary, so no Content-Type here.
 async function uploadImage(path, file) {
+  lastChangeAt = Date.now()
   const form = new FormData()
   form.append('image', file)
   let res
@@ -94,9 +100,11 @@ async function mockCall(method, path, body) {
 }
 
 export async function request(method, path, body) {
+  // Stamp the change when it starts too: the server publishes its live event before it replies.
+  if (isChange(method, path)) lastChangeAt = Date.now()
   const data = USE_MOCK ? await mockCall(method, path, body) : await realRequest(method, path, body)
   // Auth calls change the token, not data; emitting here would race the token update.
-  if (method !== 'GET' && !path.startsWith('/auth/')) emitChange()
+  if (isChange(method, path)) emitChange()
   return data
 }
 

@@ -5,6 +5,7 @@ import { as, resetDb, makeUser, makeListing } from './helpers.js';
 import { advanceClock, minutes, resetClock } from '../src/lib/clock.js';
 import { runAllJobs } from '../src/jobs/index.js';
 import { prisma } from '../src/lib/prisma.js';
+import { subscribe } from '../src/lib/events.js';
 
 const top = { reach: 1, fairness: 1, capacityFit: 1, reliability: 1 };
 
@@ -52,8 +53,11 @@ describe('reasons on reservations', () => {
     await as(far).post(`/listings/${l.id}/reservations`, { quantity: 15 });
     await as(near).post(`/listings/${l.id}/reservations`, { quantity: 15 });
     const row = await prisma.foodListing.findUnique({ where: { id: l.id } });
+    const decided = [];
+    const off = subscribe((e) => { if (e.type === 'allocation.decided') decided.push(e); });
     advanceClock((row.fairShareEndsAt - Date.now()) / 60_000 + 1);
     await runAllJobs();
+    off();
 
     const mine = async (u) => (await as(u).get('/me/reservations')).body.items.find((x) => x.listing?.id === l.id || x.listingId === l.id);
     const a = await mine(near);
@@ -62,6 +66,7 @@ describe('reasons on reservations', () => {
     expect(a.reasons).toContain('Same sector as the pickup.');
     expect(b.reasons[0]).toMatch(/served second and got 10 of 15/);
 
+    expect(decided.at(-1).data).toMatchObject({ listingId: l.id, title: 'Fresh naan' });
     const stored = await prisma.reservation.findUnique({ where: { id: a.id } });
     expect(stored.scoreParts).toMatchObject({ reach: 1, strikes: 0, requested: 15, rank: 1 });
   });
