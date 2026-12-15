@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { HandHeart, Store, Bike, ShieldCheck } from 'lucide-react'
+import { ArrowRight, HandHeart, Store, Bike, ShieldCheck } from 'lucide-react'
 import { api } from '../lib/api.js'
 import { useApi } from '../lib/hooks.js'
 import { useAuth, homeFor } from '../auth/AuthContext.jsx'
@@ -102,22 +102,34 @@ export default function Landing() {
 
       {/* Who gets what: the answer to "if it's free, who is it for?" */}
       <section className="grid gap-6 md:grid-cols-2">
-        <div className="rounded-2xl bg-basil p-6 text-white sm:p-8">
-          <HandHeart size={28} className="text-sticker" />
+        <Link
+          to="/browse?mode=DONATION"
+          className="group block rounded-2xl bg-basil p-6 text-white transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-offset-4 sm:p-8"
+        >
+          <HandHeart size={28} className="text-sticker" aria-hidden="true" />
           <h2 className="mt-3 text-2xl font-bold">Free donations</h2>
           <p className="mt-2 text-white/85">
             Verified welfare organizations get the first hour on every donation, because they already know who needs food
             and can carry larger amounts. After that, anyone can claim up to 3 free portions a day.
           </p>
-        </div>
-        <div className="rounded-2xl bg-sticker p-6 text-ink sm:p-8">
-          <Store size={28} />
+          <p className="mt-4 inline-flex items-center gap-1 font-bold text-sticker">
+            See free food now <ArrowRight size={18} aria-hidden="true" className="transition group-hover:translate-x-1" />
+          </p>
+        </Link>
+        <Link
+          to="/browse?mode=RESCUE_DEAL"
+          className="group block rounded-2xl bg-sticker p-6 text-ink transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-offset-4 sm:p-8"
+        >
+          <Store size={28} aria-hidden="true" />
           <h2 className="mt-3 text-2xl font-bold">Rescue deals</h2>
           <p className="mt-2 text-ink/80">
             Providers can sell surplus at least 50% off instead of giving it away. You reserve online and pay cash at
             pickup. FoodLoop never handles money.
           </p>
-        </div>
+          <p className="mt-4 inline-flex items-center gap-1 font-bold text-basil">
+            See rescue deals now <ArrowRight size={18} aria-hidden="true" className="transition group-hover:translate-x-1" />
+          </p>
+        </Link>
       </section>
 
       <section className="grid gap-8 border-t border-line pt-10 md:grid-cols-3">

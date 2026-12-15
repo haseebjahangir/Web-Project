@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { LocateFixed, Search, SlidersHorizontal, UtensilsCrossed } from 'lucide-react'
 import { distanceKm } from '@foodloop/shared/geo'
 import { useMyPoint } from '../lib/useMyPoint.js'
@@ -11,9 +12,21 @@ import { ChipGroup, EmptyState, ErrorNote, Input, Loading, PageHeader, Select } 
 
 export default function Browse() {
   const { user } = useAuth()
-  const [filters, setFilters] = useState({ area: '', category: '', mode: '', dietary: [], q: '', sort: 'deadline' })
+  // The type (free / rescue deal) lives in the address, so the home page cards can link straight to it.
+  const [params, setParams] = useSearchParams()
+  const mode = ['DONATION', 'RESCUE_DEAL'].includes(params.get('mode')) ? params.get('mode') : ''
+  const [rest, setRest] = useState({ area: '', category: '', dietary: [], q: '', sort: 'deadline' })
+  const filters = { ...rest, mode }
   const [showFilters, setShowFilters] = useState(false)
-  const set = (k, v) => setFilters((f) => ({ ...f, [k]: v }))
+  const set = (k, v) => {
+    if (k !== 'mode') return setRest((f) => ({ ...f, [k]: v }))
+    setParams((p) => {
+      const next = new URLSearchParams(p)
+      if (v) next.set('mode', v)
+      else next.delete('mode')
+      return next
+    }, { replace: true })
+  }
 
   const { point, source, askDevice, problem } = useMyPoint()
   // "Nearest" is sorted here; the API still returns closing-soonest order.
@@ -75,7 +88,7 @@ export default function Browse() {
   return (
     <div>
       <PageHeader
-        title="Food available now"
+        title={mode === "DONATION" ? "Free food available now" : mode === "RESCUE_DEAL" ? "Rescue deals available now" : "Food available now"}
         subtitle={
           user?.role === 'ORGANIZATION'
             ? 'As a verified organization you get first pick on donations during their priority window.'
