@@ -7,6 +7,7 @@ import { useApi } from '../lib/hooks.js'
 import { timeAgo } from '../lib/time.js'
 import DemoPanel from './DemoPanel.jsx'
 import LiveToasts from './LiveToasts.jsx'
+import Ticker from './Ticker.jsx'
 
 const navByRole = {
   RECIPIENT: [['/browse', 'Find food'], ['/me/reservations', 'My reservations']],
@@ -89,7 +90,7 @@ export default function Layout() {
   const links = [...(user ? navByRole[user.role] || [] : [['/browse', 'Find food']]), ['/map', 'Live map']]
 
   const linkClass = ({ isActive }) =>
-    `whitespace-nowrap rounded-md px-3 py-2 font-bold ${isActive ? 'bg-leaf text-basil' : 'text-ink hover:text-basil'}`
+    `whitespace-nowrap rounded-md border-2 px-3 py-1.5 font-bold ${isActive ? 'border-ink bg-sticker text-ink shadow-nb-sm' : 'border-transparent text-ink hover:text-basil'}`
 
   const doLogout = async () => {
     await logout()
@@ -101,7 +102,7 @@ export default function Layout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:p-2">
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 border-b border-line bg-crate/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b-2 border-ink bg-crate/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
           <Logo />
           <nav className="ml-4 hidden items-center gap-1 md:flex" aria-label="Main">
@@ -144,6 +145,7 @@ export default function Layout() {
           </nav>
         )}
       </header>
+      <Ticker />
 
       <main id="main" className={`mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-10 ${SHOW_DEMO ? 'pb-20 sm:pb-20' : ''}`}>
         <Outlet />

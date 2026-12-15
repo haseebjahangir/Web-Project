@@ -165,3 +165,54 @@ h1, h2, h3 {
   .fl-enter { animation: fl-enter 320ms ease-out both; animation-delay: calc(var(--i, 0) * 30ms); }
   @keyframes fl-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 }
+
+/* ---------------------------------------------------------------------------
+   Neo-brutalist pieces: thick ink outlines, hard shadows with no blur, and
+   buttons that sink into their shadow when pressed.
+   --------------------------------------------------------------------------- */
+@theme {
+  --shadow-nb: 4px 4px 0 0 var(--color-ink);
+  --shadow-nb-sm: 3px 3px 0 0 var(--color-ink);
+  --shadow-nb-lg: 6px 6px 0 0 var(--color-ink);
+}
+
+/* A surface stuck onto the page: outline plus a hard shadow. */
+.nb {
+  border: 2px solid var(--color-ink);
+  box-shadow: var(--shadow-nb);
+}
+.nb-lg { box-shadow: var(--shadow-nb-lg); }
+
+/* Something to push: lifts a little on hover, sinks flat when pressed. */
+.nb-press {
+  border: 2px solid var(--color-ink);
+  box-shadow: var(--shadow-nb-sm);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 120ms, color 120ms;
+}
+.nb-press:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 0 var(--color-ink);
+}
+.nb-press:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 0 var(--color-ink);
+}
+.nb-press:disabled { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  .nb-press { transition: none; }
+  .nb-press:hover:not(:disabled) { transform: none; box-shadow: var(--shadow-nb-sm); }
+}
+
+/* The ticker strip under the header: two copies scroll left forever, so the seam never shows. */
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker 45s linear infinite;
+}
+.ticker:hover .ticker-track,
+.ticker:focus-within .ticker-track { animation-play-state: paused; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+}
+

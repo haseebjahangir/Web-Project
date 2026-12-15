@@ -4,17 +4,18 @@
 import { Link } from 'react-router-dom'
 import { Apple, Croissant, CupSoda, IceCreamCone, Loader2, Milk, Minus, Package, Plus, Soup, Utensils } from 'lucide-react'
 
+// Neo-brutalist buttons (nb-press in index.css): ink outline, hard shadow, sink when pressed.
 const buttonStyles = {
-  primary: 'press bg-basil text-white hover:bg-basil-dark',
-  secondary: 'bg-white text-ink border border-line hover:border-basil hover:text-basil',
-  danger: 'bg-white text-tomato border border-tomato/40 hover:bg-tomato hover:text-white',
+  primary: 'nb-press bg-basil text-white hover:bg-basil-dark',
+  secondary: 'nb-press bg-white text-ink hover:bg-leaf',
+  danger: 'nb-press bg-white text-tomato hover:bg-tomato hover:text-white',
   ghost: 'text-basil hover:bg-leaf',
-  sticker: 'press bg-sticker text-ink hover:brightness-95',
+  sticker: 'nb-press bg-sticker text-ink hover:brightness-95',
 }
 
 export function Button({ variant = 'primary', size = 'md', busy, className = '', children, to, ...props }) {
   const sizes = { sm: 'px-3 py-1.5 text-sm', md: 'px-4 py-2.5', lg: 'px-5 py-3 text-lg' }
-  const cls = `inline-flex items-center justify-center gap-2 rounded-lg font-bold transition-[color,background-color,border-color,transform] disabled:cursor-not-allowed disabled:opacity-50 ${buttonStyles[variant]} ${sizes[size]} ${className}`
+  const cls = `inline-flex items-center justify-center gap-2 rounded-md font-bold disabled:cursor-not-allowed disabled:opacity-50 ${variant === 'ghost' ? 'transition-colors' : ''} ${buttonStyles[variant]} ${sizes[size]} ${className}`
   if (to) {
     return <Link to={to} className={cls} {...props}>{children}</Link>
   }

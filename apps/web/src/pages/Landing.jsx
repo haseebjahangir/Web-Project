@@ -8,6 +8,25 @@ import { Button, ModeBadge } from '../components/ui.jsx'
 import LiveMap from '../components/map/LiveMap.jsx'
 import ImpactCounter from '../components/ImpactCounter.jsx'
 
+// "tonight." sits on a tilted basil block, like a label slapped on a crate.
+function Headline({ className = '' }) {
+  return (
+    <h1 className={`font-extrabold leading-[1.02] ${className}`}>
+      Good food is leaving Islamabad's kitchens{' '}
+      <span className="nb mt-2 inline-block -rotate-2 rounded-md bg-basil px-3 pb-1 text-white">tonight.</span>
+    </h1>
+  )
+}
+
+// A round sticker: the one thing people ask first.
+function FreeSticker({ className = '' }) {
+  return (
+    <p className={`nb flex h-24 w-24 rotate-12 items-center justify-center rounded-full bg-tomato text-center font-display text-sm font-extrabold uppercase leading-tight text-white ${className}`}>
+      100% free<br />no fees
+    </p>
+  )
+}
+
 export default function Landing() {
   const { user } = useAuth()
   const { data } = useApi(() => api.listings({ sort: 'deadline' }), [], { interval: 20000 })
@@ -19,11 +38,13 @@ export default function Landing() {
       {/* Hero: the city, live. Food lights up, organizations pulse, volunteers move. */}
       <section className="flex flex-col gap-4">
         <div className="relative">
-          <LiveMap className="h-[60vh] min-h-[360px] rounded-3xl shadow-xl ring-1 ring-line lg:h-[calc(100vh-8rem)] lg:min-h-[560px]" scrollWheelZoom={false}
+          <LiveMap className="h-[60vh] min-h-[360px] nb nb-lg rounded-2xl lg:h-[calc(100vh-8rem)] lg:min-h-[560px]" scrollWheelZoom={false}
             bannerClassName="left-1/2 top-2 w-[min(32rem,calc(100%-1rem))] -translate-x-1/2 lg:bottom-12 lg:left-4 lg:top-auto lg:w-[24rem] lg:translate-x-0" />
           <div className="pointer-events-none absolute inset-x-4 top-4 z-10 hidden lg:block">
-            <div className="pointer-events-auto max-w-md rounded-2xl bg-white/95 p-5 shadow-lg ring-1 ring-line backdrop-blur">
-              <h1 className="text-3xl font-extrabold leading-[1.05]">Good food is leaving Islamabad's kitchens tonight.</h1>
+            <div className="nb nb-lg pointer-events-auto relative max-w-md rounded-xl bg-white p-5">
+              <FreeSticker className="absolute -right-8 -top-6" />
+              <p className="nb mb-3 inline-block bg-leaf px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-[0.18em] text-basil shadow-nb-sm">Live food rescue · Islamabad</p>
+              <Headline className="pr-10 text-3xl" />
               <p className="mt-3 text-muted">Watch it being rescued, live. Every pin is a real restaurant, organization or volunteer on FoodLoop.</p>
               <div className="mt-4 flex flex-wrap gap-3">
               <Button to="/browse" size="lg">Find food near you</Button>
@@ -39,7 +60,10 @@ export default function Landing() {
         </div>
         <div className="lg:hidden">
           <ImpactCounter />
-          <h1 className="mt-6 text-3xl font-extrabold leading-[1.05] sm:text-4xl">Good food is leaving Islamabad's kitchens tonight.</h1>
+          <div className="relative mt-6">
+            <FreeSticker className="absolute -top-4 right-0 h-20 w-20 text-xs" />
+            <Headline className="pr-24 text-3xl sm:text-4xl" />
+          </div>
           <p className="mt-3 text-muted">Watch it being rescued, live. Every pin is a real restaurant, organization or volunteer on FoodLoop.</p>
           <div className="mt-5 flex flex-wrap gap-3">
               <Button to="/browse" size="lg">Find food near you</Button>
@@ -104,7 +128,7 @@ export default function Landing() {
       <section className="grid gap-6 md:grid-cols-2">
         <Link
           to="/browse?mode=DONATION"
-          className="group block rounded-2xl bg-basil p-6 text-white transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-offset-4 sm:p-8"
+          className="nb-press group block rounded-xl bg-basil p-6 text-white focus-visible:outline-offset-4 sm:p-8"
         >
           <HandHeart size={28} className="text-sticker" aria-hidden="true" />
           <h2 className="mt-3 text-2xl font-bold">Free donations</h2>
@@ -118,7 +142,7 @@ export default function Landing() {
         </Link>
         <Link
           to="/browse?mode=RESCUE_DEAL"
-          className="group block rounded-2xl bg-sticker p-6 text-ink transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-offset-4 sm:p-8"
+          className="nb-press group block rounded-xl bg-sticker p-6 text-ink focus-visible:outline-offset-4 sm:p-8"
         >
           <Store size={28} aria-hidden="true" />
           <h2 className="mt-3 text-2xl font-bold">Rescue deals</h2>

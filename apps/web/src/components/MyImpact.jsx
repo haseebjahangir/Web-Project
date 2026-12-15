@@ -34,7 +34,7 @@ export default function MyImpact({ className = '' }) {
   }
 
   return (
-    <section className={`flex flex-wrap items-center justify-between gap-4 rounded-xl bg-leaf/70 px-5 py-4 ${className}`} aria-label="Your impact">
+    <section className={`nb flex flex-wrap items-center justify-between gap-4 rounded-xl bg-leaf px-5 py-4 ${className}`} aria-label="Your impact">
       <div>
         <p className="font-display text-xl font-extrabold text-basil">
           {VERB[user.role] ?? "You've rescued"} <span className="tabular">{nf.format(m)}</span> {m === 1 ? 'meal' : 'meals'} this month
@@ -44,7 +44,7 @@ export default function MyImpact({ className = '' }) {
         </p>
       </div>
       {isProvider && (
-        <button onClick={download} disabled={busy} className="inline-flex items-center gap-2 rounded-md border border-basil bg-white px-3 py-2 text-sm font-bold text-basil hover:bg-basil hover:text-white disabled:opacity-60">
+        <button onClick={download} disabled={busy} className="nb-press inline-flex items-center gap-2 rounded-md bg-white px-3 py-2 text-sm font-bold text-ink hover:bg-sticker disabled:opacity-60">
           <Download size={16} aria-hidden="true" /> Download impact card
         </button>
       )}
