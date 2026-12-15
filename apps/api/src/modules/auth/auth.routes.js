@@ -28,13 +28,14 @@ authRouter.post('/auth/register', authLimiter, validate({ body: registerSchema }
   }
   const passwordHash = await bcrypt.hash(d.password, 12);
   const user = await prisma.$transaction(async (tx) => {
+    const pin = { lat: d.lat ?? null, lng: d.lng ?? null };
     const created = await tx.user.create({ data: { name: d.name, email: d.email, passwordHash, role: d.role, phone: d.phone, area: d.area } });
     if (d.role === 'PROVIDER') {
-      await tx.foodProvider.create({ data: { userId: created.id, businessName: d.businessName, address: d.address, area: d.area, timezone: DEFAULT_TIMEZONE } });
+      await tx.foodProvider.create({ data: { userId: created.id, businessName: d.businessName, address: d.address, area: d.area, timezone: DEFAULT_TIMEZONE, ...pin } });
     } else if (d.role === 'ORGANIZATION') {
-      await tx.organization.create({ data: { userId: created.id, name: d.orgName, registrationNo: d.regNo, address: d.address || d.area, area: d.area, capacity: d.capacity ?? 30 } });
+      await tx.organization.create({ data: { userId: created.id, name: d.orgName, registrationNo: d.regNo, address: d.address || d.area, area: d.area, capacity: d.capacity ?? 30, ...pin } });
     } else if (d.role === 'VOLUNTEER') {
-      await tx.volunteer.create({ data: { userId: created.id, area: d.area, maxPortions: d.capacity ?? 20 } });
+      await tx.volunteer.create({ data: { userId: created.id, area: d.area, maxPortions: d.capacity ?? 20, ...pin } });
     }
     await audit(tx, { actorId: created.id, action: 'REGISTER', entity: 'User', entityId: created.id, details: { role: d.role } });
     if (d.role === 'PROVIDER' || d.role === 'ORGANIZATION') {

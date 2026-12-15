@@ -14,6 +14,10 @@ export const loginSchema = z.object({
   password: z.string({ required_error: 'Enter your password.' }).min(1, 'Enter your password.'),
 });
 
+// An exact map point, only accepted inside Islamabad (ISLAMABAD_BOUNDS in geo.js).
+export const latField = z.coerce.number({ invalid_type_error: 'Pick a point on the map.' }).min(33.45, 'Pick a point inside Islamabad.').max(33.9, 'Pick a point inside Islamabad.').optional().nullable();
+export const lngField = z.coerce.number({ invalid_type_error: 'Pick a point on the map.' }).min(72.8, 'Pick a point inside Islamabad.').max(73.3, 'Pick a point inside Islamabad.').optional().nullable();
+
 export const registerSchema = z.object({
   name: text(2, 80, 'Enter your name.'),
   email: z.string({ required_error: 'Enter a valid email address.' }).trim().toLowerCase().email('Enter a valid email address.'),
@@ -26,6 +30,8 @@ export const registerSchema = z.object({
   orgName: optionalText(120),
   regNo: optionalText(60),
   capacity: z.coerce.number().int().min(1).max(5000).optional().nullable().catch(undefined),
+  lat: latField,
+  lng: lngField,
 }).superRefine((d, ctx) => {
   const need = (field, message) => { if (!d[field]) ctx.addIssue({ code: 'custom', path: [field], message }); };
   if (d.role === 'PROVIDER') { need('businessName', 'Enter your business name.'); need('address', 'Enter the pickup address.'); }

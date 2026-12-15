@@ -32,6 +32,18 @@ describe('authentication and roles (FR1, FR2, NFR3)', () => {
     expect(res.headers['set-cookie'][0]).toMatch(/fl_token=.*HttpOnly/);
   });
 
+  it('register stores a pin inside Islamabad and rejects one outside', async () => {
+    const base = { name: 'Sara Volunteer', password: 'password123', role: 'VOLUNTEER', area: 'F-7' };
+    const ok = await request(app).post('/api/v1/auth/register').send({ ...base, email: 'v1@test.pk', lat: 33.721, lng: 73.057 });
+    expect(ok.status).toBe(201);
+    const v = await prisma.volunteer.findFirst({ where: { user: { email: 'v1@test.pk' } } });
+    expect(v).toMatchObject({ lat: 33.721, lng: 73.057 });
+
+    const bad = await request(app).post('/api/v1/auth/register').send({ ...base, email: 'v2@test.pk', lat: 40, lng: 73.05 });
+    expect(bad.status).toBe(422);
+    expect(bad.body.error.details).toHaveProperty('lat');
+  });
+
   it('returns field messages for a provider without business details', async () => {
     const res = await request(app).post('/api/v1/auth/register').send({ name: 'Ali', email: 'p@test.pk', password: 'password123', role: 'PROVIDER', area: 'G-9' });
     expect(res.status).toBe(422);

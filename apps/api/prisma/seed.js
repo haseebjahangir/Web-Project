@@ -18,6 +18,10 @@ import { fileURLToPath } from 'node:url';
 import { resetClock, now as clockNow } from '../src/lib/clock.js';
 import { priorityEndsAt } from '../src/modules/allocation/rules.js';
 import { zonedParts } from '../src/lib/time.js';
+import { AREA_CENTERS } from '@foodloop/shared/geo';
+
+// A generic map point a few hundred metres from the sector centre (not a real address).
+const near = (area, dLat, dLng) => ({ lat: +(AREA_CENTERS[area].lat + dLat).toFixed(5), lng: +(AREA_CENTERS[area].lng + dLng).toFixed(5) });
 
 export const DEMO_PASSWORD = 'foodloop123';
 const MIN = 60_000;
@@ -38,39 +42,39 @@ export async function seed(prisma) {
   // --- People -----------------------------------------------------------------
   await user({ name: 'Sana Malik', email: 'admin@foodloop.test', role: 'ADMIN', area: 'F-7' });
 
-  const provider = async (name, email, businessName, businessType, address, area, status = 'APPROVED') => {
+  const provider = async (name, email, businessName, businessType, address, area, pin, status = 'APPROVED') => {
     const u = await user({ name, email, role: 'PROVIDER', area });
     return prisma.foodProvider.create({
-      data: { userId: u.id, businessName, businessType, address, area, verificationStatus: status, verifiedAt: status === 'APPROVED' ? at(-40 * 24 * 60) : null },
+      data: { userId: u.id, businessName, businessType, address, area, ...pin, verificationStatus: status, verifiedAt: status === 'APPROVED' ? at(-40 * 24 * 60) : null },
     });
   };
-  const grill = await provider('Bilal Ahmed', 'karachigrill@foodloop.test', 'Karachi Grill', 'Restaurant', 'Karachi Company Markaz', 'G-9');
-  const bakery = await provider('Hina Qureshi', 'crust@foodloop.test', 'Crust & Crumb Bakery', 'Bakery', 'Shop 12, Jinnah Super', 'F-7');
-  const mart = await provider('Usman Tariq', 'freshmart@foodloop.test', 'FreshMart Supermarket', 'Supermarket', 'Main Boulevard', 'I-8');
-  await provider('Faisal Raza', 'pending.hotel@foodloop.test', 'Capital Grand Hotel', 'Hotel', 'Jinnah Avenue', 'Blue Area', 'PENDING');
+  const grill = await provider('Bilal Ahmed', 'karachigrill@foodloop.test', 'Karachi Grill', 'Restaurant', 'Karachi Company Markaz', 'G-9', near('G-9', 0.002, 0.003));
+  const bakery = await provider('Hina Qureshi', 'crust@foodloop.test', 'Crust & Crumb Bakery', 'Bakery', 'Shop 12, Jinnah Super', 'F-7', near('F-7', -0.002, 0.001));
+  const mart = await provider('Usman Tariq', 'freshmart@foodloop.test', 'FreshMart Supermarket', 'Supermarket', 'Main Boulevard', 'I-8', near('I-8', 0.003, -0.002));
+  await provider('Faisal Raza', 'pending.hotel@foodloop.test', 'Capital Grand Hotel', 'Hotel', 'Jinnah Avenue', 'Blue Area', near('Blue Area', 0.001, 0.002), 'PENDING');
 
-  const organization = async (name, email, orgName, regNo, address, area, capacity, status = 'APPROVED') => {
+  const organization = async (name, email, orgName, regNo, address, area, capacity, pin, status = 'APPROVED') => {
     const u = await user({ name, email, role: 'ORGANIZATION', area });
     await prisma.organization.create({
-      data: { userId: u.id, name: orgName, registrationNo: regNo, address, area, capacity, verificationStatus: status, verifiedAt: status === 'APPROVED' ? at(-35 * 24 * 60) : null },
+      data: { userId: u.id, name: orgName, registrationNo: regNo, address, area, capacity, ...pin, verificationStatus: status, verifiedAt: status === 'APPROVED' ? at(-35 * 24 * 60) : null },
     });
     return u;
   };
-  const rizq = await organization('Imran Siddiqui', 'rizq@foodloop.test', 'Rizq Community Kitchen', 'ICT-WEL-3310', 'Street 40, G-9/2', 'G-9', 40);
-  const hope = await organization('Saima Khan', 'hope@foodloop.test', 'Hope Community Food Bank', 'ICT-WEL-2291', 'Street 7, I-8/3', 'I-8', 80);
-  await organization('Nadia Hussain', 'pending.ngo@foodloop.test', 'Roshan Raah Foundation', 'ICT-WEL-4102', 'Street 21, F-10/2', 'F-10', 60, 'PENDING');
+  const rizq = await organization('Imran Siddiqui', 'rizq@foodloop.test', 'Rizq Community Kitchen', 'ICT-WEL-3310', 'Street 40, G-9/2', 'G-9', 40, near('G-9', -0.004, -0.003));
+  const hope = await organization('Saima Khan', 'hope@foodloop.test', 'Hope Community Food Bank', 'ICT-WEL-2291', 'Street 7, I-8/3', 'I-8', 80, near('I-8', -0.003, 0.004));
+  await organization('Nadia Hussain', 'pending.ngo@foodloop.test', 'Roshan Raah Foundation', 'ICT-WEL-4102', 'Street 21, F-10/2', 'F-10', 60, near('F-10', 0.002, -0.002), 'PENDING');
 
   const ayesha = await user({ name: 'Ayesha Noor', email: 'ayesha@foodloop.test', role: 'RECIPIENT', area: 'G-9' });
   const hamza = await user({ name: 'Hamza Ali', email: 'hamza@foodloop.test', role: 'RECIPIENT', area: 'F-7' });
   const zainab = await user({ name: 'Zainab Akhtar', email: 'zainab@foodloop.test', role: 'RECIPIENT', area: 'I-8', blockedUntil: at(5 * 24 * 60) });
   const omar = await user({ name: 'Omar Farooq', email: 'omar@foodloop.test', role: 'RECIPIENT', area: 'G-9' });
 
-  const volunteer = async (name, email, area, maxPortions) => {
+  const volunteer = async (name, email, area, maxPortions, pin) => {
     const u = await user({ name, email, role: 'VOLUNTEER', area });
-    return prisma.volunteer.create({ data: { userId: u.id, area, maxPortions } });
+    return prisma.volunteer.create({ data: { userId: u.id, area, maxPortions, ...pin } });
   };
-  const ahmad = await volunteer('Ahmad Khan', 'volunteer@foodloop.test', 'G-9', 40);
-  const maryam = await volunteer('Maryam Javed', 'maryam@foodloop.test', 'F-7', 25);
+  const ahmad = await volunteer('Ahmad Khan', 'volunteer@foodloop.test', 'G-9', 40, near('G-9', 0.004, -0.004));
+  const maryam = await volunteer('Maryam Javed', 'maryam@foodloop.test', 'F-7', 25, near('F-7', 0.003, 0.004));
 
   // --- Listing helper -----------------------------------------------------------
   const listing = (prov, d) => {

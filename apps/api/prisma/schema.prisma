@@ -110,6 +110,8 @@ model FoodProvider {
   address            String
   area               String
   timezone           String             @default("Asia/Karachi")
+  lat                Float?
+  lng                Float?
   verificationStatus VerificationStatus @default(PENDING)
   verifiedAt         DateTime?          @db.Timestamptz(3)
   rejectionReason    String?
@@ -128,6 +130,8 @@ model Organization {
   area               String
   // How many portions the organization can collect and distribute per pickup.
   capacity           Int                @default(50)
+  lat                Float?
+  lng                Float?
   verificationStatus VerificationStatus @default(PENDING)
   verifiedAt         DateTime?          @db.Timestamptz(3)
   rejectionReason    String?
@@ -141,6 +145,8 @@ model Volunteer {
   // Most portions the volunteer can carry in one trip.
   maxPortions Int     @default(30)
   available   Boolean @default(true)
+  lat         Float?
+  lng         Float?
 
   tasks CollectionTask[]
 }

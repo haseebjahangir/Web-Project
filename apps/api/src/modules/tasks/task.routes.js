@@ -1,7 +1,7 @@
 // Volunteer and collection management (module M4, FR6).
 import { Router } from 'express';
 import { z } from 'zod';
-import { taskStatusSchema } from '@foodloop/shared';
+import { taskStatusSchema, latField, lngField } from '@foodloop/shared';
 import { prisma } from '../../lib/prisma.js';
 import { now as clockNow } from '../../lib/clock.js';
 import { audit } from '../../lib/audit.js';
@@ -81,7 +81,7 @@ taskRouter.post('/tasks/:id/status', ...volunteer, validate({ params: idParam, b
 });
 
 taskRouter.patch('/me/volunteer', ...volunteer, validate({
-  body: z.object({ available: z.boolean().optional(), area: z.string().trim().min(1).max(60).optional(), maxPortions: z.coerce.number().int().min(1).max(500).optional() }),
+  body: z.object({ available: z.boolean().optional(), area: z.string().trim().min(1).max(60).optional(), maxPortions: z.coerce.number().int().min(1).max(500).optional(), lat: latField, lng: lngField }),
 }), async (req, res) => {
   const v = await prisma.volunteer.update({ where: { id: req.user.volunteer.id }, data: req.valid.body });
   res.json({ volunteer: v });
