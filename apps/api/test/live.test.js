@@ -99,3 +99,49 @@ describe('live events', () => {
     }
   });
 });
+
+describe('map snapshot', () => {
+  it('map lists providers with active food and their coordinates', async () => {
+    const p = await makeUser('PROVIDER', { area: 'G-9' });
+    const l = await makeListing(p, { quantity: 7 });
+    const res = await as(null).get('/map');
+    expect(res.status).toBe(200);
+    expect(res.body.now).toEqual(expect.any(String));
+    const prov = res.body.providers.find((x) => x.id === p.provider.id);
+    expect(prov).toMatchObject({ name: p.provider.businessName, area: 'G-9', lat: expect.any(Number), lng: expect.any(Number) });
+    expect(prov.listings.map((x) => x.id)).toEqual([l.id]);
+  });
+
+  it('a provider with an unknown area and no coordinates is left out', async () => {
+    const p = await makeUser('PROVIDER', { area: 'Nowhere' });
+    await makeListing(p);
+    const res = await as(null).get('/map');
+    expect(res.body.providers.find((x) => x.id === p.provider.id)).toBeUndefined();
+  });
+
+  it('map lists organizations with their queued requests', async () => {
+    const p = await makeUser('PROVIDER', { area: 'G-9' });
+    const org = await makeUser('ORGANIZATION', { area: 'G-9' });
+    const l = await makeListing(p, { mode: 'DONATION', quantity: 20, deadlineMinutes: 180 });
+    await as(org).post(`/listings/${l.id}/reservations`, { quantity: 5 });
+    const res = await as(null).get('/map');
+    expect(res.body.organizations.find((x) => x.id === org.organization.id)).toMatchObject({ name: org.organization.name, queued: 1 });
+  });
+
+  it('map contains no individual names', async () => {
+    const p = await makeUser('PROVIDER');
+    const recipient = await makeUser('RECIPIENT');
+    const l = await makeListing(p, { quantity: 5 });
+    await as(recipient).post(`/listings/${l.id}/reservations`, { quantity: 1 });
+    const res = await as(null).get('/map');
+    expect(JSON.stringify(res.body)).not.toContain(recipient.name);
+  });
+});
+
+describe('initials', () => {
+  it('takes the first letters of the first two words', async () => {
+    const { initials } = await import('../src/modules/live/payloads.js');
+    expect(initials('Crust & Crumb Bakery')).toBe('CC');
+    expect(initials('Karachi Grill')).toBe('KG');
+  });
+});

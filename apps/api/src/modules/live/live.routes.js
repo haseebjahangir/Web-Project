@@ -1,6 +1,7 @@
 // GET /live: a public Server-Sent Events stream of platform activity.
 import { Router } from 'express';
 import { subscribe } from '../../lib/events.js';
+import { mapSnapshot } from './map.service.js';
 
 export const liveRouter = Router();
 
@@ -22,4 +23,8 @@ liveRouter.get('/live', (req, res) => {
     clearInterval(ping);
     off();
   });
+});
+
+liveRouter.get('/map', async (_req, res) => {
+  res.json(await mapSnapshot());
 });
