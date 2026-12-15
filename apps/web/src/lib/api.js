@@ -183,4 +183,5 @@ export const api = {
   // live map and impact
   map: () => request('GET', '/map'),
   platformImpact: () => request('GET', '/impact'),
+  myImpact: () => request('GET', '/me/impact'),
 }

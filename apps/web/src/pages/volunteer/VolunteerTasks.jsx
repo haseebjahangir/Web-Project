@@ -8,6 +8,7 @@ import { useToast } from '../../components/Toast.jsx'
 import DeadlineTag from '../../components/DeadlineTag.jsx'
 import { Button, EmptyState, Loading, PageHeader, Panel, StatusPill } from '../../components/ui.jsx'
 import { units } from '../../lib/constants.js'
+import MyImpact from '../../components/MyImpact.jsx'
 
 const STEPS = [
   ['ACCEPTED', 'Accepted'],
@@ -100,6 +101,7 @@ export default function VolunteerTasks() {
         title="Pickups"
         subtitle={`Collect food for organizations that can't come themselves. Pickups in ${user.area} are shown first.`}
       />
+      <MyImpact className="mb-6" />
       <div className="mb-6 flex gap-2" role="tablist">
         <button role="tab" aria-selected={tab === 'open'} className={tabClass('open')} onClick={() => setTab('open')}>
           Available ({openItems.length})

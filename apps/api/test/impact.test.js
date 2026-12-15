@@ -69,3 +69,68 @@ describe('GET /impact', () => {
     expect(res.body.since).toBe(eveningStart(now()).toISOString());
   });
 });
+
+describe('GET /me/impact', () => {
+  beforeEach(async () => {
+    resetClock();
+    await resetDb();
+  });
+
+  // Reserve, collect and confirm; with a volunteer when one is given.
+  async function rescue(p, who, qty, volunteer = null) {
+    const l = await makeListing(p, { quantity: 10 });
+    const r = await as(who).post(`/listings/${l.id}/reservations`, { quantity: qty });
+    const c = await as(who).post(`/reservations/${r.body.reservation.id}/confirm`, { needsVolunteer: !!volunteer });
+    const res = c.body.reservation;
+    if (volunteer) {
+      const task = await prisma.collectionTask.findUnique({ where: { reservationId: res.id } });
+      expect((await as(volunteer).post(`/tasks/${task.id}/accept`)).status).toBe(200);
+      await as(p).post(`/reservations/${res.id}/verify-code`, { code: res.code });
+      expect((await as(volunteer).post(`/tasks/${task.id}/status`, { status: 'DELIVERED' })).status).toBe(200);
+    } else {
+      await as(p).post(`/reservations/${res.id}/verify-code`, { code: res.code });
+    }
+    expect((await as(who).post(`/reservations/${res.id}/received`)).status).toBe(200);
+    return res.id;
+  }
+
+  it('a recipient sees only their own collected portions, split into this month and all time', async () => {
+    const p = await makeUser('PROVIDER');
+    const me = await makeUser('ORGANIZATION');
+    const other = await makeUser('ORGANIZATION');
+    const old = await rescue(p, me, 5);
+    await rescue(p, me, 3);
+    await rescue(p, other, 6);
+    // The first one happened two months ago.
+    await prisma.reservation.update({ where: { id: old }, data: { collectedAt: new Date(now().getTime() - 62 * 24 * 3600e3) } });
+    const res = await as(me).get('/me/impact');
+    expect(res.status).toBe(200);
+    expect(res.body.thisMonth.meals).toBe(3);
+    expect(res.body.allTime.meals).toBe(8);
+  });
+
+  it('a provider sees portions collected from their listings', async () => {
+    const p = await makeUser('PROVIDER');
+    const p2 = await makeUser('PROVIDER');
+    const org = await makeUser('ORGANIZATION');
+    await rescue(p, org, 4);
+    await rescue(p2, org, 2);
+    expect((await as(p).get('/me/impact')).body.allTime.meals).toBe(4);
+  });
+
+  it('a volunteer sees the deliveries they made', async () => {
+    const p = await makeUser('PROVIDER');
+    const org = await makeUser('ORGANIZATION');
+    const v = await makeUser('VOLUNTEER');
+    const v2 = await makeUser('VOLUNTEER');
+    await rescue(p, org, 5, v);
+    await rescue(p, org, 2, v2);
+    await rescue(p, org, 3);
+    expect((await as(v).get('/me/impact')).body.allTime.meals).toBe(5);
+  });
+
+  it('an admin gets 403', async () => {
+    const admin = await makeUser('ADMIN');
+    expect((await as(admin).get('/me/impact')).status).toBe(403);
+  });
+});

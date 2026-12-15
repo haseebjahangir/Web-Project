@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { requireAuth, requireRole } from '../../middleware/auth.js';
 import { providerImpact } from './analytics.service.js';
-import { platformImpact } from './impact.service.js';
+import { platformImpact, personalImpact } from './impact.service.js';
 
 export const analyticsRouter = Router();
 
@@ -12,4 +12,9 @@ analyticsRouter.get('/provider/impact', requireAuth, requireRole('PROVIDER'), as
 // Public impact counter: tonight and all time.
 analyticsRouter.get('/impact', async (_req, res) => {
   res.json(await platformImpact());
+});
+
+// Your own rescues (#11): this month in Islamabad, and all time.
+analyticsRouter.get('/me/impact', requireAuth, async (req, res) => {
+  res.json(await personalImpact(req.user));
 });

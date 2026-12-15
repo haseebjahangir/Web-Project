@@ -11,6 +11,7 @@ import DeadlineTag from '../../components/DeadlineTag.jsx'
 import { Button, EmptyState, ErrorNote, Loading, PageHeader, Panel, StatusPill } from '../../components/ui.jsx'
 import WhyPanel from '../../components/WhyPanel.jsx'
 import QrCode from '../../components/QrCode.jsx'
+import MyImpact from '../../components/MyImpact.jsx'
 
 function HoldTimer({ expiresAt }) {
   const now = useNow(1000)
@@ -130,6 +131,7 @@ export default function MyReservations() {
         actions={<Button to="/browse" variant="secondary">Find more food</Button>}
       />
       <ErrorNote error={error} onRetry={reload} />
+      <MyImpact className="mb-6" />
 
       {data?.strikes > 0 && (
         <p className="mb-6 rounded-md border border-tomato/40 bg-tomato/5 p-4 text-tomato-dark">

@@ -35,6 +35,9 @@ export default defineConfig({
       },
     }),
   ],
+  // Libraries the app only imports lazily: bundle them at startup, so the dev server
+  // never re-optimizes mid-session (which leaves the page with two copies of React Router).
+  optimizeDeps: { include: ['qrcode', 'jsqr'] },
   server: {
     port: 5173,
     // When the real API runs (apps/api on port 4000), requests to /api go there.

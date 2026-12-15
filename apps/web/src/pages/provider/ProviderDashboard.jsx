@@ -8,6 +8,7 @@ import { useToast } from '../../components/Toast.jsx'
 import DeadlineTag from '../../components/DeadlineTag.jsx'
 import { Button, EmptyState, ErrorNote, Loading, ModeBadge, PageHeader, Panel, StatusPill } from '../../components/ui.jsx'
 import { units } from '../../lib/constants.js'
+import MyImpact from '../../components/MyImpact.jsx'
 
 function DraftCard({ l }) {
   const toast = useToast()
@@ -69,6 +70,7 @@ export default function ProviderDashboard() {
         }
       />
       <ErrorNote error={error} onRetry={reload} />
+      <MyImpact className="mb-6" />
 
       {impact && (
         <dl className="mb-10 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
