@@ -11,14 +11,14 @@ function Figure({ value, label, decimals = false, prefix = '' }) {
   const v = useCountUp(value)
   return (
     <div>
-      <p className="tabular font-display text-2xl font-extrabold leading-none text-basil sm:text-3xl">{prefix}{decimals ? nf1.format(v) : nf.format(Math.round(v))}</p>
+      <p className="tabular whitespace-nowrap font-display text-2xl font-extrabold leading-none text-basil sm:text-3xl">{prefix}{decimals ? nf1.format(v) : nf.format(Math.round(v))}</p>
       <p className="mt-1 text-xs leading-tight text-muted">{label}</p>
     </div>
   )
 }
 
 export default function ImpactCounter({ className = '' }) {
-  const { data } = useApi(() => (USE_MOCK ? Promise.resolve(null) : api.platformImpact()), [], { liveTypes: ['impact.changed'] })
+  const { data } = useApi(() => (USE_MOCK ? Promise.resolve(null) : api.platformImpact()), [], { liveTypes: ['impact.changed', 'livenight.step'] })
   if (!data) return null
   const t = data.tonight
   const all = data.allTime

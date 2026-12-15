@@ -1,12 +1,13 @@
 // Floating demo controls for the viva: switch accounts in one click, skip time to show
 // expiry and no-shows, and reset the data. Shown in development and mock mode only.
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FlaskConical, X } from 'lucide-react'
+import { FlaskConical, Play, Square, X } from 'lucide-react'
 import { USE_MOCK, SHOW_DEMO, api } from '../lib/api.js'
 import { homeFor, useAuth } from '../auth/AuthContext.jsx'
 import { useToast } from './Toast.jsx'
+import { useLive } from '../lib/live.js'
 
 // Accounts created by apps/api/prisma/seed.js (real API) or mocks/seed.js (mock mode).
 export const DEMO_PASSWORD = USE_MOCK ? 'demo1234' : 'foodloop123'
@@ -45,7 +46,25 @@ export default function DemoPanel() {
   const { login, logout } = useAuth()
   const navigate = useNavigate()
   const toast = useToast()
+  const [night, setNight] = useState(null)
+  useEffect(() => {
+    if (!SHOW_DEMO || USE_MOCK) return
+    api.liveNight().then(setNight).catch(() => {})
+  }, [])
+  useLive((e) => setNight({ running: e.data.index < e.data.total && !e.data.error, index: e.data.index, total: e.data.total, label: e.data.label }), ['livenight.step'])
   if (!SHOW_DEMO) return null
+
+  const playNight = async () => {
+    try {
+      await logout()
+      setNight(await api.startLiveNight())
+      navigate('/')
+      setOpen(false)
+    } catch (e) {
+      toast(e.message, 'error')
+    }
+  }
+  const stopNight = async () => setNight(await api.stopLiveNight())
 
   const switchTo = async (email) => {
     await logout()
@@ -74,6 +93,21 @@ export default function DemoPanel() {
             <p className="font-display font-bold">Demo controls</p>
             <button onClick={() => setOpen(false)} aria-label="Close demo controls"><X size={18} /></button>
           </div>
+          {!USE_MOCK && (
+            <div className="mb-4 rounded-md bg-leaf/60 p-3">
+              <p className="text-sm font-bold">Live Night</p>
+              <p className="mb-2 text-xs text-muted">Plays a 90-second evening on the map: food posted, queues, a decision, a volunteer run, handovers. Resets the demo data first.</p>
+              {night?.running ? (
+                <>
+                  <div className="mb-2 h-1.5 overflow-hidden rounded bg-white" aria-hidden="true"><div className="h-full bg-basil transition-all" style={{ width: `${(night.index / night.total) * 100}%` }} /></div>
+                  <p className="mb-2 text-xs" aria-live="polite">{night.index} of {night.total}: {night.label ?? 'Starting…'}</p>
+                  <button onClick={stopNight} className="flex w-full items-center justify-center gap-1.5 rounded-md border border-line bg-white py-1.5 text-sm font-bold hover:border-tomato"><Square size={14} /> Stop</button>
+                </>
+              ) : (
+                <button onClick={playNight} className="flex w-full items-center justify-center gap-1.5 rounded-md bg-basil py-1.5 text-sm font-bold text-white hover:bg-basil/90"><Play size={14} /> Play Live Night</button>
+              )}
+            </div>
+          )}
           <label className="mb-1 block text-sm font-bold" htmlFor="demo-account">Sign in as</label>
           <select
             id="demo-account"

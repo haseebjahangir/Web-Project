@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { AREA_CENTERS, travelMinutes } from '@foodloop/shared/geo'
-import { initialMapState, mapReducer, volunteerPosition, FLASH_MS } from './mapState.js'
+import { initialMapState, mapReducer, reloadMapState, volunteerPosition, FLASH_MS } from './mapState.js'
 
 const G9 = AREA_CENTERS['G-9']
 const I8 = AREA_CENTERS['I-8']
@@ -92,5 +92,19 @@ describe('volunteer position', () => {
 
   it('has no position without a destination', () => {
     expect(volunteerPosition({ ...task, to: { lat: null, lng: null } }, pickedUpAt)).toBeNull()
+  })
+})
+
+describe('reloadMapState', () => {
+  it('keeps the Live Night caption when the snapshot reloads mid-evening', () => {
+    const step = { index: 1, total: 16, label: 'Early evening.', reset: true }
+    const before = mapReducer(initialMapState({ providers: [], organizations: [], tasks: [] }), { type: 'livenight.step', data: step }, 0)
+    const after = reloadMapState(before, { providers: [{ id: 9, name: 'Karachi Grill', lat: 33.69, lng: 73.03, listings: [] }], organizations: [], tasks: [] })
+    expect(after.liveNight).toEqual(step)
+    expect(Object.keys(after.providers)).toEqual(['9'])
+  })
+
+  it('starts fresh when there was no state yet', () => {
+    expect(reloadMapState(null, { providers: [], organizations: [], tasks: [] }).liveNight ?? null).toBeNull()
   })
 })

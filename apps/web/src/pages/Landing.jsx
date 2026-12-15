@@ -19,7 +19,8 @@ export default function Landing() {
       {/* Hero: the city, live. Food lights up, organizations pulse, volunteers move. */}
       <section className="flex flex-col gap-4">
         <div className="relative">
-          <LiveMap className="h-[60vh] min-h-[360px] rounded-3xl shadow-xl ring-1 ring-line lg:h-[calc(100vh-8rem)] lg:min-h-[560px]" scrollWheelZoom={false} />
+          <LiveMap className="h-[60vh] min-h-[360px] rounded-3xl shadow-xl ring-1 ring-line lg:h-[calc(100vh-8rem)] lg:min-h-[560px]" scrollWheelZoom={false}
+            bannerClassName="left-1/2 top-2 w-[min(32rem,calc(100%-1rem))] -translate-x-1/2 lg:bottom-12 lg:left-4 lg:top-auto lg:w-[24rem] lg:translate-x-0" />
           <div className="pointer-events-none absolute inset-x-4 top-4 z-10 hidden lg:block">
             <div className="pointer-events-auto max-w-md rounded-2xl bg-white/95 p-5 shadow-lg ring-1 ring-line backdrop-blur">
               <h1 className="text-3xl font-extrabold leading-[1.05]">Good food is leaving Islamabad's kitchens tonight.</h1>

@@ -20,6 +20,12 @@ export function initialMapState(snapshot) {
   }
 }
 
+/** A fresh snapshot (after a reconnect or Live Night's re-seed) that keeps the evening's caption. */
+export function reloadMapState(state, snapshot) {
+  const next = initialMapState(snapshot)
+  return state?.liveNight ? { ...next, liveNight: state.liveNight } : next
+}
+
 function flash(state, kind, id, nowMs) {
   return [...state.flashes.filter((f) => f.until > nowMs && !(f.kind === kind && f.id === id)), { kind, id, until: nowMs + FLASH_MS }]
 }

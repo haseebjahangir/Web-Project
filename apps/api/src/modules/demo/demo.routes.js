@@ -10,6 +10,7 @@ import { validate } from '../../middleware/validate.js';
 import { optionalAuth } from '../../middleware/auth.js';
 import { config } from '../../config.js';
 import { runAllJobs } from '../../jobs/index.js';
+import { startLiveNight, stopLiveNight, liveNightStatus } from './liveNight.js';
 
 export const demoRouter = Router();
 
@@ -30,4 +31,17 @@ demoRouter.post('/demo/reset', async (_req, res) => {
   const { seed } = await import('../../../prisma/seed.js');
   await seed(prisma);
   res.json({ ok: true });
+});
+
+// Live Night: a scripted evening played through the real services (#5).
+demoRouter.get('/demo/live-night', (_req, res) => res.json(liveNightStatus()));
+
+demoRouter.post('/demo/live-night/start', validate({ body: z.object({ speed: z.coerce.number().min(1).max(1000).default(1) }) }), async (req, res) => {
+  await startLiveNight({ speed: req.valid.body.speed });
+  res.status(202).json(liveNightStatus());
+});
+
+demoRouter.post('/demo/live-night/stop', (_req, res) => {
+  stopLiveNight();
+  res.json(liveNightStatus());
 });

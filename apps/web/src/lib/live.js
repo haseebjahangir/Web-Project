@@ -2,6 +2,7 @@
 // Every map, counter and toast subscribes here; the connection opens with the
 // first subscriber and closes with the last.
 import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { setServerNow } from './time.js'
 
 export const LIVE_TYPES = [
   'listing.posted', 'listing.updated', 'listing.expired',
@@ -52,6 +53,9 @@ function connect() {
       } catch {
         return
       }
+      // Each event is stamped by the server clock, which the demo can move forward:
+      // follow it first, so timers that handlers set are measured on the same clock.
+      setServerNow(event.at)
       handlers.forEach((h) => {
         if (!h.types || h.types.includes(type)) h.fn(event)
       })

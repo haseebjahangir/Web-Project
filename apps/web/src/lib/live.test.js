@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { subscribeLive, onReconnect, liveStatus, _resetLiveForTests } from './live.js'
+import { serverNow, setServerNow } from './time.js'
 
 // Minimal stand-in for the browser's EventSource.
 class FakeEventSource {
@@ -70,5 +71,18 @@ describe('live connection', () => {
     es.open()
     es.open()
     expect(reconnects).toBe(1)
+  })
+})
+
+describe('server clock from live events', () => {
+  afterEach(() => setServerNow(new Date().toISOString()))
+
+  it('follows the server clock before handlers run, so a demo clock jump cannot cut animations short', () => {
+    setServerNow(new Date().toISOString())
+    const ahead = Date.now() + 45 * 60_000
+    let seen = null
+    subscribeLive(() => { seen = serverNow() })
+    FakeEventSource.instances[0].emit('allocation.decided', { id: 1, type: 'allocation.decided', at: new Date(ahead).toISOString(), data: {} })
+    expect(Math.abs(seen - ahead)).toBeLessThan(1000)
   })
 })

@@ -7,7 +7,7 @@ import { arcPoints, ISLAMABAD_BOUNDS } from '@foodloop/shared/geo'
 import { api, USE_MOCK } from '../../lib/api.js'
 import { onReconnect, useLive, useLiveStatus } from '../../lib/live.js'
 import { serverNow } from '../../lib/time.js'
-import { initialMapState, mapReducer, volunteerPosition } from './mapState.js'
+import { mapReducer, reloadMapState, volunteerPosition } from './mapState.js'
 import { orgIcon, orgPopup, providerIcon, providerPopup, volunteerIcon } from './markers.js'
 import { addSectorGrid } from './SectorGrid.js'
 import DecisionCard from './DecisionCard.jsx'
@@ -18,12 +18,12 @@ const bounds = L.latLngBounds([ISLAMABAD_BOUNDS.south, ISLAMABAD_BOUNDS.west], [
 const DELIVERED_LINGER_MS = 2500
 
 function reducer(state, action) {
-  if (action.kind === 'init') return initialMapState(action.snapshot)
+  if (action.kind === 'init') return reloadMapState(state, action.snapshot)
   if (!state) return state
   return mapReducer(state, action.event, action.now)
 }
 
-export default function LiveMap({ className = '', scrollWheelZoom = true, showLegend = true, zoom = 12 }) {
+export default function LiveMap({ className = '', scrollWheelZoom = true, showLegend = true, zoom = 12, bannerClassName }) {
   const box = useRef(null)
   const map = useRef(null)
   const layers = useRef({ providers: new Map(), orgs: new Map(), tasks: new Map() })
@@ -41,7 +41,11 @@ export default function LiveMap({ className = '', scrollWheelZoom = true, showLe
     }).catch((e) => setError(e))
   }, [])
 
-  useLive((event) => dispatch({ kind: 'event', event, now: serverNow() }))
+  useLive((event) => {
+    dispatch({ kind: 'event', event, now: serverNow() })
+    // Live Night re-seeds the database on its first beat: start from the new data.
+    if (event.type === 'livenight.step' && event.data?.reset) load()
+  })
   useEffect(() => {
     load()
     return onReconnect(load)
@@ -132,7 +136,7 @@ export default function LiveMap({ className = '', scrollWheelZoom = true, showLe
   return (
     <div className={`fl-map relative overflow-hidden ${tilesDown ? 'fl-map--offline' : ''} ${className}`}>
       <div ref={box} className="absolute inset-0 z-0" aria-label="Live map of food rescues in Islamabad" role="region" />
-      {state?.liveNight && <LiveNightBanner step={state.liveNight} />}
+      {state?.liveNight && <LiveNightBanner step={state.liveNight} className={bannerClassName} />}
       {state?.decision && state.decision.until > now && <DecisionCard decision={state.decision} />}
       {showLegend && (
         <div className="pointer-events-none absolute bottom-2 left-2 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-white/90 px-3 py-1.5 text-xs text-ink shadow-sm">

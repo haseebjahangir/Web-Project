@@ -27,7 +27,9 @@ export const DEMO_PASSWORD = 'foodloop123';
 const MIN = 60_000;
 const DAY = 24 * 60 * MIN;
 
-export async function seed(prisma) {
+// tonight: false starts an empty evening (history, people and the template, but no
+// listings tonight) for Live Night to fill in front of the audience.
+export async function seed(prisma, { tonight = true } = {}) {
   resetClock();
   const now = clockNow();
   const at = (mins) => new Date(now.getTime() + mins * MIN);
@@ -159,6 +161,19 @@ export async function seed(prisma) {
     });
   }
 
+  // Nightly template. With tonight's data it has already posted today's draft (below).
+  const tpl = await prisma.surplusSchedule.create({
+    data: {
+      providerId: bakery.id, title: 'End-of-day bread', category: 'Bakery', unit: 'items', quantity: 20,
+      daysOfWeek: [0, 1, 2, 3, 4, 5, 6], publishTime: '22:00', pickupMinutes: 90,
+      dietaryTags: ['Halal', 'Vegetarian'], allergens: ['Gluten'], handlingNotes: 'Bring a bag.',
+      // The draft below is today's, so the job must not post another one tonight.
+      lastPublishedOn: zonedParts(now, 'Asia/Karachi').date,
+    },
+  });
+
+  if (!tonight) return;
+
   // --- Live listings -------------------------------------------------------------
   // Donation inside its priority window: two food banks queued (allocation demo).
   const biryani = await listing(grill, {
@@ -226,16 +241,6 @@ export async function seed(prisma) {
   await handover(pulRes.id, '275064');
   await prisma.collectionTask.create({ data: { reservationId: pulRes.id, createdAt: at(-55) } });
 
-  // Nightly template and tonight's draft it produced.
-  const tpl = await prisma.surplusSchedule.create({
-    data: {
-      providerId: bakery.id, title: 'End-of-day bread', category: 'Bakery', unit: 'items', quantity: 20,
-      daysOfWeek: [0, 1, 2, 3, 4, 5, 6], publishTime: '22:00', pickupMinutes: 90,
-      dietaryTags: ['Halal', 'Vegetarian'], allergens: ['Gluten'], handlingNotes: 'Bring a bag.',
-      // The draft below is today's, so the job must not post another one tonight.
-      lastPublishedOn: zonedParts(now, 'Asia/Karachi').date,
-    },
-  });
   await listing(bakery, {
     title: 'End-of-day bread', category: 'Bakery', unit: 'items', dietaryTags: ['Halal', 'Vegetarian'], allergens: ['Gluten'],
     handlingNotes: 'Bring a bag.', quantityTotal: 20, status: 'DRAFT', scheduleId: tpl.id, listedAt: at(-5), deadline: at(95), windowClosed: false,

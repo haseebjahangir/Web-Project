@@ -151,6 +151,9 @@ export const api = {
   // demo controls
   skipTime: (minutes) => request('POST', '/demo/skip', { minutes }),
   resetDemo: () => request('POST', '/demo/reset'),
+  liveNight: () => request('GET', '/demo/live-night'),
+  startLiveNight: () => request('POST', '/demo/live-night/start', {}),
+  stopLiveNight: () => request('POST', '/demo/live-night/stop'),
 
   // live map and impact
   map: () => request('GET', '/map'),
