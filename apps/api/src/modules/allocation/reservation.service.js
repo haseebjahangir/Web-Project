@@ -15,7 +15,7 @@ import { AppError, conflict, gone, notFound, forbidden, invalid } from '../../li
 import { priorityEndsAt, maxPerRequest, holdExpiry, startOfLocalDay } from './rules.js';
 import { scoreRequest, allocate } from './scoring.js';
 import { explainAllocation } from '@foodloop/shared/reasons';
-import { announceReservation, announceAllocation, announceListing, announceTask, announceCollected } from '../live/announce.js';
+import { announceReservation, announceAllocation, announceListing, announceTask, announceTaskEnded, announceCollected } from '../live/announce.js';
 import {
   reservationInclude, reservationView, displayName, isVerified, isBlocked, strikeCount,
 } from '../views.js';
@@ -343,6 +343,7 @@ export async function cancelReservation(user, reservationId) {
     await audit(tx, { actorId: user.id, action: 'RESERVATION_CANCELLED', entity: 'Reservation', entityId: r.id });
   });
   await announceListing('listing.updated', r.listingId);
+  if (r.task) announceTaskEnded(r.task.id);
   return prisma.reservation.findUnique({ where: { id: r.id }, include: reservationInclude });
 }
 

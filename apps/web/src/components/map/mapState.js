@@ -21,10 +21,17 @@ export function initialMapState(snapshot) {
 }
 
 /** A fresh snapshot (after a reconnect or Live Night's re-seed) that keeps the evening's caption. */
-export function reloadMapState(state, snapshot) {
+export function reloadMapState(state, snapshot, nowMs = Date.now()) {
   const next = initialMapState(snapshot)
-  // Keep the caption only while the server says Live Night is still playing.
-  return state?.liveNight && snapshot?.liveNightRunning ? { ...next, liveNight: state.liveNight } : next
+  if (!state) return next
+  return {
+    ...next,
+    // A reload must not wipe a glow or decision card that is still showing.
+    flashes: state.flashes.filter((f) => f.until > nowMs),
+    decision: state.decision && state.decision.until > nowMs ? state.decision : null,
+    // Keep the caption only while the server says Live Night is still playing.
+    liveNight: state.liveNight && snapshot?.liveNightRunning ? state.liveNight : null,
+  }
 }
 
 function flash(state, kind, id, nowMs) {
@@ -74,8 +81,12 @@ export function mapReducer(state, event, nowMs = Date.now()) {
     case 'task.picked_up':
     case 'task.delivered':
       return { ...state, tasks: { ...state.tasks, [d.task.id]: { ...d.task, seenAt: nowMs } } }
+    case 'task.ended': {
+      const { [d.taskId]: _gone, ...tasks } = state.tasks
+      return { ...state, tasks }
+    }
     case 'livenight.step':
-      return { ...state, liveNight: d }
+      return { ...state, liveNight: d.stopped ? null : d }
     default:
       return state
   }

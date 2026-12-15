@@ -13,7 +13,7 @@ export async function mapSnapshot() {
     }),
     prisma.organization.findMany({ where: { verificationStatus: 'APPROVED' } }),
     prisma.reservation.groupBy({ by: ['requesterId'], where: { status: 'QUEUED' }, _count: { _all: true } }),
-    prisma.collectionTask.findMany({ where: { status: { in: ['ACCEPTED', 'PICKED_UP'] } }, include: taskJourneyInclude }),
+    prisma.collectionTask.findMany({ where: { status: { in: ['ACCEPTED', 'PICKED_UP'] }, reservation: { status: 'CONFIRMED' } }, include: taskJourneyInclude }),
   ]);
 
   const queuedBy = new Map(queued.map((q) => [q.requesterId, q._count._all]));

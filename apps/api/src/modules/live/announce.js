@@ -67,6 +67,11 @@ export function announceTask(type, taskId) {
   });
 }
 
+/** A pickup that will no longer happen (handed back, cancelled, no-show): maps remove its dot. */
+export function announceTaskEnded(taskId) {
+  publish('task.ended', { taskId });
+}
+
 /** Both sides confirmed: the food counts as collected. */
 export function announceCollected(reservationId, { taskWasDelivered } = {}) {
   return safely(async () => {

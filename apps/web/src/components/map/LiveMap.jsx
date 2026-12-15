@@ -18,7 +18,7 @@ const bounds = L.latLngBounds([ISLAMABAD_BOUNDS.south, ISLAMABAD_BOUNDS.west], [
 const DELIVERED_LINGER_MS = 2500
 
 function reducer(state, action) {
-  if (action.kind === 'init') return reloadMapState(state, action.snapshot)
+  if (action.kind === 'init') return reloadMapState(state, action.snapshot, action.now ?? serverNow())
   if (!state) return state
   return mapReducer(state, action.event, action.now)
 }

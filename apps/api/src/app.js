@@ -24,7 +24,12 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
-  app.use(helmet());
+  app.use(helmet({
+    contentSecurityPolicy: {
+      // The live map loads OpenStreetMap tiles; the photo picker previews a local blob.
+      directives: { 'img-src': ["'self'", 'data:', 'blob:', 'https://*.tile.openstreetmap.org'] },
+    },
+  }));
   app.use(cors({ origin: config.webOrigin, credentials: true }));
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());

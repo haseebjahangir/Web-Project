@@ -59,27 +59,27 @@ const BEATS = [
     await confirmPickup(s.rizq, (await reservationOf(s.biryani, 'rizq')).id, false);
     await confirmPickup(s.hope, (await reservationOf(s.biryani, 'hope')).id, true);
   }],
-  [40, 'Ahmad, a volunteer, takes the pickup for Hope.', async (s) => {
+  [40, 'A volunteer takes the pickup for Hope.', async (s) => {
     s.ahmad = await user('volunteer');
     await acceptTask(s.ahmad, (await reservationOf(s.biryani, 'hope')).task.id);
   }],
-  [46, 'Ayesha reserves two croissants at 60% off.', async (s) => {
+  [46, 'A neighbour reserves two croissants at 60% off.', async (s) => {
     s.ayesha = await user('ayesha');
     const r = await requestPortions(s.ayesha, s.croissants, 2);
     await confirmPickup(s.ayesha, r.id ?? (await reservationOf(s.croissants, 'ayesha')).id, false);
   }],
-  [52, 'Ahmad shows his code at Karachi Grill and heads off.', async (s) => {
+  [52, 'The volunteer shows the code at Karachi Grill and heads off.', async (s) => {
     const r = await reservationOf(s.biryani, 'hope');
     await verifyCollectionCode(s.grill, r.id, r.handover.collectionCode);
   }],
-  [58, 'Ayesha collects her croissants.', async (s) => {
+  [58, 'The neighbour collects the croissants.', async (s) => {
     const r = await reservationOf(s.croissants, 'ayesha');
     await verifyCollectionCode(s.bakery, r.id, r.handover.collectionCode);
   }],
-  [62, 'Ayesha confirms she got them. That food is saved.', async (s) => {
+  [62, 'The neighbour confirms receiving them. That food is saved.', async (s) => {
     await confirmReceived(s.ayesha, (await reservationOf(s.croissants, 'ayesha')).id);
   }],
-  [70, 'Ahmad delivers to Hope, and Hope confirms.', async (s) => {
+  [70, 'The volunteer delivers to Hope, and Hope confirms.', async (s) => {
     const r = await reservationOf(s.biryani, 'hope');
     await setTaskStatus(s.ahmad, r.task.id, 'DELIVERED');
     await confirmReceived(s.hope, r.id);
@@ -135,7 +135,11 @@ async function play(me, speed) {
     for (const [i, [second, label, beat]] of BEATS.entries()) {
       await pause(me, ((second - elapsed) * 1000) / speed);
       elapsed = second;
-      if (me.stopped) break;
+      if (me.stopped) {
+        // Tell every open map, so no screen keeps the caption of a run that is over.
+        publish('livenight.step', { index: me.index, total: BEATS.length, label: 'Live Night stopped.', stopped: true });
+        break;
+      }
       await beat(state);
       me.index = i + 1;
       me.label = label;

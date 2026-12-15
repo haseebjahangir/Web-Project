@@ -7,7 +7,7 @@ import { setServerNow } from './time.js'
 export const LIVE_TYPES = [
   'listing.posted', 'listing.updated', 'listing.expired',
   'queue.joined', 'allocation.decided', 'reservation.made',
-  'task.accepted', 'task.picked_up', 'task.delivered',
+  'task.accepted', 'task.picked_up', 'task.delivered', 'task.ended',
   'handover.confirmed', 'impact.changed', 'livenight.step',
 ]
 
@@ -16,6 +16,8 @@ const MOCK = import.meta.env?.VITE_USE_MOCK === 'true'
 let source = null
 let status = 'connecting'
 let hadError = false
+let retryTimer = null
+const RETRY_MS = 3000
 const handlers = new Set() // { fn, types }
 const reconnectFns = new Set()
 const statusFns = new Set()
@@ -41,9 +43,20 @@ function connect() {
     }
   }
   // The browser retries on its own; we only remember that something was missed.
+  // But if a retry gets an error page (a 5xx while the API restarts), the browser
+  // gives up for good (readyState 2 = CLOSED), so we open a fresh stream ourselves.
   source.onerror = () => {
     hadError = true
     setStatus('down')
+    if (source?.readyState === 2) {
+      source.close()
+      source = null
+      clearTimeout(retryTimer)
+      retryTimer = setTimeout(() => {
+        retryTimer = null
+        if (handlers.size) connect()
+      }, RETRY_MS)
+    }
   }
   for (const type of LIVE_TYPES) {
     source.addEventListener(type, (msg) => {
@@ -64,6 +77,8 @@ function connect() {
 }
 
 function disconnect() {
+  clearTimeout(retryTimer)
+  retryTimer = null
   source?.close()
   source = null
   hadError = false
@@ -111,6 +126,8 @@ export function useLiveStatus() {
 }
 
 export function _resetLiveForTests() {
+  clearTimeout(retryTimer)
+  retryTimer = null
   source = null
   status = 'connecting'
   hadError = false

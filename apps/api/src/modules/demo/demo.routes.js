@@ -10,7 +10,7 @@ import { validate } from '../../middleware/validate.js';
 import { optionalAuth } from '../../middleware/auth.js';
 import { config } from '../../config.js';
 import { runAllJobs } from '../../jobs/index.js';
-import { startLiveNight, stopLiveNight, liveNightStatus } from './liveNight.js';
+import { startLiveNight, stopLiveNight, waitForLiveNight, liveNightStatus } from './liveNight.js';
 
 export const demoRouter = Router();
 
@@ -41,7 +41,8 @@ demoRouter.post('/demo/live-night/start', validate({ body: z.object({ speed: z.c
   res.status(202).json(liveNightStatus());
 });
 
-demoRouter.post('/demo/live-night/stop', (_req, res) => {
+demoRouter.post('/demo/live-night/stop', async (_req, res) => {
   stopLiveNight();
+  await waitForLiveNight(); // answer once it has really stopped, so the Demo panel shows it
   res.json(liveNightStatus());
 });

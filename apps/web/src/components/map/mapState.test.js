@@ -110,7 +110,36 @@ describe('reloadMapState', () => {
     expect(reloadMapState(before, { providers: [], organizations: [], tasks: [], liveNightRunning: false }).liveNight).toBeNull()
   })
 
+  it('keeps glows and the decision card that have not run out, so a reload does not wipe the moment', () => {
+    let s = mapReducer(empty(), ev('listing.posted', { listing: listing() }), 1000)
+    s = mapReducer(s, ev('allocation.decided', { listingId: 10, results: [] }), 1000)
+    const snap = { providers: [{ ...provider, listings: [] }], organizations: [], tasks: [] }
+    const soon = reloadMapState(s, snap, 1500)
+    expect(soon.flashes.map((f) => f.id)).toEqual([1])
+    expect(soon.decision?.listingId).toBe(10)
+    const late = reloadMapState(s, snap, 1000 + FLASH_MS + 60_000)
+    expect(late.flashes).toEqual([])
+    expect(late.decision).toBeNull()
+  })
+
   it('starts fresh when there was no state yet', () => {
     expect(reloadMapState(null, { providers: [], organizations: [], tasks: [] }).liveNight ?? null).toBeNull()
   })
 })
+
+describe('Live Night stop', () => {
+  it('a stopped step clears the caption', () => {
+    const s = mapReducer(empty(), ev('livenight.step', { index: 7, total: 16, label: 'Rizq will collect.' }), 0)
+    expect(mapReducer(s, ev('livenight.step', { index: 7, total: 16, label: 'Live Night stopped.', stopped: true }), 0).liveNight).toBeNull()
+  })
+})
+
+describe('ended pickups', () => {
+  it('task.ended removes the volunteer dot', () => {
+    const task = { id: 5, status: 'ACCEPTED', from: provider, to: org, start: null, acceptedAt: '2026-12-15T15:00:00.000Z' }
+    const s = mapReducer(empty(), ev('task.accepted', { task }), 0)
+    expect(Object.keys(s.tasks)).toEqual(['5'])
+    expect(mapReducer(s, ev('task.ended', { taskId: 5 }), 0).tasks).toEqual({})
+  })
+})
+

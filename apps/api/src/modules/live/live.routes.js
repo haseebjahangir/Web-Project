@@ -13,7 +13,7 @@ liveRouter.get('/live', (req, res) => {
     'X-Accel-Buffering': 'no', // stop proxies from buffering the stream
   });
   res.flushHeaders();
-  res.write(': connected\n\n');
+  res.write('retry: 2000\n: connected\n\n');
 
   const off = subscribe((e) => {
     res.write(`id: ${e.id}\nevent: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`);

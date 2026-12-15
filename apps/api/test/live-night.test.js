@@ -79,6 +79,26 @@ describe('Live Night', () => {
     expect((await as(null).get('/map')).body.liveNightRunning).toBe(false);
   });
 
+  it('stop tells every map it has stopped, and the stop route answers once it has', async () => {
+    const steps = [];
+    const off = subscribe((e) => { if (e.type === 'livenight.step') steps.push(e.data); });
+    await as(null).post('/demo/live-night/start', { speed: 10 });
+    const res = await as(null).post('/demo/live-night/stop');
+    off();
+    expect(res.body.running).toBe(false);
+    expect(steps.at(-1)).toMatchObject({ stopped: true });
+  });
+
+  it('captions never name an individual person, only organizations and businesses', async () => {
+    const labels = [];
+    const off = subscribe((e) => { if (e.type === 'livenight.step') labels.push(e.data.label); });
+    await startLiveNight({ speed: FAST });
+    await waitForLiveNight();
+    off();
+    expect(labels.length).toBeGreaterThan(10);
+    for (const l of labels) expect(l).not.toMatch(/Ayesha|Ahmad|\bhis\b|\bher\b|\bshe\b|\bhe\b/i);
+  });
+
   it('is controlled through the demo routes', async () => {
     const start = await as(null).post('/demo/live-night/start', { speed: FAST });
     expect(start.status).toBe(202);

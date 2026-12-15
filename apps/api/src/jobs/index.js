@@ -10,7 +10,7 @@ import { notify } from '../lib/notify.js';
 import { allocateQueue, expireHold, returnPortions } from '../modules/allocation/reservation.service.js';
 import { postDueDrafts } from '../modules/templates/template.service.js';
 import { strikeCount } from '../modules/views.js';
-import { announceListing } from '../modules/live/announce.js';
+import { announceListing, announceTaskEnded } from '../modules/live/announce.js';
 
 // 1. Donation priority windows that have ended: allocate the queued organizations.
 export async function closeFairShareWindows() {
@@ -75,12 +75,12 @@ export async function markNoShows() {
   const cutoff = new Date(now - minutes(RULES.NO_SHOW_GRACE_MINUTES));
   const late = await prisma.reservation.findMany({
     where: { status: 'CONFIRMED', listing: { deadline: { lte: cutoff } } },
-    include: { listing: { include: { provider: true } }, requester: true },
+    include: { listing: { include: { provider: true } }, requester: true, task: true },
   });
   for (const r of late) {
-    await prisma.$transaction(async (tx) => {
+    const changed = await prisma.$transaction(async (tx) => {
       const { count } = await tx.reservation.updateMany({ where: { id: r.id, status: 'CONFIRMED' }, data: { status: 'NO_SHOW', reason: 'Not collected before the deadline.' } });
-      if (!count) return;
+      if (!count) return false;
       await returnPortions(tx, r.listingId, r.quantity, now);
       await tx.collectionTask.updateMany({ where: { reservationId: r.id, status: { in: ['OPEN', 'ACCEPTED'] } }, data: { status: 'CANCELLED' } });
       // Three strikes in 30 days block reserving for 7 days.
@@ -95,7 +95,9 @@ export async function markNoShows() {
           `You did not collect "${r.listing.title}". That is strike ${strikes} of ${RULES.STRIKES_TO_BLOCK}.`, '/me/reservations');
       }
       await audit(tx, { action: 'NO_SHOW', entity: 'Reservation', entityId: r.id });
+      return true;
     });
+    if (changed && r.task) announceTaskEnded(r.task.id);
   }
   return late.length;
 }

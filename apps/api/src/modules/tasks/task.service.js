@@ -4,7 +4,7 @@ import { now as clockNow } from '../../lib/clock.js';
 import { audit } from '../../lib/audit.js';
 import { notify } from '../../lib/notify.js';
 import { conflict, notFound } from '../../lib/errors.js';
-import { announceTask } from '../live/announce.js';
+import { announceTask, announceTaskEnded } from '../live/announce.js';
 
 // Only one volunteer can win a task, even if two tap "Accept" together.
 export async function acceptTask(user, id) {
@@ -38,6 +38,7 @@ export async function setTaskStatus(user, id, next) {
     });
     if (!count) throw conflict('BAD_TRANSITION', 'Only pickups that have not been collected can be handed back.');
     await audit(null, { actorId: user.id, action: 'TASK_RELEASED', entity: 'CollectionTask', entityId: id });
+    announceTaskEnded(id);
     return;
   }
   if (t.status !== 'PICKED_UP') throw conflict('BAD_TRANSITION', 'The provider must check the collection code before you can deliver.');

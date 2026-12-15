@@ -41,7 +41,8 @@ export function publicTask(task) {
     id: task.id, status: task.status, listingId: listing.id, title: listing.title,
     quantity: task.reservation.quantity, unit: listing.unit,
     orgName: org?.name ?? null,
-    start: task.volunteer ? at(pointFor(task.volunteer)) : null,
+    // A volunteer is a private person: the route starts at their sector centre, never their home pin.
+    start: task.volunteer ? at(pointFor({ area: task.volunteer.area })) : null,
     from: at(pointFor(listing.provider)),
     to: org ? at(pointFor(org)) : at(null),
     acceptedAt: task.acceptedAt, pickedUpAt: task.pickedUpAt, deliveredAt: task.deliveredAt,

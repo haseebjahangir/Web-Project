@@ -92,7 +92,9 @@ describe('live events', () => {
       expect(res.headers.get('content-type')).toMatch(/text\/event-stream/);
       const reader = res.body.getReader();
       const { value } = await reader.read();
-      expect(new TextDecoder().decode(value)).toContain(': connected');
+      const first = new TextDecoder().decode(value);
+      expect(first).toContain(': connected');
+      expect(first).toMatch(/^retry: 2000$/m); // browsers retry quickly after a restart
     } finally {
       ctrl.abort();
       server.close();
@@ -143,5 +145,65 @@ describe('initials', () => {
     const { initials } = await import('../src/modules/live/payloads.js');
     expect(initials('Crust & Crumb Bakery')).toBe('CC');
     expect(initials('Karachi Grill')).toBe('KG');
+  });
+});
+
+describe('publicTask (volunteer privacy)', () => {
+  it('starts the route at the volunteer\'s sector centre, never their exact home pin', async () => {
+    const { publicTask } = await import('../src/modules/live/payloads.js');
+    const { AREA_CENTERS } = await import('@foodloop/shared/geo');
+    const task = {
+      id: 1, status: 'ACCEPTED', acceptedAt: null, pickedUpAt: null, deliveredAt: null,
+      volunteer: { area: 'I-8', lat: 33.6712, lng: 73.0781 },
+      reservation: {
+        quantity: 5,
+        listing: { id: 2, title: 'Rice', unit: 'portions', provider: { area: 'G-9', lat: null, lng: null } },
+        requester: { organization: { name: 'Hope', area: 'F-7', lat: null, lng: null } },
+      },
+    };
+    const t = publicTask(task);
+    expect(t.start).toMatchObject({ lat: AREA_CENTERS['I-8'].lat, lng: AREA_CENTERS['I-8'].lng });
+    expect(JSON.stringify(t)).not.toContain('33.6712');
+  });
+});
+
+describe('pickups that will not happen leave the map', () => {
+  async function acceptedPickup() {
+    const { prisma } = await import('../src/lib/prisma.js');
+    const p = await makeUser('PROVIDER', { area: 'G-9' });
+    const org = await makeUser('ORGANIZATION', { area: 'I-8' });
+    const vol = await makeUser('VOLUNTEER', { area: 'G-9' });
+    const l = await makeListing(p, { quantity: 10, deadlineMinutes: 45 });
+    const r = await as(org).post(`/listings/${l.id}/reservations`, { quantity: 3 });
+    expect(r.status).toBe(201);
+    const c = await as(org).post(`/reservations/${r.body.reservation.id}/confirm`, { needsVolunteer: true });
+    expect(c.status).toBe(200);
+    const task = await prisma.collectionTask.findFirstOrThrow({ where: { reservationId: r.body.reservation.id } });
+    expect((await as(vol).post(`/tasks/${task.id}/accept`)).status).toBe(200);
+    return { org, vol, task, reservationId: r.body.reservation.id };
+  }
+  const ended = () => events.filter((e) => e.type === 'task.ended').map((e) => e.data.taskId);
+
+  it('a volunteer handing a pickup back publishes task.ended', async () => {
+    const { vol, task } = await acceptedPickup();
+    expect((await as(vol).post(`/tasks/${task.id}/status`, { status: 'RELEASED' })).status).toBe(200);
+    expect(ended()).toEqual([task.id]);
+  });
+
+  it('the organization cancelling publishes task.ended', async () => {
+    const { org, task, reservationId } = await acceptedPickup();
+    expect((await as(org).post(`/reservations/${reservationId}/cancel`)).status).toBe(200);
+    expect(ended()).toEqual([task.id]);
+  });
+
+  it('a no-show publishes task.ended and the snapshot drops the pickup', async () => {
+    const { task } = await acceptedPickup();
+    expect((await as(null).get('/map')).body.tasks.map((t) => t.id)).toEqual([task.id]);
+    const { advanceClock } = await import('../src/lib/clock.js');
+    const { markNoShows } = await import('../src/jobs/index.js');
+    advanceClock(24 * 60);
+    expect(await markNoShows()).toBe(1);
+    expect(ended()).toEqual([task.id]);
+    expect((await as(null).get('/map')).body.tasks).toEqual([]);
   });
 });
