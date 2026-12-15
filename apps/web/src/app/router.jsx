@@ -1,3 +1,4 @@
+import HowWeCount from '../pages/HowWeCount.jsx'
 import MapPage from '../pages/MapPage.jsx'
 import { createBrowserRouter } from 'react-router-dom'
 import Layout from '../components/Layout.jsx'
@@ -33,6 +34,7 @@ export const router = createBrowserRouter([
       { path: '/', element: <Landing /> },
       { path: '/browse', element: <Browse /> },
       { path: '/map', element: <MapPage /> },
+      { path: '/impact/how', element: <HowWeCount /> },
       { path: '/listings/:id', element: <ListingDetail /> },
       { path: '/login', element: <Login /> },
       { path: '/register', element: <Register /> },
