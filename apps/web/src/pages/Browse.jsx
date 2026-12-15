@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Search, SlidersHorizontal, UtensilsCrossed } from 'lucide-react'
+import { LocateFixed, Search, SlidersHorizontal, UtensilsCrossed } from 'lucide-react'
+import { distanceKm } from '@foodloop/shared/geo'
+import { useMyPoint } from '../lib/useMyPoint.js'
 import { api } from '../lib/api.js'
 import { useApi } from '../lib/hooks.js'
 import { AREAS, CATEGORIES, DIETARY } from '../lib/constants.js'
@@ -13,8 +15,13 @@ export default function Browse() {
   const [showFilters, setShowFilters] = useState(false)
   const set = (k, v) => setFilters((f) => ({ ...f, [k]: v }))
 
-  const query = { ...filters, dietary: filters.dietary.join(',') }
-  const { data, loading, error, reload } = useApi(() => api.listings(query), [JSON.stringify(query)], { interval: 15000 })
+  const { point, source, askDevice, problem } = useMyPoint()
+  // "Nearest" is sorted here; the API still returns closing-soonest order.
+  const query = { ...filters, sort: filters.sort === 'nearest' ? 'deadline' : filters.sort, dietary: filters.dietary.join(',') }
+  const { data, loading, error, reload } = useApi(() => api.listings(query), [JSON.stringify(query)], {
+    interval: 15000,
+    liveTypes: ['listing.posted', 'listing.updated', 'listing.expired'],
+  })
 
   const filterPanel = (
     <div className="flex flex-col gap-5">
@@ -49,12 +56,21 @@ export default function Browse() {
         <Select id="f-sort" value={filters.sort} onChange={(e) => set('sort', e.target.value)}>
           <option value="deadline">Closing soonest</option>
           <option value="newest">Newest first</option>
+          {point && <option value="nearest">Nearest to {source === 'device' ? 'you' : 'your area'}</option>}
         </Select>
+      </div>
+      <div>
+        <button type="button" onClick={askDevice} className="inline-flex items-center gap-1.5 text-sm font-bold text-basil hover:underline">
+          <LocateFixed size={16} aria-hidden="true" /> {source === 'device' ? 'Using your location' : 'Use my location'}
+        </button>
+        {problem && <p className="mt-1 text-xs text-muted" role="status">{problem}</p>}
       </div>
     </div>
   )
 
-  const items = data?.items || []
+  const withDistance = (data?.items || []).map((l) => ({ l, d: point && l.provider?.lat != null ? distanceKm(point, l.provider) : null }))
+  if (filters.sort === 'nearest' && point) withDistance.sort((a, b) => (a.d ?? Infinity) - (b.d ?? Infinity))
+  const items = withDistance.map((x) => x.l)
 
   return (
     <div>
@@ -103,7 +119,7 @@ export default function Browse() {
           ) : (
             <>
               <p className="tabular mb-2 text-sm text-muted">{items.length} listing{items.length === 1 ? '' : 's'}</p>
-              <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">{items.map((l) => <ListingRow key={l.id} listing={l} />)}</ul>
+              <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">{withDistance.map(({ l, d }, i) => <ListingRow key={l.id} listing={l} distance={d} index={i} />)}</ul>
             </>
           )}
         </div>

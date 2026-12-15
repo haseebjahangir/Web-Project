@@ -5,15 +5,16 @@ import { ListingImage } from './CategoryArt.jsx'
 import { CategoryTag, ModeBadge } from './ui.jsx'
 import { useNow } from '../lib/hooks.js'
 import { formatDuration } from '../lib/time.js'
+import { formatKm } from '../lib/format.js'
 
 /** One listing in the browse list. A row, not a card: deadline order is the information. */
-export default function ListingRow({ listing }) {
+export default function ListingRow({ listing, distance = null, index = 0 }) {
   const now = useNow(15000)
   const priorityLeft = listing.priorityEndsAt ? new Date(listing.priorityEndsAt).getTime() - now : 0
   const inPriority = listing.mode === 'DONATION' && !listing.windowClosed && priorityLeft > 0
 
   return (
-    <li>
+    <li className="fl-enter" style={{ '--i': Math.min(index, 10) }}>
       <Link
         to={`/listings/${listing.id}`}
         className="group flex gap-4 px-3 py-4 transition-colors hover:bg-leaf/40 sm:px-4"
@@ -29,6 +30,7 @@ export default function ListingRow({ listing }) {
             <MapPin size={14} aria-hidden="true" className="shrink-0" />
             <span className="truncate">{listing.provider.name},</span>
             <span className="shrink-0 whitespace-nowrap">{listing.area}</span>
+            {distance != null && <span className="shrink-0 whitespace-nowrap font-bold text-basil">· {formatKm(distance)}</span>}
           </p>
           <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
             <CategoryTag category={listing.category} />

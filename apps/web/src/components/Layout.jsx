@@ -89,7 +89,7 @@ export default function Layout() {
   const links = [...(user ? navByRole[user.role] || [] : [['/browse', 'Find food']]), ['/map', 'Live map']]
 
   const linkClass = ({ isActive }) =>
-    `rounded-md px-3 py-2 font-bold ${isActive ? 'bg-leaf text-basil' : 'text-ink hover:text-basil'}`
+    `whitespace-nowrap rounded-md px-3 py-2 font-bold ${isActive ? 'bg-leaf text-basil' : 'text-ink hover:text-basil'}`
 
   const doLogout = async () => {
     await logout()
@@ -113,8 +113,8 @@ export default function Layout() {
             {user ? (
               <>
                 <Notifications />
-                <span className="hidden text-sm text-muted lg:inline">{user.displayName}</span>
-                <button onClick={doLogout} className="hidden h-10 items-center gap-1 rounded-md px-3 font-bold hover:bg-leaf md:flex">
+                <span className="hidden whitespace-nowrap text-sm text-muted lg:inline">{user.displayName}</span>
+                <button onClick={doLogout} className="hidden h-10 items-center gap-1 whitespace-nowrap rounded-md px-3 font-bold hover:bg-leaf md:flex">
                   <LogOut size={18} /> Log out
                 </button>
               </>

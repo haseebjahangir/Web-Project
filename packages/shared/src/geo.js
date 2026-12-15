@@ -62,3 +62,13 @@ export function progressBetween(startMs, durationMs, nowMs) {
 export function travelMinutes(from, to, kmh = 20) {
   return (distanceKm(from, to) / kmh) * 60;
 }
+
+/** Up to two letters for a map pin or avatar: "Karachi Grill" → "KG". */
+export function initials(name = '') {
+  return name
+    .split(/\s+/)
+    .filter((w) => /^[\p{L}\p{N}]/u.test(w))
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join('');
+}

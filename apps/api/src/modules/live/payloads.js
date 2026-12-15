@@ -2,14 +2,9 @@
 // organizations are public; individual people never appear by name.
 import { pointFor } from '@foodloop/shared/geo';
 
-export function initials(name = '') {
-  return name
-    .split(/\s+/)
-    .filter((w) => /^[\p{L}\p{N}]/u.test(w))
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join('');
-}
+import { initials } from '@foodloop/shared/geo';
+
+export { initials };
 
 const at = (p) => (p ? { lat: p.lat, lng: p.lng, exact: p.exact } : { lat: null, lng: null, exact: false });
 

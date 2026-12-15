@@ -2,6 +2,7 @@
 // one file means the database can change without breaking the pages.
 import { RULES } from '@foodloop/shared';
 import { explainAllocation } from '@foodloop/shared/reasons';
+import { pointFor } from '@foodloop/shared/geo';
 import { prisma } from '../lib/prisma.js';
 import { now as clockNow, minutes } from '../lib/clock.js';
 import { priorityEndsAt, capLiftsAt } from './allocation/rules.js';
@@ -13,7 +14,7 @@ import { priorityEndsAt, capLiftsAt } from './allocation/rules.js';
 export const userInclude = { provider: true, organization: true, volunteer: true };
 
 export const listingInclude = {
-  provider: { select: { userId: true, businessName: true, area: true, address: true } },
+  provider: { select: { userId: true, businessName: true, area: true, address: true, lat: true, lng: true } },
   _count: { select: { reservations: { where: { status: 'QUEUED' } } } },
 };
 
@@ -71,6 +72,8 @@ export function publicUser(u) {
     status: u.status, createdAt: u.createdAt, blockedUntil: u.blockedUntil,
     profile: profileOf(u),
     displayName: displayName(u),
+    // Where distances are measured from: the map point they set, else their sector centre.
+    point: pointFor({ ...(u.provider ?? u.organization ?? u.volunteer ?? {}), area: u.area }),
     isVerified: isVerified(u),
     isBlocked: isBlocked(u),
   };
@@ -124,7 +127,7 @@ export function listingView(l) {
     windowClosed: l.windowClosed,
     templateId: l.scheduleId,
     photo: l.imageUrl,
-    provider: { id: l.provider.userId, name: l.provider.businessName, area: l.provider.area },
+    provider: { id: l.provider.userId, name: l.provider.businessName, area: l.provider.area, ...pointFor(l.provider) },
     priorityEndsAt: l.mode === 'DONATION' ? priorityEndsAt(l.listedAt, l.deadline) : null,
     capLiftsAt: capLiftsAt(l.listedAt, l.deadline),
     queuedCount: l._count?.reservations ?? 0,

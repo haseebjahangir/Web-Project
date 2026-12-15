@@ -10,6 +10,11 @@ import DeadlineTag from '../components/DeadlineTag.jsx'
 import { useToast } from '../components/Toast.jsx'
 import { Button, ErrorNote, Field, Loading, ModeBadge, Panel, Pill, QuantityStepper, Select, StatusPill, Textarea } from '../components/ui.jsx'
 import { ListingImage } from '../components/CategoryArt.jsx'
+import MiniMap from '../components/map/MiniMap.jsx'
+import Initials from '../components/Initials.jsx'
+import { useMyPoint } from '../lib/useMyPoint.js'
+import { formatKm } from '../lib/format.js'
+import { distanceKm } from '@foodloop/shared/geo'
 
 function ReservePanel({ listing, viewer }) {
   const { user } = useAuth()
@@ -156,11 +161,13 @@ export default function ListingDetail() {
   const { user } = useAuth()
   const [reporting, setReporting] = useState(false)
   const { data, loading, error, reload } = useApi(() => api.listing(id), [id, user?.id], { interval: 10000 })
+  const { point } = useMyPoint()
 
   if (loading && !data) return <Loading />
   if (error) return <ErrorNote error={error} onRetry={reload} />
   const { listing, viewer } = data
   const isOwner = user?.id === listing.providerId
+  const distance = point && listing.provider.lat != null && !isOwner ? distanceKm(point, listing.provider) : null
 
   return (
     <div>
@@ -179,7 +186,7 @@ export default function ListingDetail() {
                 {listing.status !== 'ACTIVE' && <StatusPill status={listing.status} />}
               </div>
               <h1 className="mt-2 text-3xl font-extrabold">{listing.title}</h1>
-              <p className="mt-1 flex items-center gap-1 text-muted"><MapPin size={16} /> {listing.provider.name}</p>
+              <p className="mt-2 flex items-center gap-2 text-muted"><Initials name={listing.provider.name} size={28} /> {listing.provider.name}{distance != null && <span className="text-sm">· {formatKm(distance)}</span>}</p>
               <div className="mt-2"><ModeBadge listing={listing} /></div>
             </div>
           </div>
@@ -217,6 +224,7 @@ export default function ListingDetail() {
               </dd>
             </div>
           </dl>
+          <MiniMap provider={listing.provider} className="mt-4" />
 
           {listing.handlingNotes && (
             <div className="mt-6 flex gap-3 rounded-lg bg-sticker/30 p-4">
