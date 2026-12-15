@@ -99,9 +99,15 @@ describe('reloadMapState', () => {
   it('keeps the Live Night caption when the snapshot reloads mid-evening', () => {
     const step = { index: 1, total: 16, label: 'Early evening.', reset: true }
     const before = mapReducer(initialMapState({ providers: [], organizations: [], tasks: [] }), { type: 'livenight.step', data: step }, 0)
-    const after = reloadMapState(before, { providers: [{ id: 9, name: 'Karachi Grill', lat: 33.69, lng: 73.03, listings: [] }], organizations: [], tasks: [] })
+    const after = reloadMapState(before, { providers: [{ id: 9, name: 'Karachi Grill', lat: 33.69, lng: 73.03, listings: [] }], organizations: [], tasks: [], liveNightRunning: true })
     expect(after.liveNight).toEqual(step)
     expect(Object.keys(after.providers)).toEqual(['9'])
+  })
+
+  it('drops the caption when the snapshot says Live Night is no longer playing (e.g. the API restarted)', () => {
+    const step = { index: 7, total: 16, label: 'Rizq will collect.', reset: false }
+    const before = mapReducer(initialMapState({ providers: [], organizations: [], tasks: [] }), { type: 'livenight.step', data: step }, 0)
+    expect(reloadMapState(before, { providers: [], organizations: [], tasks: [], liveNightRunning: false }).liveNight).toBeNull()
   })
 
   it('starts fresh when there was no state yet', () => {

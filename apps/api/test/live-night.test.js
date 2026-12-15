@@ -69,6 +69,16 @@ describe('Live Night', () => {
     expect(steps.some((s) => s.label === "That's one night in Islamabad.")).toBe(false);
   });
 
+  it('the map snapshot says whether Live Night is playing, so a reloaded map can drop a stale caption', async () => {
+    await seed(prisma);
+    expect((await as(null).get('/map')).body.liveNightRunning).toBe(false);
+    await startLiveNight({ speed: 10 });
+    expect((await as(null).get('/map')).body.liveNightRunning).toBe(true);
+    stopLiveNight();
+    await waitForLiveNight();
+    expect((await as(null).get('/map')).body.liveNightRunning).toBe(false);
+  });
+
   it('is controlled through the demo routes', async () => {
     const start = await as(null).post('/demo/live-night/start', { speed: FAST });
     expect(start.status).toBe(202);

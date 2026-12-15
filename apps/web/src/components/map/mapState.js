@@ -23,7 +23,8 @@ export function initialMapState(snapshot) {
 /** A fresh snapshot (after a reconnect or Live Night's re-seed) that keeps the evening's caption. */
 export function reloadMapState(state, snapshot) {
   const next = initialMapState(snapshot)
-  return state?.liveNight ? { ...next, liveNight: state.liveNight } : next
+  // Keep the caption only while the server says Live Night is still playing.
+  return state?.liveNight && snapshot?.liveNightRunning ? { ...next, liveNight: state.liveNight } : next
 }
 
 function flash(state, kind, id, nowMs) {

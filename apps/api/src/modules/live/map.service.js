@@ -2,6 +2,7 @@
 // and which pickups are on the road. Live events update it from here on.
 import { prisma } from '../../lib/prisma.js';
 import { now } from '../../lib/clock.js';
+import { liveNightStatus } from '../demo/liveNight.js';
 import { publicListing, publicOrg, publicProvider, publicTask, taskJourneyInclude } from './payloads.js';
 
 export async function mapSnapshot() {
@@ -18,6 +19,8 @@ export async function mapSnapshot() {
   const queuedBy = new Map(queued.map((q) => [q.requesterId, q._count._all]));
   return {
     now: now().toISOString(),
+    // Lets a reconnecting map drop a Live Night caption left over from a run that ended (or an API restart).
+    liveNightRunning: liveNightStatus().running,
     providers: providers
       .map((p) => ({ ...publicProvider(p), listings: p.listings.map((l) => publicListing({ ...l, provider: undefined })) }))
       .filter((p) => p.lat !== null),

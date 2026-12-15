@@ -86,9 +86,9 @@ export default function Browse() {
       <div className="grid gap-8 md:grid-cols-[15rem_1fr]">
         <aside className="hidden md:block">{filterPanel}</aside>
 
-        <div>
+        <div className="min-w-0">
           <div className="mb-4 flex gap-2">
-            <div className="relative flex-1">
+            <div className="relative min-w-0 flex-1">
               <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
               <Input
                 type="search"
@@ -100,7 +100,7 @@ export default function Browse() {
               />
             </div>
             <button
-              className="flex items-center gap-2 rounded-md border border-line bg-white px-3 font-bold md:hidden"
+              className="flex shrink-0 items-center gap-2 rounded-md border border-line bg-white px-3 font-bold md:hidden"
               onClick={() => setShowFilters((s) => !s)}
               aria-expanded={showFilters}
             >

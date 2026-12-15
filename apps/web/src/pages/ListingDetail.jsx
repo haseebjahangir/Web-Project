@@ -180,13 +180,13 @@ export default function ListingDetail() {
           <ListingImage listing={listing} className="mb-6 aspect-[16/7] w-full rounded-2xl ring-1 ring-line" />
           <div className="flex flex-wrap items-start gap-5">
             <DeadlineTag deadline={listing.deadline} left={listing.quantityAvailable} unit={listing.unit} size="lg" tilt />
-            <div className="min-w-0 flex-1">
+            <div className="min-w-[12rem] flex-1">
               <div className="flex flex-wrap gap-2">
                 <Pill tone={listing.mode === 'DONATION' ? 'green' : 'yellow'}>{listing.mode === 'DONATION' ? 'Free donation' : 'Rescue deal'}</Pill>
                 {listing.status !== 'ACTIVE' && <StatusPill status={listing.status} />}
               </div>
-              <h1 className="mt-2 text-3xl font-extrabold">{listing.title}</h1>
-              <p className="mt-2 flex items-center gap-2 text-muted"><Initials name={listing.provider.name} size={28} /> {listing.provider.name}{distance != null && <span className="text-sm">· {formatKm(distance)}</span>}</p>
+              <h1 className="mt-2 text-3xl font-extrabold break-words">{listing.title}</h1>
+              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted"><Initials name={listing.provider.name} size={28} /> {listing.provider.name}{distance != null && <span className="text-sm">· {formatKm(distance)}</span>}</p>
               <div className="mt-2"><ModeBadge listing={listing} /></div>
             </div>
           </div>
