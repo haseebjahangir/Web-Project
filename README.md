@@ -72,15 +72,36 @@ Times are relative to when the demo data was loaded. The **Demo** button can mov
 
 To reset from the command line instead: `npm run db:seed -w apps/api`.
 
+### The live map and Live Night
+
+The home page is a live map of Islamabad (Leaflet and OpenStreetMap). Open it on two devices or two browser tabs: whatever happens on one shows on the other within a second.
+
+- **Restaurants light up** when they post food, **organizations pulse** when they join a queue, and a **volunteer dot travels** along the route from the restaurant to the shelter.
+- The **impact counter** (meals saved, kg kept out of the bin, kg CO₂e avoided, money saved by families) climbs as food is handed over. "How we count" explains every number.
+- **Live Night**: open the **Demo** button and press **Play**. It acts out a whole evening in about two minutes, using the real services as the demo accounts: food is posted, organizations queue, the allocation is decided (with its reasons on screen), a volunteer delivers, food expires. Watch it from a second tab or phone.
+- **Live popups** in the corner tell other people what just happened ("Karachi Grill posted 40 portions of chicken biryani").
+
+### Other showcase features
+
+| Feature | Where |
+|---|---|
+| Why this decision | Every allocated reservation has a **Why?** panel that explains, in plain sentences, who was served first and why. See My reservations (Hope) or Manage listing (Karachi Grill). |
+| QR handover | The person collecting shows a QR code; the provider taps **Scan** on Manage listing. Typing the 6-digit code still works if there is no camera. |
+| Food photos | Providers can add a photo when posting. Listings without one show drawn category art. Photos for the demo food go in `apps/api/prisma/seed-photos/` (see the README there). |
+| Personal impact | My reservations, the provider dashboard and Pickups show "You've rescued N meals this month". Providers can download a square impact card to share. |
+| Distances | Signed-in users see how far each listing is, and can sort by **Nearest** or use their phone's location. Each listing has a small map. |
+| Installable app | In Chrome or Edge on a phone, "Add to Home screen" installs FoodLoop as an app (needs `npm run build` and `npm run preview -w apps/web`, or a deployed copy). |
+
 ## Tests
 
 With the database running (`npm run db` or `npm run dev`):
 
 ```powershell
 npm test
+npm test -w apps/web
 ```
 
-52 tests: unit tests for the priority window, caps, scoring, allocation, validation, time zones and templates, plus API tests against a real PostgreSQL test database. They include 30 simultaneous requests for 10 portions, organizations-first allocation by score, the daily free-portion limit, deadline rejection, hold expiry, the strike block, the full volunteer handover, drafts that stay private, ghost-listing pauses, role checks and analytics.
+`npm test` runs the API tests (102): unit tests for the priority window, caps, scoring, allocation, validation, time zones and templates, plus API tests against a real PostgreSQL test database. They include 30 simultaneous requests for 10 portions, organizations-first allocation by score, the daily free-portion limit, deadline rejection, hold expiry, the strike block, the full volunteer handover, drafts that stay private, ghost-listing pauses, role checks, analytics, the live event stream, Live Night, impact maths, allocation reasons and photo uploads. `npm test -w apps/web` runs the front-end tests (36): the map's state, live messages, chart ticks, QR codes, distances and the event connection.
 
 ## Project structure
 
@@ -122,4 +143,4 @@ docs/
 
 ## Tech stack
 
-React 18, React Router 6, Tailwind CSS 4, lucide-react · Node.js, Express 5, Zod · PostgreSQL 18, Prisma 6 · JWT, bcrypt · node-cron · Vitest, Supertest.
+React 18, React Router 6, Tailwind CSS 4, lucide-react, Leaflet + OpenStreetMap, vite-plugin-pwa, qrcode + jsQR · Node.js, Express 5, Zod, Server-Sent Events · PostgreSQL 18, Prisma 6 · JWT, bcrypt · node-cron · Vitest, Supertest.
