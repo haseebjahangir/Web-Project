@@ -4,6 +4,9 @@ export const config = {
   webOrigin: process.env.WEB_ORIGIN || 'http://localhost:5173',
   isProduction: process.env.NODE_ENV === 'production',
   isTest: process.env.NODE_ENV === 'test',
+  // Demo controls (clock skip, reset, Live Night): always on outside production,
+  // and on a live site only when DEMO_MODE=true.
+  demoMode: process.env.NODE_ENV !== 'production' || process.env.DEMO_MODE === 'true',
   cookieName: 'fl_token',
   tokenDays: 7,
 };

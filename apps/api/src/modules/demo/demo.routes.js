@@ -14,7 +14,7 @@ import { runAllJobs } from '../../jobs/index.js';
 export const demoRouter = Router();
 
 demoRouter.use('/demo', (_req, _res, next) => {
-  if (config.isProduction) throw forbidden('Demo controls are disabled in production.');
+  if (!config.demoMode) throw forbidden('Demo controls are turned off on this site.');
   next();
 });
 
