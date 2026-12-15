@@ -10,6 +10,7 @@ import { notify } from '../lib/notify.js';
 import { allocateQueue, expireHold, returnPortions } from '../modules/allocation/reservation.service.js';
 import { postDueDrafts } from '../modules/templates/template.service.js';
 import { strikeCount } from '../modules/views.js';
+import { announceListing } from '../modules/live/announce.js';
 
 // 1. Donation priority windows that have ended: allocate the queued organizations.
 export async function closeFairShareWindows() {
@@ -39,10 +40,10 @@ export async function expireListings() {
     include: { provider: true },
   });
   for (const l of due) {
-    await prisma.$transaction(async (tx) => {
+    const expired = await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "FoodListing" WHERE id = ${l.id} FOR UPDATE`;
       const fresh = await tx.foodListing.findUnique({ where: { id: l.id } });
-      if (!['ACTIVE', 'PAUSED'].includes(fresh.status)) return;
+      if (!['ACTIVE', 'PAUSED'].includes(fresh.status)) return false;
       await tx.foodListing.update({
         where: { id: l.id },
         data: { status: 'EXPIRED', quantityExpired: { increment: fresh.quantityAvailable }, quantityAvailable: 0 },
@@ -61,7 +62,9 @@ export async function expireListings() {
         await notify(tx, l.provider.userId, 'listing.expired', `"${l.title}" closed with ${fresh.quantityAvailable} ${l.unit} unclaimed.`, `/provider/listings/${l.id}`);
       }
       await audit(tx, { action: 'LISTING_EXPIRED', entity: 'FoodListing', entityId: l.id, details: { unclaimed: fresh.quantityAvailable } });
+      return true;
     });
+    if (expired) await announceListing('listing.expired', l.id);
   }
   return due.length;
 }

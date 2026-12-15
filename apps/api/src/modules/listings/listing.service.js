@@ -7,6 +7,7 @@ import { notify } from '../../lib/notify.js';
 import { conflict, forbidden, invalid, notFound } from '../../lib/errors.js';
 import { priorityEndsAt } from '../allocation/rules.js';
 import { returnPortions, lockListing } from '../allocation/reservation.service.js';
+import { announceListing } from '../live/announce.js';
 
 export function deadlineProblem(deadline, now) {
   if (deadline.getTime() <= now.getTime() + minutes(RULES.MIN_LISTING_MINUTES)) {
@@ -65,12 +66,14 @@ export async function createListing(user, d) {
   const deadline = new Date(d.deadline);
   const problem = deadlineProblem(deadline, now);
   if (problem) throw invalid({ deadline: problem });
-  return prisma.$transaction(async (tx) => {
+  const id = await prisma.$transaction(async (tx) => {
     const listing = await tx.foodListing.create({ data: listingData(user.provider, d, now, deadline) });
     await announceDonation(tx, listing);
     await audit(tx, { actorId: user.id, action: 'LISTING_CREATED', entity: 'FoodListing', entityId: listing.id, details: { mode: listing.mode, quantity: listing.quantityTotal } });
     return listing.id;
   });
+  await announceListing('listing.posted', id);
+  return id;
 }
 
 export async function ownListing(user, id) {
@@ -85,7 +88,7 @@ export async function ownListing(user, id) {
 export async function updateListing(user, id, d) {
   const now = clockNow();
   await ownListing(user, id);
-  return prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     const l = await lockListing(tx, id);
     if (!['ACTIVE', 'DRAFT', 'PAUSED'].includes(l.status)) throw conflict('CLOSED', 'Closed listings cannot be edited.');
     const data = {};
@@ -116,8 +119,9 @@ export async function updateListing(user, id, d) {
     }
     await tx.foodListing.update({ where: { id }, data });
     await audit(tx, { actorId: user.id, action: 'LISTING_UPDATED', entity: 'FoodListing', entityId: id, details: { fields: Object.keys(data).join(', ') } });
-    return id;
   });
+  await announceListing('listing.updated', id);
+  return id;
 }
 
 // A template's draft (or a repost) goes public. The priority window starts now.
@@ -126,7 +130,7 @@ export async function publishListing(user, id) {
   const l = await ownListing(user, id);
   if (l.status !== 'DRAFT') throw conflict('NOT_DRAFT', 'This listing is already published.');
   if (deadlineProblem(l.deadline, now)) throw invalid({ deadline: 'Move the deadline at least 15 minutes ahead before publishing.' }, 'Move the deadline at least 15 minutes ahead before publishing.');
-  return prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     const { count } = await tx.foodListing.updateMany({
       where: { id, status: 'DRAFT' },
       data: {
@@ -139,8 +143,9 @@ export async function publishListing(user, id) {
     const listing = await tx.foodListing.findUnique({ where: { id } });
     await announceDonation(tx, listing);
     await audit(tx, { actorId: user.id, action: 'LISTING_PUBLISHED', entity: 'FoodListing', entityId: id });
-    return id;
   });
+  await announceListing('listing.posted', id);
+  return id;
 }
 
 // "Post again": copy an earlier listing as a draft with the same time span.
@@ -184,6 +189,7 @@ export async function removeListing(actor, id, { reason = 'The provider removed 
     await tx.foodListing.update({ where: { id }, data: { status: 'REMOVED', quantityTotal: { decrement: fresh.quantityAvailable }, quantityAvailable: 0 } });
     await audit(tx, { actorId: actor.id, action: byAdmin ? 'LISTING_REMOVED_BY_ADMIN' : 'LISTING_REMOVED', entity: 'FoodListing', entityId: id, details: { cancelled: active.length } });
   });
+  await announceListing('listing.updated', id);
 }
 
 export async function resumeListing(user, id) {
@@ -193,6 +199,7 @@ export async function resumeListing(user, id) {
   if (l.deadline <= now) throw conflict('LISTING_CLOSED', 'The deadline has passed, so this listing cannot be resumed.');
   await prisma.foodListing.update({ where: { id }, data: { status: 'ACTIVE' } });
   await audit(null, { actorId: user.id, action: 'LISTING_RESUMED', entity: 'FoodListing', entityId: id });
+  await announceListing('listing.updated', id);
   return id;
 }
 

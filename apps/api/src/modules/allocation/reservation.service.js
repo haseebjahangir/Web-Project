@@ -14,6 +14,7 @@ import { notify, notifyAdmins } from '../../lib/notify.js';
 import { AppError, conflict, gone, notFound, forbidden, invalid } from '../../lib/errors.js';
 import { priorityEndsAt, maxPerRequest, holdExpiry, startOfLocalDay } from './rules.js';
 import { scoreRequest, allocate } from './scoring.js';
+import { announceReservation, announceAllocation, announceListing, announceTask, announceCollected } from '../live/announce.js';
 import {
   reservationInclude, reservationView, displayName, isVerified, isBlocked, strikeCount,
 } from '../views.js';
@@ -187,6 +188,7 @@ export async function requestPortions(user, listingId, qty) {
       await audit(tx, { actorId: user.id, action: 'RESERVATION_HELD', entity: 'Reservation', entityId: r.id, details: { quantity: qty } });
       return r.id;
     });
+    await announceReservation(id);
     return prisma.reservation.findUnique({ where: { id }, include: reservationInclude });
   } catch (err) {
     if (isUniqueViolation(err)) throw conflict('DUPLICATE', 'You already have a reservation for this listing.');
@@ -200,7 +202,9 @@ export async function requestPortions(user, listingId, qty) {
 
 export async function allocateQueue(listingId) {
   const now = clockNow();
-  return prisma.$transaction(async (tx) => {
+  const decided = [];
+  const outcome = await prisma.$transaction(async (tx) => {
+    decided.length = 0; // a retried transaction starts over
     const listing = await lockListing(tx, listingId);
     if (listing.windowClosed) return { allocated: 0, rejected: 0 };
     await tx.foodListing.update({ where: { id: listingId }, data: { windowClosed: true } });
@@ -255,6 +259,7 @@ export async function allocateQueue(listingId) {
         await notify(tx, r.requesterId, 'reservation.rejected', `"${listing.title}" was allocated to other organizations this time.`, '/me/reservations');
       }
       await audit(tx, { action: 'WINDOW_ALLOCATED', entity: 'Reservation', entityId: id, details: { score: r.score, granted } });
+      decided.push({ reservationId: id, requested: r.quantity, granted });
     }
     if (given > 0) {
       await tx.foodListing.update({
@@ -264,6 +269,8 @@ export async function allocateQueue(listingId) {
     }
     return { allocated, rejected: results.length - allocated };
   });
+  await announceAllocation(listingId, decided);
+  return outcome;
 }
 
 // ---------------------------------------------------------------------------
@@ -332,12 +339,14 @@ export async function cancelReservation(user, reservationId) {
     await notify(tx, r.listing.provider.userId, 'reservation.cancelled', `A reservation for "${r.listing.title}" was cancelled.`, `/provider/listings/${r.listingId}`);
     await audit(tx, { actorId: user.id, action: 'RESERVATION_CANCELLED', entity: 'Reservation', entityId: r.id });
   });
+  await announceListing('listing.updated', r.listingId);
   return prisma.reservation.findUnique({ where: { id: r.id }, include: reservationInclude });
 }
 
 export async function expireHold(reservationId) {
   const now = clockNow();
-  return prisma.$transaction(async (tx) => {
+  let listingId = null;
+  const expired = await prisma.$transaction(async (tx) => {
     const r = await tx.reservation.findUnique({ where: { id: reservationId }, include: { listing: true } });
     const { count } = await tx.reservation.updateMany({
       where: { id: reservationId, status: 'HELD', holdExpiresAt: { lte: now } },
@@ -347,8 +356,11 @@ export async function expireHold(reservationId) {
     await returnPortions(tx, r.listingId, r.quantity, now);
     await notify(tx, r.requesterId, 'reservation.expired', `Your hold on "${r.listing.title}" ran out, so the food went back to the pool.`, '/me/reservations');
     await audit(tx, { action: 'HOLD_EXPIRED', entity: 'Reservation', entityId: r.id });
+    listingId = r.listingId;
     return true;
   });
+  if (expired) await announceListing('listing.updated', listingId);
+  return expired;
 }
 
 // ---------------------------------------------------------------------------
@@ -380,6 +392,7 @@ export async function verifyCollectionCode(user, reservationId, code) {
     await notify(tx, r.requesterId, 'handover.provider', `"${r.listing.title}" was handed over. Tap "I received it" once it reaches you.`, '/me/reservations');
     await audit(tx, { actorId: user.id, action: 'HANDOVER_PROVIDER_CONFIRMED', entity: 'Reservation', entityId: r.id });
   });
+  if (r.task?.status === 'ACCEPTED') await announceTask('task.picked_up', r.task.id);
   return prisma.reservation.findUnique({ where: { id: r.id }, include: reservationInclude });
 }
 
@@ -413,5 +426,6 @@ export async function confirmReceived(user, reservationId) {
     await audit(tx, { actorId: user.id, action: 'HANDOVER_RECIPIENT_CONFIRMED', entity: 'Reservation', entityId: r.id });
     await completeHandover(tx, { ...r, requester: user }, now, user.id);
   });
+  await announceCollected(r.id, { taskWasDelivered: r.task?.status === 'DELIVERED' });
   return prisma.reservation.findUnique({ where: { id: r.id }, include: reservationInclude });
 }

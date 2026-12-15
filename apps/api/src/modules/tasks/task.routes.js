@@ -10,6 +10,7 @@ import { conflict, notFound } from '../../lib/errors.js';
 import { validate } from '../../middleware/validate.js';
 import { requireAuth, requireRole } from '../../middleware/auth.js';
 import { taskInclude, taskView } from '../views.js';
+import { announceTask } from '../live/announce.js';
 
 export const taskRouter = Router();
 const idParam = z.object({ id: z.coerce.number().int().positive() });
@@ -51,6 +52,7 @@ taskRouter.post('/tasks/:id/accept', ...volunteer, validate({ params: idParam })
       `Volunteer ${req.user.name} will collect ${r.quantity} ${r.listing.unit} of "${r.listing.title}".`, `/provider/listings/${r.listingId}`);
     await audit(tx, { actorId: req.user.id, action: 'TASK_ACCEPTED', entity: 'CollectionTask', entityId: id });
   });
+  await announceTask('task.accepted', id);
   res.json({ task: taskView(await loadTask(id), req.user) });
 });
 
@@ -76,6 +78,7 @@ taskRouter.post('/tasks/:id/status', ...volunteer, validate({ params: idParam, b
       await notify(tx, t.reservation.requesterId, 'task.delivered', `${req.user.name} says your food was delivered. Tap "I received it" to finish.`, '/me/reservations');
       await audit(tx, { actorId: req.user.id, action: 'TASK_DELIVERED', entity: 'CollectionTask', entityId: id });
     });
+    await announceTask('task.delivered', id);
   }
   res.json({ task: taskView(await loadTask(id), req.user) });
 });
