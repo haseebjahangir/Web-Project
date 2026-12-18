@@ -193,6 +193,8 @@ export const api = {
   myImpact: () => request('GET', '/me/impact'),
   report: () => request('GET', '/me/report'),
   story: (id) => request('GET', `/stories/${id}`),
+  status: () => request('GET', '/status'),
+  adminErrors: () => request('GET', '/admin/errors'),
   heat: (days = 30) => request('GET', `/analytics/heat?days=${days}`),
   bulkListings: (listings) => request('POST', '/listings/bulk', { listings }),
   leaderboard: (period = 'month') => request('GET', `/leaderboard?period=${period}`),

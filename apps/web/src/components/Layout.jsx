@@ -15,7 +15,7 @@ const navByRole = {
   ORGANIZATION: [['/browse', 'Find food'], ['/me/reservations', 'My reservations'], ['/report', 'Report']],
   PROVIDER: [['/provider', 'My listings'], ['/provider/new', 'Post food'], ['/provider/schedules', 'Schedules'], ['/report', 'Report']],
   VOLUNTEER: [['/volunteer', 'Pickups'], ['/browse', 'Listings']],
-  ADMIN: [['/admin', 'Overview'], ['/admin/verifications', 'Verifications'], ['/admin/reports', 'Reports'], ['/admin/users', 'Users'], ['/admin/activity', 'Activity']],
+  ADMIN: [['/admin', 'Overview'], ['/admin/verifications', 'Verifications'], ['/admin/reports', 'Reports'], ['/admin/users', 'Users'], ['/admin/activity', 'Activity'], ['/admin/errors', 'Errors']],
 }
 
 export const THEME_ICON = { light: Sun, dark: Moon, system: Monitor }
@@ -176,6 +176,7 @@ export default function Layout() {
           <p className="flex flex-wrap gap-x-4">
             <Link to="/leaderboard" className="font-bold text-basil underline-offset-2 hover:underline">Leaderboard</Link>
             <Link to="/impact/how" className="font-bold text-basil underline-offset-2 hover:underline">How we count</Link>
+            <Link to="/status" className="font-bold text-basil underline-offset-2 hover:underline">Status</Link>
           </p>
           <p>Providers are responsible for food suitability. Report anything that looks wrong.</p>
         </div>

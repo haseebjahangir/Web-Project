@@ -111,15 +111,28 @@ export async function lapseDrafts() {
   return count;
 }
 
+let lastRun = { at: null, ok: null, error: null };
+/** When the scheduled jobs last finished, and whether they succeeded (status page). */
+export function lastJobRun() {
+  return lastRun;
+}
+
 export async function runAllJobs() {
-  return {
-    draftsPosted: await postDueDrafts(),
-    draftsLapsed: await lapseDrafts(),
-    windowsClosed: await closeFairShareWindows(),
-    holdsReleased: await releaseExpiredHolds(),
-    listingsExpired: await expireListings(),
-    noShows: await markNoShows(),
-  };
+  try {
+    const result = {
+      draftsPosted: await postDueDrafts(),
+      draftsLapsed: await lapseDrafts(),
+      windowsClosed: await closeFairShareWindows(),
+      holdsReleased: await releaseExpiredHolds(),
+      listingsExpired: await expireListings(),
+      noShows: await markNoShows(),
+    };
+    lastRun = { at: new Date(), ok: true, error: null };
+    return result;
+  } catch (err) {
+    lastRun = { at: new Date(), ok: false, error: String(err?.message ?? err).slice(0, 200) };
+    throw err;
+  }
 }
 
 let running = false;
