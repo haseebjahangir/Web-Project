@@ -62,7 +62,7 @@ function profileOf(u) {
       verificationStatus: o.verificationStatus, verifiedAt: o.verifiedAt, rejectionReason: o.rejectionReason,
     };
   }
-  if (u.volunteer) return { capacity: u.volunteer.maxPortions, available: u.volunteer.available };
+  if (u.volunteer) return { capacity: u.volunteer.maxPortions, available: u.volunteer.available, showFirstName: u.volunteer.showFirstName };
   return {};
 }
 

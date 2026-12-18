@@ -160,6 +160,7 @@ model Volunteer {
   lng         Float?
 
   tasks CollectionTask[]
+  showFirstName Boolean @default(false) // on the public leaderboard; anonymous by default
 }
 
 model FoodListing {

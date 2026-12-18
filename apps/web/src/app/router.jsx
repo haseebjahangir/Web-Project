@@ -14,6 +14,7 @@ export const router = createBrowserRouter([
       { path: '/browse', ...page(() => import('../pages/Browse.jsx')) },
       { path: '/map', ...page(() => import('../pages/MapPage.jsx')) },
       { path: '/impact/how', ...page(() => import('../pages/HowWeCount.jsx')) },
+      { path: '/leaderboard', ...page(() => import('../pages/Leaderboard.jsx')) },
       { path: '/listings/:id', ...page(() => import('../pages/ListingDetail.jsx')) },
       { path: '/login', ...page(() => import('../pages/Login.jsx')) },
       { path: '/register', ...page(() => import('../pages/Register.jsx')) },

@@ -8,6 +8,7 @@
     ".": "./src/index.js",
     "./geo": "./src/geo.js",
     "./impact": "./src/impact.js",
+    "./badges": "./src/badges.js",
     "./reasons": "./src/reasons.js"
   },
   "dependencies": {

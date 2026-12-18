@@ -192,6 +192,9 @@ export const api = {
   platformImpact: () => request('GET', '/impact'),
   myImpact: () => request('GET', '/me/impact'),
   report: () => request('GET', '/me/report'),
+  leaderboard: (period = 'month') => request('GET', `/leaderboard?period=${period}`),
+  myBadges: () => request('GET', '/me/badges'),
+  setLeaderboardName: (showFirstName) => request('PATCH', '/me/leaderboard', { showFirstName }),
   // Follows, nearby alerts and phone notifications
   follows: () => request('GET', '/me/follows'),
   follow: (what) => request('POST', '/me/follows', what),

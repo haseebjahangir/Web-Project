@@ -36,7 +36,7 @@ export function monthStart(now) {
 }
 
 /** Which collected reservations count as this person's rescues (#11). Null for roles without any. */
-function personalWhere(user) {
+export function personalWhere(user) {
   switch (user.role) {
     case 'RECIPIENT':
     case 'ORGANIZATION':
