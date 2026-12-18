@@ -19,7 +19,41 @@ import { useMyPoint } from '../lib/useMyPoint.js'
 import { formatKm } from '../lib/format.js'
 import { distanceKm } from '@foodloop/shared/geo'
 
-function ReservePanel({ listing, viewer }) {
+// Sold out: wait in line. The first waiter who could reserve hears when portions come back.
+function WaitlistPanel({ listing, place, onChange }) {
+  const toast = useToast()
+  const [toggle, busy] = useAction(async () => {
+    try {
+      if (place) {
+        await api.leaveWaitlist(listing.id)
+        toast('You left the waitlist.')
+      } else {
+        const { waitlist } = await api.joinWaitlist(listing.id)
+        toast(`You're number ${waitlist.position} on the waitlist.`)
+      }
+      onChange?.()
+    } catch (err) {
+      toast(err.message, 'error')
+    }
+  })
+  return (
+    <Panel className="p-5">
+      <p className="font-bold">All reserved for now.</p>
+      <p className="mt-1 text-muted">
+        {place
+          ? place.notified
+            ? 'Some came back and we told you. If it shows as reservable, grab it.'
+            : <>You're <strong className="text-ink">number {place.position}</strong> on the waitlist. If someone cancels or misses their pickup, we'll tell you.</>
+          : "People cancel or miss pickups. Join the waitlist and we'll tell you if some comes back."}
+      </p>
+      <Button className="mt-4" variant={place ? 'secondary' : 'primary'} busy={busy} onClick={toggle}>
+        {place ? 'Leave the waitlist' : 'Join the waitlist'}
+      </Button>
+    </Panel>
+  )
+}
+
+function ReservePanel({ listing, viewer, onChange }) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const toast = useToast()
@@ -76,6 +110,10 @@ function ReservePanel({ listing, viewer }) {
   }
 
   if (!viewer.canReserve) {
+    const soldOut = listing.status === 'ACTIVE' && listing.quantityAvailable === 0
+    if (soldOut && ['RECIPIENT', 'ORGANIZATION'].includes(user?.role)) {
+      return <WaitlistPanel listing={listing} place={viewer.waitlist} onChange={onChange} />
+    }
     if (viewer.reason === 'LOGIN') {
       return (
         <Panel className="p-5">
@@ -271,7 +309,7 @@ export default function ListingDetail() {
               <Button className="mt-3" to={`/provider/listings/${listing.id}`}>Manage reservations</Button>
             </Panel>
           ) : (
-            <ReservePanel listing={listing} viewer={viewer} />
+            <ReservePanel listing={listing} viewer={viewer} onChange={reload} />
           )}
         </aside>
       </div>

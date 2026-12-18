@@ -102,6 +102,7 @@ model User {
   notifications Notification[]
   auditLogs     AuditLog[]
   messages      Message[]
+  waitlist      WaitlistEntry[]
   follows       Follow[]           @relation("follower")
   followers     Follow[]           @relation("followedProvider")
   pushSubscriptions PushSubscription[]
@@ -205,6 +206,7 @@ model FoodListing {
   @@index([status, deadline])
   @@index([area, status])
   @@index([providerId, status])
+  waitlist          WaitlistEntry[]
 }
 
 model Reservation {
@@ -393,4 +395,17 @@ model Message {
   createdAt     DateTime    @default(now()) @db.Timestamptz(3)
 
   @@index([reservationId, createdAt])
+}
+
+// People waiting for a sold-out listing, first come first told (notifiedAt set once told).
+model WaitlistEntry {
+  id         Int         @id @default(autoincrement())
+  listingId  Int
+  listing    FoodListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  userId     Int
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime    @default(now()) @db.Timestamptz(3)
+  notifiedAt DateTime?   @db.Timestamptz(3)
+
+  @@unique([listingId, userId])
 }

@@ -52,6 +52,28 @@ export async function returnPortions(tx, listingId, qty, now) {
           WHEN status IN ('ACTIVE', 'PAUSED') AND deadline > ${ts(now)}::timestamptz THEN 0 ELSE ${qty} END,
         "updatedAt" = ${ts(now)}::timestamptz
     WHERE id = ${listingId}`;
+  await tellNextWaiter(tx, listingId, now);
+}
+
+// Portions came back: tell the first person on the waitlist who could reserve right
+// now (skipping anyone blocked, at their daily limit, or shut out by the priority
+// window). One person per batch returned; each person is told once.
+async function tellNextWaiter(tx, listingId, now) {
+  const listing = await tx.foodListing.findUnique({ where: { id: listingId } });
+  if (!listing || listing.status !== 'ACTIVE' || listing.deadline <= now || listing.quantityAvailable <= 0) return;
+  const waiting = await tx.waitlistEntry.findMany({
+    where: { listingId, notifiedAt: null }, orderBy: { id: 'asc' },
+    include: { user: { include: { provider: true, organization: true, volunteer: true } } },
+  });
+  for (const entry of waiting) {
+    if (entry.user.status === 'SUSPENDED') continue;
+    const limits = await viewerLimits(entry.user, listing, now, tx);
+    if (!limits.canReserve) continue;
+    await tx.waitlistEntry.update({ where: { id: entry.id }, data: { notifiedAt: now } });
+    const left = listing.quantityAvailable === 1 ? '1 portion is' : `${listing.quantityAvailable} portions are`;
+    await notify(tx, entry.userId, 'waitlist.available', `Good news: ${left} back on "${listing.title}". Reserve it before someone else does.`, `/listings/${listingId}`);
+    return;
+  }
 }
 
 async function markCollected(tx, listingId, qty, now) {

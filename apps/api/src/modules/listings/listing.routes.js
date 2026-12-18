@@ -13,6 +13,7 @@ import { validate } from '../../middleware/validate.js';
 import { optionalAuth, requireAuth, requireRole, requireVerified } from '../../middleware/auth.js';
 import { listingInclude, listingView, reservationInclude, reservationView } from '../views.js';
 import { viewerLimits, requestPortions } from '../allocation/reservation.service.js';
+import { waitlistPlace } from '../waitlist/waitlist.routes.js';
 import {
   createListing, updateListing, publishListing, repostListing, removeListing, resumeListing, ownListing,
 } from './listing.service.js';
@@ -57,7 +58,7 @@ listingRouter.get('/listings/:id', optionalAuth, async (req, res) => {
   const l = await prisma.foodListing.findUnique({ where: { id: idParam(req) }, include: listingInclude });
   // Drafts are visible only to their own provider.
   if (!l || l.status === 'REMOVED' || (l.status === 'DRAFT' && l.provider.userId !== req.user?.id)) throw notFound('Listing');
-  res.json({ listing: listingView(l), viewer: await viewerLimits(req.user, l) });
+  res.json({ listing: listingView(l), viewer: { ...(await viewerLimits(req.user, l)), waitlist: await waitlistPlace(req.user, l.id) } });
 });
 
 // ---------------------------------------------------------------------------
@@ -66,6 +67,7 @@ listingRouter.get('/listings/:id', optionalAuth, async (req, res) => {
 
 listingRouter.post('/listings/:id/reservations', requireAuth, requireRole('RECIPIENT', 'ORGANIZATION'), validate({ body: reserveSchema }), async (req, res) => {
   const r = await requestPortions(req.user, idParam(req), req.valid.body.quantity);
+  await prisma.waitlistEntry.deleteMany({ where: { listingId: r.listingId, userId: req.user.id } });
   res.status(r.status === 'QUEUED' ? 202 : 201).json({ reservation: reservationView(r, { showCode: true }) });
 });
 

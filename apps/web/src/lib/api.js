@@ -152,6 +152,8 @@ export const api = {
   markReceived: (id) => request('POST', `/reservations/${id}/received`),
   messages: (id) => request('GET', `/reservations/${id}/messages`),
   sendMessage: (id, body) => request('POST', `/reservations/${id}/messages`, { body }),
+  joinWaitlist: (id) => request('POST', `/listings/${id}/waitlist`),
+  leaveWaitlist: (id) => request('DELETE', `/listings/${id}/waitlist`),
   ratePickup: (id, rating) => request('POST', `/reservations/${id}/rating`, rating),
 
   // volunteers
