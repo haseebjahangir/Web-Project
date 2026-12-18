@@ -7,7 +7,7 @@ import { audit } from '../../lib/audit.js';
 import { notify } from '../../lib/notify.js';
 import { conflict, forbidden, invalid, notFound } from '../../lib/errors.js';
 import { priorityEndsAt } from '../allocation/rules.js';
-import { returnPortions, lockListing } from '../allocation/reservation.service.js';
+import { returnPortions, lockListing, tellNextWaiter } from '../allocation/reservation.service.js';
 import { announceListing } from '../live/announce.js';
 
 export function deadlineProblem(deadline, now) {
@@ -218,7 +218,11 @@ export async function resumeListing(user, id) {
   const l = await ownListing(user, id);
   if (l.status !== 'PAUSED') throw conflict('NOT_PAUSED', 'Only paused listings can be resumed.');
   if (l.deadline <= now) throw conflict('LISTING_CLOSED', 'The deadline has passed, so this listing cannot be resumed.');
-  await prisma.foodListing.update({ where: { id }, data: { status: 'ACTIVE' } });
+  await prisma.$transaction(async (tx) => {
+    await tx.foodListing.update({ where: { id }, data: { status: 'ACTIVE' } });
+    // Portions returned while paused told nobody: tell the next waiter now.
+    await tellNextWaiter(tx, id, now);
+  });
   await audit(null, { actorId: user.id, action: 'LISTING_RESUMED', entity: 'FoodListing', entityId: id });
   await announceListing('listing.updated', id);
   return id;

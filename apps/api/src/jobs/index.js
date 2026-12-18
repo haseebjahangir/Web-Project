@@ -11,6 +11,7 @@ import { allocateQueue, expireHold, returnPortions } from '../modules/allocation
 import { postDueDrafts } from '../modules/templates/template.service.js';
 import { strikeCount } from '../modules/views.js';
 import { announceListing, announceTaskEnded } from '../modules/live/announce.js';
+import { sendPush } from '../lib/push.js';
 
 // 1. Donation priority windows that have ended: allocate the queued organizations.
 export async function closeFairShareWindows() {
@@ -111,6 +112,29 @@ export async function lapseDrafts() {
   return count;
 }
 
+// 7. Waitlist notices saved since the last run also go to the waiter's phone. Push is sent
+// here, after the notice's transaction committed, never inside it.
+export async function pushWaitlistNotices() {
+  const entries = await prisma.waitlistEntry.findMany({
+    // Only recent notices: an old one is no longer news by the time it would arrive.
+    where: { notifiedAt: { gte: new Date(clockNow().getTime() - minutes(60)) }, pushedAt: null },
+    include: { listing: { select: { id: true, title: true, quantityAvailable: true, provider: { select: { businessName: true } } } } },
+  });
+  for (const e of entries) {
+    await prisma.waitlistEntry.update({ where: { id: e.id }, data: { pushedAt: new Date() } });
+    const subs = await prisma.pushSubscription.findMany({ where: { userId: e.userId } });
+    const payload = JSON.stringify({
+      title: `Back: ${e.listing.title}`,
+      body: `Portions are back on "${e.listing.title}" at ${e.listing.provider.businessName}. Reserve before someone else does.`,
+      url: `/listings/${e.listing.id}`, tag: `waitlist-${e.listing.id}`,
+    });
+    const gone = [];
+    for (const s of subs) if ((await sendPush(s, payload)) === 'gone') gone.push(s.id);
+    if (gone.length) await prisma.pushSubscription.deleteMany({ where: { id: { in: gone } } });
+  }
+  return entries.length;
+}
+
 let lastRun = { at: null, ok: null, error: null };
 /** When the scheduled jobs last finished, and whether they succeeded (status page). */
 export function lastJobRun() {
@@ -126,6 +150,7 @@ export async function runAllJobs() {
       holdsReleased: await releaseExpiredHolds(),
       listingsExpired: await expireListings(),
       noShows: await markNoShows(),
+      waitlistPushed: await pushWaitlistNotices(),
     };
     lastRun = { at: new Date(), ok: true, error: null };
     return result;

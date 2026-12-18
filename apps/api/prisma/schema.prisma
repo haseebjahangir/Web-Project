@@ -410,6 +410,7 @@ model WaitlistEntry {
   user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt  DateTime    @default(now()) @db.Timestamptz(3)
   notifiedAt DateTime?   @db.Timestamptz(3)
+  pushedAt   DateTime?   @db.Timestamptz(3) // phone alert sent (by the jobs, after the notice is saved)
 
   @@unique([listingId, userId])
 }

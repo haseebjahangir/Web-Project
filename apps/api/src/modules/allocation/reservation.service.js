@@ -58,7 +58,7 @@ export async function returnPortions(tx, listingId, qty, now) {
 // Portions came back: tell the first person on the waitlist who could reserve right
 // now (skipping anyone blocked, at their daily limit, or shut out by the priority
 // window). One person per batch returned; each person is told once.
-async function tellNextWaiter(tx, listingId, now) {
+export async function tellNextWaiter(tx, listingId, now) {
   const listing = await tx.foodListing.findUnique({ where: { id: listingId } });
   if (!listing || listing.status !== 'ACTIVE' || listing.deadline <= now || listing.quantityAvailable <= 0) return;
   const waiting = await tx.waitlistEntry.findMany({
@@ -69,7 +69,9 @@ async function tellNextWaiter(tx, listingId, now) {
     if (entry.user.status === 'SUSPENDED') continue;
     const limits = await viewerLimits(entry.user, listing, now, tx);
     if (!limits.canReserve) continue;
-    await tx.waitlistEntry.update({ where: { id: entry.id }, data: { notifiedAt: now } });
+    // Claim the waiter: if another return claimed them at the same moment, try the next one.
+    const claimed = await tx.waitlistEntry.updateMany({ where: { id: entry.id, notifiedAt: null }, data: { notifiedAt: now } });
+    if (claimed.count === 0) continue;
     const left = listing.quantityAvailable === 1 ? '1 portion is' : `${listing.quantityAvailable} portions are`;
     await notify(tx, entry.userId, 'waitlist.available', `Good news: ${left} back on "${listing.title}". Reserve it before someone else does.`, `/listings/${listingId}`);
     return;

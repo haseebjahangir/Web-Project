@@ -43,7 +43,7 @@ function WaitlistPanel({ listing, place, onChange }) {
         {place
           ? place.notified
             ? 'Some came back and we told you. If it shows as reservable, grab it.'
-            : <>You're <strong className="text-ink">number {place.position}</strong> on the waitlist. If someone cancels or misses their pickup, we'll tell you.</>
+            : <>You're <strong className="text-ink">number {place.position}</strong> on the waitlist. If someone cancels or misses their pickup, we'll tell you here and, if you turned on alerts, on your phone.</>
           : "People cancel or miss pickups. Join the waitlist and we'll tell you if some comes back."}
       </p>
       <Button className="mt-4" variant={place ? 'secondary' : 'primary'} busy={busy} onClick={toggle}>
