@@ -4,6 +4,7 @@ apps/api/.pgdata/
 apps/api/uploads/*
 !apps/api/uploads/.gitkeep
 apps/web/dist/
+apps/web/dev-dist/
 coverage/
 *.log
 
