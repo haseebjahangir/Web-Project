@@ -111,6 +111,14 @@ npm test -w apps/web
 
 `npm test` runs the API tests (102): unit tests for the priority window, caps, scoring, allocation, validation, time zones and templates, plus API tests against a real PostgreSQL test database. They include 30 simultaneous requests for 10 portions, organizations-first allocation by score, the daily free-portion limit, deadline rejection, hold expiry, the strike block, the full volunteer handover, drafts that stay private, ghost-listing pauses, role checks, analytics, the live event stream, Live Night, impact maths, allocation reasons and photo uploads. `npm test -w apps/web` runs the front-end tests (36): the map's state, live messages, chart ticks, QR codes, distances and the event connection.
 
+Browser walkthroughs (Playwright, using the Chrome already installed; set `E2E_CHANNEL=msedge` to use Edge):
+
+```powershell
+npm run e2e
+```
+
+They reset the demo data, then check the home page, browse filters, a full reserve, confirm, code check and "I received it" between two browsers, Live Night started on one page showing on another, and the dark theme.
+
 ## Project structure
 
 ```

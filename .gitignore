@@ -10,3 +10,8 @@ coverage/
 
 # Private documents (proposal etc.) stay out of the repository
 *.pdf
+
+# Playwright
+test-results/
+playwright-report/
+e2e/test-results/
