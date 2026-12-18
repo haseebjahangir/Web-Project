@@ -41,7 +41,7 @@ function ReservePanel({ listing, viewer }) {
 
   if (done) {
     return (
-      <div className="peel-in rounded-lg border-2 border-basil bg-leaf p-5">
+      <div className="peel-in nb rounded-lg bg-leaf p-5">
         {done.status === 'QUEUED' ? (
           <>
             <p className="font-display text-xl font-bold text-basil">You're in the queue</p>
@@ -138,7 +138,7 @@ function ReportForm({ listingId, onClose }) {
     }
   })
   return (
-    <form onSubmit={submit} className="mt-4 flex flex-col gap-4 rounded-lg border border-line bg-white p-5">
+    <form onSubmit={submit} className="mt-4 flex flex-col gap-4 nb rounded-lg bg-white p-5">
       <Field label="What went wrong?" id="rep-type" error={errors.type}>
         <Select id="rep-type" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} error={errors.type}>
           <option value="">Choose one</option>
@@ -193,7 +193,7 @@ export default function ListingDetail() {
 
           {listing.description && <p className="mt-6 max-w-prose text-lg">{listing.description}</p>}
 
-          <dl className="mt-8 grid gap-x-8 gap-y-5 rounded-xl border border-line bg-white p-5 sm:grid-cols-2 sm:p-6">
+          <dl className="mt-8 grid gap-x-8 gap-y-5 nb rounded-xl bg-white p-5 sm:grid-cols-2 sm:p-6">
             <div>
               <dt className="text-sm text-muted">Pickup address</dt>
               <dd className="font-bold">{listing.address}, {listing.area}</dd>
@@ -237,7 +237,7 @@ export default function ListingDetail() {
           )}
 
           {listing.mode === 'DONATION' && listing.priorityEndsAt && !listing.windowClosed && (
-            <div className="mt-4 flex gap-3 rounded-lg border border-line bg-white p-4">
+            <div className="mt-4 flex gap-3 nb rounded-lg bg-white p-4">
               <Users className="mt-0.5 shrink-0 text-basil" size={20} />
               <p>
                 Verified organizations get first pick until {formatTime(listing.priorityEndsAt, listing.timezone)}.

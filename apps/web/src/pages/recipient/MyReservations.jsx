@@ -123,7 +123,7 @@ export default function MyReservations() {
 
   return (
     <div>
-      <PageHeader
+      <PageHeader kicker="Your pickups"
         title="My reservations"
         subtitle={user.role === 'RECIPIENT'
           ? `Free portions used today: ${data?.donationPortionsToday ?? 0} of ${RULES.INDIVIDUAL_DONATION_DAILY_CAP}.`
@@ -134,7 +134,7 @@ export default function MyReservations() {
       <MyImpact className="mb-6" />
 
       {data?.strikes > 0 && (
-        <p className="mb-6 rounded-md border border-tomato/40 bg-tomato/5 p-4 text-tomato-dark">
+        <p className="mb-6 rounded-md border-2 border-tomato bg-tomato/5 p-4 text-tomato-dark">
           You have {data.strikes} missed pickup{data.strikes > 1 ? 's' : ''} in the last 30 days. At {RULES.STRIKES_TO_BLOCK}, reserving is paused for {RULES.BLOCK_DAYS} days.
           Cancel early if your plans change, so someone else can have the food.
         </p>
@@ -151,7 +151,7 @@ export default function MyReservations() {
       {past.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-3 text-xl font-bold">History</h2>
-          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+          <ul className="divide-y divide-line overflow-hidden nb rounded-xl bg-white">
             {past.map((r) => (
               <li key={r.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>

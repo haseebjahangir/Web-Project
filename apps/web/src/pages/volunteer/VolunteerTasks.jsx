@@ -93,11 +93,11 @@ export default function VolunteerTasks() {
   const myDone = myItems.filter((t) => !['ACCEPTED', 'PICKED_UP'].includes(t.status))
   const openItems = (open.data?.items || []).sort((a, b) => (a.reservation.listing.area === user.area ? -1 : 0) - (b.reservation.listing.area === user.area ? -1 : 0))
 
-  const tabClass = (t) => `rounded-md px-4 py-2 font-bold ${tab === t ? 'bg-basil text-white' : 'bg-white text-ink border border-line'}`
+  const tabClass = (t) => `nb-press rounded-md px-4 py-2 font-bold ${tab === t ? 'bg-basil text-white' : 'bg-white text-ink'}`
 
   return (
     <div className="max-w-3xl">
-      <PageHeader
+      <PageHeader kicker="Volunteer · Deliveries"
         title="Pickups"
         subtitle={`Collect food for organizations that can't come themselves. Pickups in ${user.area} are shown first.`}
       />
@@ -132,7 +132,7 @@ export default function VolunteerTasks() {
             {myDone.length > 0 && (
               <section className="mt-10">
                 <h2 className="mb-3 text-xl font-bold">Done</h2>
-                <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+                <ul className="divide-y divide-line overflow-hidden nb rounded-xl bg-white">
                   {myDone.map((t) => (
                     <li key={t.id} className="flex items-center justify-between px-4 py-3">
                       <div>

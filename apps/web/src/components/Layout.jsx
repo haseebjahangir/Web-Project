@@ -58,7 +58,7 @@ function Notifications() {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-lg border border-line bg-white shadow-xl">
+        <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] nb nb-lg rounded-lg bg-white">
           <p className="border-b border-line px-4 py-3 font-bold">Notifications</p>
           <ul className="max-h-96 overflow-y-auto">
             {(data?.items || []).length === 0 && <li className="px-4 py-6 text-muted">Nothing new.</li>}

@@ -59,7 +59,7 @@ export default function ProviderDashboard() {
 
   return (
     <div>
-      <PageHeader
+      <PageHeader kicker="Provider · Tonight"
         title={user.displayName}
         subtitle="Post what's left. Reservations, holds and expiry update the quantities for you."
         actions={
@@ -73,7 +73,7 @@ export default function ProviderDashboard() {
       <MyImpact className="mb-6" />
 
       {impact && (
-        <dl className="mb-10 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
+        <dl className="mb-10 grid grid-cols-2 gap-px overflow-hidden nb rounded-xl bg-line sm:grid-cols-4">
           {[
             ['Rescued', impact.collected, 'portions reached people'],
             ['Listed', impact.listed, 'portions posted'],
@@ -103,7 +103,7 @@ export default function ProviderDashboard() {
             Have food left at the end of service? Posting takes about 20 seconds.
           </EmptyState>
         ) : (
-          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+          <ul className="divide-y divide-line overflow-hidden nb rounded-xl bg-white">
             {live.map((l) => (
               <li key={l.id}>
                 <Link to={`/provider/listings/${l.id}`} className="group flex gap-4 px-3 py-4 transition-colors hover:bg-leaf/40 sm:px-4">
@@ -128,7 +128,7 @@ export default function ProviderDashboard() {
       {closed.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-3 text-xl font-bold">Recent</h2>
-          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+          <ul className="divide-y divide-line overflow-hidden nb rounded-xl bg-white">
             {closed.slice(0, 12).map((l) => (
               <li key={l.id} className="flex flex-col gap-2 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
                 <div>

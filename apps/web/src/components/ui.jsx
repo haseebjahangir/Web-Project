@@ -1,5 +1,5 @@
-// Small shared building blocks. Rounded corners are kept for buttons and the deadline tag;
-// most surfaces are plain panels with a hairline border.
+// Small shared building blocks, in the neo-brutalist style: ink outlines, hard
+// offset shadows (.nb / .nb-press in index.css), stickers for status.
 
 import { Link } from 'react-router-dom'
 import { Apple, Croissant, CupSoda, IceCreamCone, Loader2, Milk, Minus, Package, Plus, Soup, Utensils } from 'lucide-react'
@@ -38,19 +38,20 @@ export function Field({ label, hint, error, children, id }) {
   )
 }
 
-const inputBase = 'w-full rounded-lg border border-line bg-white px-3 py-2.5 text-base text-ink placeholder:text-muted/70 transition-colors hover:border-muted/50 focus:border-basil focus:outline-none focus:ring-3 focus:ring-leaf'
+// Inputs: ink outline; focus lifts them onto a hard shadow, like a pressed button in reverse.
+const inputBase = 'w-full rounded-md border-2 border-ink bg-white px-3 py-2.5 text-base text-ink placeholder:text-muted/70 transition-[box-shadow,transform] duration-100 focus:-translate-x-px focus:-translate-y-px focus:shadow-nb-sm focus:outline-none motion-reduce:transition-none motion-reduce:focus:translate-x-0 motion-reduce:focus:translate-y-0'
 
 export function Input({ error, className = '', ...props }) {
-  return <input className={`${inputBase} ${error ? 'border-tomato' : ''} ${className}`} aria-invalid={!!error} {...props} />
+  return <input className={`${inputBase} ${error ? '!border-tomato' : ''} ${className}`} aria-invalid={!!error} {...props} />
 }
 
 export function Textarea({ error, className = '', ...props }) {
-  return <textarea className={`${inputBase} min-h-24 ${error ? 'border-tomato' : ''} ${className}`} aria-invalid={!!error} {...props} />
+  return <textarea className={`${inputBase} min-h-24 ${error ? '!border-tomato' : ''} ${className}`} aria-invalid={!!error} {...props} />
 }
 
 export function Select({ error, className = '', children, ...props }) {
   return (
-    <select className={`${inputBase} ${error ? 'border-tomato' : ''} ${className}`} aria-invalid={!!error} {...props}>
+    <select className={`${inputBase} ${error ? '!border-tomato' : ''} ${className}`} aria-invalid={!!error} {...props}>
       {children}
     </select>
   )
@@ -68,8 +69,8 @@ export function ChipGroup({ options, value, onChange, name }) {
             key={o}
             aria-pressed={on}
             onClick={() => onChange(on ? value.filter((v) => v !== o) : [...value, o])}
-            className={`rounded-full border px-3 py-1 text-sm font-bold transition-colors ${
-              on ? 'border-basil bg-basil text-white' : 'border-line bg-white text-ink hover:border-basil'
+            className={`rounded-full border-2 border-ink px-3 py-1 text-sm font-bold transition-[background-color,box-shadow,transform] duration-100 motion-reduce:transition-none ${
+              on ? 'bg-basil text-white shadow-nb-sm -translate-x-px -translate-y-px' : 'bg-white text-ink hover:bg-leaf'
             }`}
           >
             {o}
@@ -85,7 +86,7 @@ export function QuantityStepper({ value, onChange, min = 1, max, unit }) {
     <div className="flex items-center gap-3">
       <button
         type="button"
-        className="flex h-11 w-11 items-center justify-center rounded-md border border-line bg-white disabled:opacity-40"
+        className="nb-press flex h-11 w-11 items-center justify-center rounded-md bg-white disabled:opacity-40"
         onClick={() => onChange(Math.max(min, value - 1))}
         disabled={value <= min}
         aria-label="Fewer"
@@ -98,7 +99,7 @@ export function QuantityStepper({ value, onChange, min = 1, max, unit }) {
       </div>
       <button
         type="button"
-        className="flex h-11 w-11 items-center justify-center rounded-md border border-line bg-white disabled:opacity-40"
+        className="nb-press flex h-11 w-11 items-center justify-center rounded-md bg-white disabled:opacity-40"
         onClick={() => onChange(Math.min(max, value + 1))}
         disabled={value >= max}
         aria-label="More"
@@ -110,7 +111,7 @@ export function QuantityStepper({ value, onChange, min = 1, max, unit }) {
 }
 
 export function Panel({ className = '', children, ...props }) {
-  return <section className={`rounded-xl border border-line bg-white ${className}`} {...props}>{children}</section>
+  return <section className={`nb rounded-xl bg-white ${className}`} {...props}>{children}</section>
 }
 
 const categoryIcons = {
@@ -128,7 +129,7 @@ export function CategoryTag({ category, size = 'sm' }) {
   const Icon = categoryIcons[category] || Utensils
   if (size === 'tile') {
     return (
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-kraft text-kraft-ink" title={category}>
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-kraft text-kraft-ink" title={category}>
         <Icon size={24} aria-hidden="true" />
         <span className="sr-only">{category}</span>
       </span>
@@ -141,11 +142,13 @@ export function CategoryTag({ category, size = 'sm' }) {
   )
 }
 
-export function PageHeader({ title, subtitle, actions }) {
+/** kicker: a small mono label above the title, like the home page's "Live food rescue". */
+export function PageHeader({ title, subtitle, actions, kicker }) {
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
+        {kicker && <p className="mb-2 inline-block border-2 border-ink bg-white px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-[0.18em]">{kicker}</p>}
+        <h1 className="font-display text-2xl font-extrabold sm:text-3xl">{title}</h1>
         {subtitle && <p className="mt-1 max-w-2xl text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -155,8 +158,8 @@ export function PageHeader({ title, subtitle, actions }) {
 
 export function EmptyState({ icon: Icon, title, children, action }) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-line bg-white/60 p-6 sm:p-8">
-      {Icon && <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-leaf text-basil"><Icon size={24} /></span>}
+    <div className="flex flex-col items-start gap-3 rounded-xl border-2 border-dashed border-ink/60 bg-white/60 p-6 sm:p-8">
+      {Icon && <span className="flex h-12 w-12 -rotate-3 items-center justify-center rounded-lg border-2 border-ink bg-sticker text-ink shadow-nb-sm"><Icon size={24} aria-hidden="true" /></span>}
       <h2 className="text-lg font-bold">{title}</h2>
       {children && <p className="max-w-prose text-muted">{children}</p>}
       {action}
@@ -175,7 +178,7 @@ export function Loading({ label = 'Loading' }) {
 export function ErrorNote({ error, onRetry }) {
   if (!error) return null
   return (
-    <div className="rounded-md border border-tomato/40 bg-tomato/5 p-4 text-tomato-dark" role="alert">
+    <div className="rounded-md border-2 border-tomato bg-tomato/5 p-4 text-tomato-dark shadow-[3px_3px_0_0_var(--color-tomato)]" role="alert">
       <p className="font-bold">{error.message}</p>
       {onRetry && <button className="mt-2 underline" onClick={onRetry}>Try again</button>}
     </div>
@@ -191,7 +194,7 @@ const pillTones = {
 }
 
 export function Pill({ tone = 'grey', children, className = '' }) {
-  return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-bold ${pillTones[tone]} ${className}`}>{children}</span>
+  return <span className={`inline-flex items-center gap-1 rounded-full border-2 border-ink px-2.5 py-0.5 text-sm font-bold ${pillTones[tone]} ${className}`}>{children}</span>
 }
 
 const statusMeta = {
@@ -227,11 +230,11 @@ export function ModeBadge({ listing }) {
     const off = listing.originalPrice ? Math.round((1 - listing.price / listing.originalPrice) * 100) : null
     return (
       <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-        <span className="tabular whitespace-nowrap rounded-md bg-sticker px-2 py-0.5 font-display font-extrabold text-ink">Rs {listing.price}</span>
+        <span className="tabular whitespace-nowrap rounded-md border-2 border-ink bg-sticker px-2 py-0.5 font-display font-extrabold text-ink">Rs {listing.price}</span>
         {listing.originalPrice && <span className="tabular whitespace-nowrap text-muted line-through">Rs {listing.originalPrice}</span>}
         {off > 0 && <span className="whitespace-nowrap font-bold text-tomato-dark">{off}% off</span>}
       </span>
     )
   }
-  return <span className="rounded-md bg-leaf px-2 py-0.5 font-display text-sm font-extrabold text-basil">Free</span>
+  return <span className="rounded-md border-2 border-ink bg-leaf px-2 py-0.5 font-display text-sm font-extrabold text-basil">Free</span>
 }

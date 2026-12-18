@@ -112,7 +112,7 @@ export function DailyStackedBars({ days }) {
           </svg>
           {hover && (
             <div
-              className="pointer-events-none absolute top-0 rounded-md border border-line bg-white px-3 py-2 text-sm shadow-lg"
+              className="pointer-events-none absolute top-0 nb rounded-md bg-white px-3 py-2 text-sm"
               style={{ left: `${Math.min(80, ((padL + hover.i * slot) / W) * 100)}%` }}
             >
               <p className="font-bold">{formatDay(hover.d.day)}{hover.i === todayIdx && ', so far'}</p>

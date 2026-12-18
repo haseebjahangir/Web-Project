@@ -63,7 +63,7 @@ function NewSchedule({ onDone }) {
               const on = form.days.includes(i)
               return (
                 <button type="button" key={d} aria-pressed={on} onClick={() => set('days', on ? form.days.filter((x) => x !== i) : [...form.days, i])}
-                  className={`w-12 rounded-md border py-1.5 text-sm font-bold ${on ? 'border-basil bg-basil text-white' : 'border-line bg-white'}`}>
+                  className={`nb-press w-12 rounded-md py-1.5 text-sm font-bold ${on ? 'bg-basil text-white' : 'bg-white'}`}>
                   {d}
                 </button>
               )
@@ -99,7 +99,7 @@ export default function Schedules() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader
+      <PageHeader kicker="Provider · Every week"
         title="Schedules"
         subtitle="Have surplus most nights? Set it up once. FoodLoop drafts the listing at the time you choose, and you only check the quantity and publish. Drafts you don't publish never go public."
         actions={!adding && <Button onClick={() => setAdding(true)}>New schedule</Button>}

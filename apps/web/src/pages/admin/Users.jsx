@@ -24,7 +24,7 @@ export default function Users() {
 
   return (
     <div>
-      <PageHeader title="Users" subtitle="Suspend accounts that misuse FoodLoop, or clear missed-pickup strikes after a genuine mistake." />
+      <PageHeader kicker="Admin · People" title="Users" subtitle="Suspend accounts that misuse FoodLoop, or clear missed-pickup strikes after a genuine mistake." />
       <div className="mb-4 flex flex-col gap-2 sm:flex-row">
         <Input placeholder="Search name or email" aria-label="Search users" value={q} onChange={(e) => setQ(e.target.value)} className="sm:max-w-xs" />
         <Select aria-label="Filter by role" value={role} onChange={(e) => setRole(e.target.value)} className="sm:max-w-xs">
@@ -32,7 +32,7 @@ export default function Users() {
           {Object.entries(ROLE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </Select>
       </div>
-      <div className="overflow-x-auto rounded-lg border border-line bg-white">
+      <div className="overflow-x-auto nb rounded-lg bg-white">
         <table className="w-full min-w-[44rem] text-left">
           <thead className="border-b border-line text-sm text-muted">
             <tr>

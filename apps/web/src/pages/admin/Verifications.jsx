@@ -64,14 +64,14 @@ export default function Verifications() {
   const items = data?.items || []
   const tab = (s, label) => (
     <button role="tab" aria-selected={status === s} onClick={() => setStatus(s)}
-      className={`rounded-md px-4 py-2 font-bold ${status === s ? 'bg-basil text-white' : 'border border-line bg-white'}`}>
+      className={`nb-press rounded-md px-4 py-2 font-bold ${status === s ? 'bg-basil text-white' : 'bg-white'}`}>
       {label}
     </button>
   )
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Verifications" subtitle="Providers and welfare organizations can't post or request food until you approve them. Check the business or registration number first." />
+      <PageHeader kicker="Admin · Trust" title="Verifications" subtitle="Providers and welfare organizations can't post or request food until you approve them. Check the business or registration number first." />
       <div className="mb-6 flex gap-2" role="tablist">{tab('PENDING', 'Waiting')}{tab('APPROVED', 'Approved')}{tab('REJECTED', 'Rejected')}</div>
       {loading && !data ? <Loading /> : items.length === 0 ? (
         <EmptyState icon={ShieldCheck} title={status === 'PENDING' ? 'No one is waiting' : 'Nothing here yet'}>

@@ -13,10 +13,10 @@ export default function AdminOverview() {
 
   return (
     <div>
-      <PageHeader title="Overview" subtitle="Food recovered across the Islamabad pilot." />
+      <PageHeader kicker="Admin · Islamabad pilot" title="Overview" subtitle="Food recovered across the Islamabad pilot." />
 
       {/* Headline: the one number that matters, with its parts beside it */}
-      <section className="mb-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-[1.3fr_1fr_1fr_1fr]">
+      <section className="mb-8 grid gap-px overflow-hidden nb rounded-lg bg-line md:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div className="bg-basil p-5 text-white">
           <p className="text-sm text-white/80">Rescue rate</p>
           <p className="tabular font-display text-5xl font-extrabold">{rate}%</p>

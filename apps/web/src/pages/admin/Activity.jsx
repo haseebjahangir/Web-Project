@@ -14,11 +14,11 @@ export default function Activity() {
   const items = data?.items || []
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Activity" subtitle="A record of every important action, including those taken automatically by scheduled jobs." />
+      <PageHeader kicker="Admin · Audit log" title="Activity" subtitle="A record of every important action, including those taken automatically by scheduled jobs." />
       {items.length === 0 ? (
         <EmptyState icon={History} title="No activity recorded yet">Actions appear here as people use FoodLoop.</EmptyState>
       ) : (
-        <ol className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+        <ol className="divide-y divide-line overflow-hidden nb rounded-xl bg-white">
           {items.map((a) => (
             <li key={a.id} className="grid grid-cols-[1fr_auto] gap-x-4 px-4 py-3 text-sm">
               <p><span className="font-bold">{a.actor}</span> · {describe(a)} <span className="text-muted">({a.entity} {a.entityId})</span></p>

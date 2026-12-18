@@ -90,7 +90,7 @@ export default function DemoPanel() {
   return (
     <div className="fixed bottom-4 right-4 z-40">
       {open ? (
-        <div className="w-72 rounded-lg border border-line bg-white p-4 shadow-2xl">
+        <div className="w-72 nb nb-lg rounded-lg bg-white p-4">
           <div className="mb-3 flex items-center justify-between">
             <p className="font-display font-bold">Demo controls</p>
             <button onClick={() => setOpen(false)} aria-label="Close demo controls"><X size={18} /></button>
@@ -103,7 +103,7 @@ export default function DemoPanel() {
                 <>
                   <div className="mb-2 h-1.5 overflow-hidden rounded bg-white" aria-hidden="true"><div className="h-full bg-basil transition-all" style={{ width: `${(night.index / night.total) * 100}%` }} /></div>
                   <p className="mb-2 text-xs" aria-live="polite">{night.index} of {night.total}: {night.label ?? 'Starting…'}</p>
-                  <button onClick={stopNight} className="flex w-full items-center justify-center gap-1.5 rounded-md border border-line bg-white py-1.5 text-sm font-bold hover:border-tomato"><Square size={14} /> Stop</button>
+                  <button onClick={stopNight} className="nb-press flex w-full items-center justify-center gap-1.5 rounded-md bg-white py-1.5 text-sm font-bold hover:border-tomato"><Square size={14} /> Stop</button>
                 </>
               ) : (
                 <button onClick={playNight} className="flex w-full items-center justify-center gap-1.5 rounded-md bg-basil py-1.5 text-sm font-bold text-white hover:bg-basil/90"><Play size={14} /> Play Live Night</button>
@@ -113,7 +113,7 @@ export default function DemoPanel() {
           <label className="mb-1 block text-sm font-bold" htmlFor="demo-account">Sign in as</label>
           <select
             id="demo-account"
-            className="mb-4 w-full rounded-md border border-line px-2 py-2 text-sm"
+            className="mb-4 w-full rounded-md border-2 border-ink px-2 py-2 text-sm"
             defaultValue=""
             onChange={(e) => e.target.value && switchTo(e.target.value)}
           >
@@ -123,12 +123,12 @@ export default function DemoPanel() {
           <p className="mb-1 text-sm font-bold">Move the clock forward</p>
           <div className="mb-4 grid grid-cols-3 gap-2">
             {[15, 60, 240].map((m) => (
-              <button key={m} onClick={() => skip(m)} className="rounded-md border border-line py-1.5 text-sm font-bold hover:border-basil">
+              <button key={m} onClick={() => skip(m)} className="nb-press rounded-md bg-white py-1.5 text-sm font-bold hover:bg-leaf">
                 +{m >= 60 ? `${m / 60}h` : `${m}m`}
               </button>
             ))}
           </div>
-          <button onClick={reset} className="w-full rounded-md border border-tomato/40 py-1.5 text-sm font-bold text-tomato hover:bg-tomato hover:text-white">
+          <button onClick={reset} className="nb-press w-full rounded-md bg-white py-1.5 text-sm font-bold text-tomato hover:bg-tomato hover:text-white">
             Reset demo data
           </button>
           <p className="mt-3 text-xs text-muted">

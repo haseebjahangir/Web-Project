@@ -29,7 +29,7 @@ export default function Reports() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Reports" subtitle="Listings people flagged as unsafe, misdescribed or missing." />
+      <PageHeader kicker="Admin · Safety" title="Reports" subtitle="Listings people flagged as unsafe, misdescribed or missing." />
       {open.length === 0 ? (
         <EmptyState icon={Flag} title="No open reports">Reports from recipients and volunteers appear here.</EmptyState>
       ) : (
@@ -55,7 +55,7 @@ export default function Reports() {
       {done.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-3 text-xl font-bold">Resolved</h2>
-          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+          <ul className="divide-y divide-line overflow-hidden nb rounded-xl bg-white">
             {done.map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <div>

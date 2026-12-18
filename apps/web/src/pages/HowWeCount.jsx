@@ -5,7 +5,7 @@ import { PageHeader, Panel } from '../components/ui.jsx'
 export default function HowWeCount() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <PageHeader title="How we count" subtitle="Every impact number on FoodLoop comes from food that was actually collected, using these factors." />
+      <PageHeader kicker="Impact · Method" title="How we count" subtitle="Every impact number on FoodLoop comes from food that was actually collected, using these factors." />
       <Panel className="mt-6 space-y-5 p-6">
         <section>
           <h2 className="text-lg font-bold">What counts</h2>

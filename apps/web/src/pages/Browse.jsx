@@ -87,7 +87,7 @@ export default function Browse() {
 
   return (
     <div>
-      <PageHeader
+      <PageHeader kicker="Live listings · Islamabad"
         title={mode === "DONATION" ? "Free food available now" : mode === "RESCUE_DEAL" ? "Rescue deals available now" : "Food available now"}
         subtitle={
           user?.role === 'ORGANIZATION'
@@ -113,14 +113,14 @@ export default function Browse() {
               />
             </div>
             <button
-              className="flex shrink-0 items-center gap-2 rounded-md border border-line bg-white px-3 font-bold md:hidden"
+              className="nb-press flex shrink-0 items-center gap-2 rounded-md bg-white px-3 font-bold md:hidden"
               onClick={() => setShowFilters((s) => !s)}
               aria-expanded={showFilters}
             >
               <SlidersHorizontal size={18} /> Filters
             </button>
           </div>
-          {showFilters && <div className="mb-6 rounded-lg border border-line bg-white p-4 md:hidden">{filterPanel}</div>}
+          {showFilters && <div className="mb-6 nb rounded-lg bg-white p-4 md:hidden">{filterPanel}</div>}
 
           <ErrorNote error={error} onRetry={reload} />
           {loading && !data ? (
@@ -132,7 +132,7 @@ export default function Browse() {
           ) : (
             <>
               <p className="tabular mb-2 text-sm text-muted">{items.length} listing{items.length === 1 ? '' : 's'}</p>
-              <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">{withDistance.map(({ l, d }, i) => <ListingRow key={l.id} listing={l} distance={d} index={i} />)}</ul>
+              <ul className="divide-y divide-line overflow-hidden nb rounded-xl bg-white">{withDistance.map(({ l, d }, i) => <ListingRow key={l.id} listing={l} distance={d} index={i} />)}</ul>
             </>
           )}
         </div>

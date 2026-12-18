@@ -48,8 +48,8 @@ export default function Register() {
             {ROLE_OPTIONS.map(([value, Icon, title, body]) => (
               <label
                 key={value}
-                className={`flex cursor-pointer gap-3 rounded-lg border-2 bg-white p-4 transition-colors ${
-                  form.role === value ? 'border-basil' : 'border-line hover:border-basil/50'
+                className={`flex cursor-pointer gap-3 rounded-lg border-2 border-ink p-4 transition-[box-shadow,transform] duration-100 motion-reduce:transition-none has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-sticker ${
+                  form.role === value ? '-translate-x-0.5 -translate-y-0.5 bg-sticker/30 shadow-nb' : 'bg-white hover:bg-leaf'
                 }`}
               >
                 <input type="radio" name="role" value={value} checked={form.role === value} onChange={set('role')} className="sr-only" />
