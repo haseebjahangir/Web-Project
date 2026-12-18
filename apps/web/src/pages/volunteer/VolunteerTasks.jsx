@@ -4,6 +4,7 @@ import { api } from '../../lib/api.js'
 import { useAction, useApi } from '../../lib/hooks.js'
 import { formatDateTime } from '../../lib/time.js'
 import { useAuth } from '../../auth/AuthContext.jsx'
+import { celebrate } from '../../lib/celebrate.js'
 import { useToast } from '../../components/Toast.jsx'
 import DeadlineTag from '../../components/DeadlineTag.jsx'
 import { Button, EmptyState, Loading, PageHeader, Panel, StatusPill } from '../../components/ui.jsx'
@@ -41,7 +42,7 @@ function TaskCard({ task, mine }) {
     try { await fn(); toast(msg) } catch (e) { toast(e.message, 'error') }
   }
   const [accept, accepting] = useAction(act(() => api.acceptTask(task.id), 'Pickup accepted. Head to the provider.'))
-  const [deliver, delivering] = useAction(act(() => api.setTaskStatus(task.id, 'DELIVERED'), 'Marked delivered. The organization will confirm.'))
+  const [deliver, delivering] = useAction(act(async () => { await api.setTaskStatus(task.id, 'DELIVERED'); celebrate() }, 'Marked delivered. The organization will confirm.'))
   const [release, releasing] = useAction(act(() => api.setTaskStatus(task.id, 'RELEASED'), 'Pickup released for another volunteer.'))
 
   return (

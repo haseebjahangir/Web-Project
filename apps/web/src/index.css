@@ -246,3 +246,8 @@ h1, h2, h3 {
   .ticker-track { animation: none; }
 }
 
+
+/* Page change: a short fade and rise, so moving between pages feels connected. */
+@keyframes fl-page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.fl-page { animation: fl-page-in 180ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .fl-page { animation: none; } }

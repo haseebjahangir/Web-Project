@@ -42,7 +42,7 @@ export default defineConfig(({ mode }) => ({
   // Libraries the app only imports lazily: bundle them at startup, so the dev server
   // never re-optimizes mid-session (which leaves the page with two copies of React Router).
   // Pages load on demand too, so scan every source file up front for the same reason.
-  optimizeDeps: { include: ['qrcode', 'jsqr'], entries: ['index.html', 'src/**/*.{js,jsx}', '!src/**/*.test.js'] },
+  optimizeDeps: { include: ['qrcode', 'jsqr', 'canvas-confetti'], entries: ['index.html', 'src/**/*.{js,jsx}', '!src/**/*.test.js'] },
   server: {
     port: 5173,
     host: mode === 'phone' ? true : undefined,

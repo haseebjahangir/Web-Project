@@ -6,6 +6,7 @@ import { useAction, useApi, useNow } from '../../lib/hooks.js'
 import { RULES, units } from '../../lib/constants.js'
 import { formatDateTime, formatDuration, formatTime } from '../../lib/time.js'
 import { useAuth } from '../../auth/AuthContext.jsx'
+import { celebrate } from '../../lib/celebrate.js'
 import { useToast } from '../../components/Toast.jsx'
 import DeadlineTag from '../../components/DeadlineTag.jsx'
 import { Button, EmptyState, ErrorNote, Loading, PageHeader, Panel, StatusPill } from '../../components/ui.jsx'
@@ -38,7 +39,7 @@ function ActiveReservation({ r }) {
   }
   const [confirm, confirming] = useAction(run(() => api.confirmReservation(r.id, needsVolunteer), 'Pickup confirmed. Show your code at the counter.'))
   const [cancel, cancelling] = useAction(run(() => api.cancelReservation(r.id), 'Reservation cancelled. The food went back to the pool.'))
-  const [received, receiving] = useAction(run(() => api.markReceived(r.id), 'Marked as received. Enjoy, and thank you for rescuing food.'))
+  const [received, receiving] = useAction(run(async () => { await api.markReceived(r.id); celebrate() }, 'Marked as received. Enjoy, and thank you for rescuing food.'))
 
   return (
     <Panel className="overflow-hidden">

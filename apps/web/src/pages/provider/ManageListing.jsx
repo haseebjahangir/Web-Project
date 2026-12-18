@@ -4,6 +4,7 @@ import { ArrowLeft, Bike, KeyRound, Pencil, ScanLine, Trash2 } from 'lucide-reac
 import { api } from '../../lib/api.js'
 import { useAction, useApi } from '../../lib/hooks.js'
 import { formatDateTime, formatTime } from '../../lib/time.js'
+import { celebrate } from '../../lib/celebrate.js'
 import { useToast } from '../../components/Toast.jsx'
 import DeadlineTag from '../../components/DeadlineTag.jsx'
 import { Button, ErrorNote, Input, Loading, ModeBadge, Panel, StatusPill } from '../../components/ui.jsx'
@@ -21,6 +22,7 @@ function CodeEntry({ r }) {
     try {
       await api.verifyCode(r.id, value)
       toast('Code accepted. Hand over the food.')
+      celebrate()
     } catch (err) {
       setError(err.message)
     }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Bell, LogOut, Menu, X, Monitor, Moon, Sun } from 'lucide-react'
 import { useTheme } from '../lib/theme.js'
 import { useAuth } from '../auth/AuthContext.jsx'
@@ -100,6 +100,7 @@ function Notifications() {
 }
 
 export default function Layout() {
+  const location = useLocation()
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -165,7 +166,8 @@ export default function Layout() {
       <Ticker />
 
       <main id="main" className={`mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-10 ${SHOW_DEMO ? 'pb-20 sm:pb-20' : ''}`}>
-        <Outlet />
+        {/* Keyed by path: each page fades and rises in (index.css .fl-page). */}
+        <div key={location.pathname} className="fl-page"><Outlet /></div>
       </main>
 
       <footer className="border-t border-line">
