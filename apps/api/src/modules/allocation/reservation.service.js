@@ -169,7 +169,7 @@ export async function requestPortions(user, listingId, qty) {
       }
 
       if (limits.phase === 'PRIORITY') {
-        const r = await tx.reservation.create({ data: { listingId, requesterId: user.id, quantity: qty, status: 'QUEUED' } });
+        const r = await tx.reservation.create({ data: { listingId, requesterId: user.id, quantity: qty, status: 'QUEUED', createdAt: now } });
         await audit(tx, { actorId: user.id, action: 'RESERVATION_QUEUED', entity: 'Reservation', entityId: r.id, details: { quantity: qty } });
         return r.id;
       }
@@ -182,7 +182,7 @@ export async function requestPortions(user, listingId, qty) {
           : `Only ${fresh.quantityAvailable} ${fresh.unit} are left.`, { max: fresh.quantityAvailable });
       }
       const r = await tx.reservation.create({
-        data: { listingId, requesterId: user.id, quantity: qty, status: 'HELD', holdExpiresAt: holdExpiry(now, listing.deadline) },
+        data: { listingId, requesterId: user.id, quantity: qty, status: 'HELD', holdExpiresAt: holdExpiry(now, listing.deadline), createdAt: now },
       });
       const provider = await tx.foodProvider.findUnique({ where: { id: listing.providerId } });
       await notify(tx, provider.userId, 'reservation.held', `${displayName(user)} is holding ${qty} ${listing.unit} of "${listing.title}".`, `/provider/listings/${listingId}`);
