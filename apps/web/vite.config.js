@@ -15,6 +15,8 @@ export default defineConfig(({ mode }) => ({
     // stream and uploaded photos always go to the network.
     VitePWA({
       registerType: 'autoUpdate',
+      // The service worker runs in dev too, so push can be tried on localhost.
+      devOptions: { enabled: true, type: 'classic' },
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
         name: 'FoodLoop',
@@ -36,6 +38,7 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [],
+        importScripts: ['/push-sw.js'], // phone notifications (public/push-sw.js)
       },
     }),
   ],

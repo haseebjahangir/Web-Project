@@ -8,6 +8,7 @@ import { useApi } from '../lib/hooks.js'
 import { AREAS, CATEGORIES, DIETARY } from '../lib/constants.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 import ListingRow from '../components/ListingRow.jsx'
+import FollowButton from '../components/FollowButton.jsx'
 import { ChipGroup, EmptyState, ErrorNote, Input, Loading, PageHeader, Select } from '../components/ui.jsx'
 
 export default function Browse() {
@@ -59,6 +60,7 @@ export default function Browse() {
           <option value="">Any category</option>
           {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
         </Select>
+        {filters.category && <FollowButton what={{ category: filters.category }} label={filters.category.toLowerCase()} className="mt-2" />}
       </div>
       <div>
         <p className="mb-2 font-bold">Dietary</p>

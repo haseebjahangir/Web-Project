@@ -89,6 +89,8 @@ model User {
   blockedUntil DateTime?  @db.Timestamptz(3)
   // No-shows before this time no longer count as strikes (cleared by an admin).
   strikesClearedAt DateTime? @db.Timestamptz(3)
+  // Opted in to alerts about food posted within 3 km.
+  alertsNearby Boolean    @default(false)
   createdAt    DateTime   @default(now()) @db.Timestamptz(3)
 
   provider      FoodProvider?
@@ -99,6 +101,9 @@ model User {
   resolved      FeedbackReport[] @relation("resolver")
   notifications Notification[]
   auditLogs     AuditLog[]
+  follows       Follow[]           @relation("follower")
+  followers     Follow[]           @relation("followedProvider")
+  pushSubscriptions PushSubscription[]
 }
 
 model FoodProvider {
@@ -326,4 +331,35 @@ model AuditLog {
 
   @@index([entity, entityId])
   @@index([createdAt])
+}
+
+// "Tell me when this provider, or this kind of food, is posted." Exactly one of
+// providerUserId (the provider's user id, as the public API names providers) or category.
+model Follow {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  user           User     @relation("follower", fields: [userId], references: [id], onDelete: Cascade)
+  providerUserId Int?
+  provider       User?    @relation("followedProvider", fields: [providerUserId], references: [id], onDelete: Cascade)
+  category       String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([userId, providerUserId])
+  @@unique([userId, category])
+  @@index([providerUserId])
+  @@index([category])
+}
+
+// A browser's Web Push subscription. One per browser (endpoint); it follows whoever
+// signed in there last.
+model PushSubscription {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId])
 }

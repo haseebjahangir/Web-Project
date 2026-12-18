@@ -18,6 +18,7 @@ import { demoRouter } from './modules/demo/demo.routes.js';
 import { analyticsRouter } from './modules/analytics/analytics.routes.js';
 import { adminRouter } from './modules/admin/admin.routes.js';
 import { liveRouter } from './modules/live/live.routes.js';
+import { alertRouter } from './modules/alerts/alert.routes.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -51,7 +52,7 @@ export function createApp({ webDist = config.isProduction ? defaultWebDist : nul
   });
   // The web app uses this to show countdowns from the server clock, not the device clock.
   api.get('/time', (_req, res) => res.json({ now: now().toISOString() }));
-  api.use(authRouter, listingRouter, reservationRouter, taskRouter, notificationRouter, templateRouter, analyticsRouter, adminRouter, demoRouter, liveRouter);
+  api.use(authRouter, listingRouter, reservationRouter, taskRouter, notificationRouter, templateRouter, analyticsRouter, adminRouter, demoRouter, liveRouter, alertRouter);
   api.use(notFoundHandler);
   app.use('/api/v1', api);
 

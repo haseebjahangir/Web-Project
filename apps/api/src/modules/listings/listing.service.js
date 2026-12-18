@@ -1,5 +1,6 @@
 // Surplus food management (module M2) and listing-level safety rules (M5).
 import { RULES } from '@foodloop/shared';
+import { alertNewListingSafely } from '../alerts/alert.service.js';
 import { prisma } from '../../lib/prisma.js';
 import { now as clockNow, minutes } from '../../lib/clock.js';
 import { audit } from '../../lib/audit.js';
@@ -73,6 +74,7 @@ export async function createListing(user, d) {
     return listing.id;
   });
   await announceListing('listing.posted', id);
+  await alertNewListingSafely(id);
   return id;
 }
 
@@ -145,6 +147,7 @@ export async function publishListing(user, id) {
     await audit(tx, { actorId: user.id, action: 'LISTING_PUBLISHED', entity: 'FoodListing', entityId: id });
   });
   await announceListing('listing.posted', id);
+  await alertNewListingSafely(id);
   return id;
 }
 

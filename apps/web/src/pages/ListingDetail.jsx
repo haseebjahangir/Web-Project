@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import DirectionsLink from '../components/DirectionsLink.jsx'
+import FollowButton from '../components/FollowButton.jsx'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AlertTriangle, ArrowLeft, Flag, Info, MapPin, ShieldAlert, Users } from 'lucide-react'
 import { api } from '../lib/api.js'
@@ -187,7 +188,8 @@ export default function ListingDetail() {
                 {listing.status !== 'ACTIVE' && <StatusPill status={listing.status} />}
               </div>
               <h1 className="mt-2 text-3xl font-extrabold break-words">{listing.title}</h1>
-              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted"><Initials name={listing.provider.name} size={28} /> {listing.provider.name}{distance != null && <span className="text-sm">· {formatKm(distance)}</span>}</p>
+              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted"><Initials name={listing.provider.name} size={28} /> {listing.provider.name}{distance != null && <span className="text-sm">· {formatKm(distance)}</span>}
+                {!isOwner && <FollowButton what={{ providerId: listing.provider.id }} label={listing.provider.name} className="ml-1" />}</p>
               <div className="mt-2"><ModeBadge listing={listing} /></div>
             </div>
           </div>

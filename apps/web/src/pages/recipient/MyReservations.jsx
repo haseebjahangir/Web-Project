@@ -14,6 +14,7 @@ import { Button, EmptyState, ErrorNote, Loading, PageHeader, Panel, StatusPill }
 import WhyPanel from '../../components/WhyPanel.jsx'
 import QrCode from '../../components/QrCode.jsx'
 import MyImpact from '../../components/MyImpact.jsx'
+import AlertsPanel from '../../components/AlertsPanel.jsx'
 
 function HoldTimer({ expiresAt }) {
   const now = useNow(1000)
@@ -135,6 +136,7 @@ export default function MyReservations() {
       />
       <ErrorNote error={error} onRetry={reload} />
       <MyImpact className="mb-6" />
+      <AlertsPanel className="mb-6" />
 
       {data?.strikes > 0 && (
         <p className="mb-6 rounded-md border-2 border-tomato bg-tomato/5 p-4 text-tomato-dark">

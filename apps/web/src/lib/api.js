@@ -186,4 +186,12 @@ export const api = {
   map: () => request('GET', '/map'),
   platformImpact: () => request('GET', '/impact'),
   myImpact: () => request('GET', '/me/impact'),
+  // Follows, nearby alerts and phone notifications
+  follows: () => request('GET', '/me/follows'),
+  follow: (what) => request('POST', '/me/follows', what),
+  unfollow: (what) => request('DELETE', `/me/follows?${new URLSearchParams(what)}`),
+  setNearbyAlerts: (nearby) => request('PATCH', '/me/alerts', { nearby }),
+  pushKey: () => request('GET', '/push/key'),
+  savePush: (subscription) => request('POST', '/me/push', subscription),
+  removePush: (endpoint) => request('DELETE', `/me/push?${new URLSearchParams({ endpoint })}`),
 }

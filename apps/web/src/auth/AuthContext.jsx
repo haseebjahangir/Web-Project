@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { api, onDataChange, setToken } from '../lib/api.js'
+import { forgetPushOnLogout, syncPushAfterLogin } from '../lib/push.js'
 
 const AuthContext = createContext(null)
 
@@ -26,6 +27,7 @@ export function AuthProvider({ children }) {
     const { accessToken, user } = await api.login(email, password)
     setToken(accessToken)
     setUser(user)
+    syncPushAfterLogin()
     return user
   }
 
@@ -37,6 +39,7 @@ export function AuthProvider({ children }) {
   }
 
   const logout = async () => {
+    await forgetPushOnLogout() // while still signed in as them
     try { await api.logout() } catch { /* ignore */ }
     setToken(null)
     setUser(null)

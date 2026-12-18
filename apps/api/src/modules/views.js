@@ -76,6 +76,7 @@ export function publicUser(u) {
     point: pointFor({ ...(u.provider ?? u.organization ?? u.volunteer ?? {}), area: u.area }),
     isVerified: isVerified(u),
     isBlocked: isBlocked(u),
+    alertsNearby: Boolean(u.alertsNearby),
   };
 }
 
