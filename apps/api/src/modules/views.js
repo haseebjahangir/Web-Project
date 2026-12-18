@@ -14,7 +14,7 @@ import { priorityEndsAt, capLiftsAt } from './allocation/rules.js';
 export const userInclude = { provider: true, organization: true, volunteer: true };
 
 export const listingInclude = {
-  provider: { select: { userId: true, businessName: true, area: true, address: true, lat: true, lng: true, ratingSum: true, ratingCount: true, ratingDescribed: true } },
+  provider: { select: { userId: true, businessName: true, area: true, address: true, lat: true, lng: true, ratingSum: true, ratingCount: true, ratingDescribed: true, ratingTimed: true, ratingOnTime: true } },
   _count: { select: { reservations: { where: { status: 'QUEUED' } } } },
 };
 
@@ -149,6 +149,8 @@ export function providerRating(p) {
     average: Math.round((p.ratingSum / p.ratingCount) * 10) / 10,
     count: p.ratingCount,
     asDescribedPct: Math.round((p.ratingDescribed / p.ratingCount) * 100),
+    // Only among those who answered "on time?"; left out until someone has.
+    onTimePct: p.ratingTimed ? Math.round((p.ratingOnTime / p.ratingTimed) * 100) : undefined,
   };
 }
 

@@ -60,6 +60,24 @@ describe('rating a pickup', () => {
     expect(JSON.stringify(view)).not.toMatch(/recipient \d/);
   });
 
+  it('records whether the pickup was on time, and shows the share who said yes', async () => {
+    const p = await makeUser('PROVIDER');
+    const l = await makeListing(p, { quantity: 20 });
+    for (const onTime of [true, true, false, undefined]) {
+      const u = await makeUser('RECIPIENT');
+      const r = await collected(p, u, l, 1);
+      const res = await as(u).post(`/reservations/${r.id}/rating`, { stars: 4, asDescribed: true, ...(onTime === undefined ? {} : { onTime }) });
+      expect(res.status).toBe(201);
+      if (onTime !== undefined) expect(res.body.rating.onTime).toBe(onTime);
+    }
+    const view = (await as(null).get(`/listings/${l.id}`)).body.listing;
+    // 2 of the 3 who answered said on time; the one who skipped the question is not counted.
+    expect(view.provider.rating).toMatchObject({ count: 4, onTimePct: 67 });
+    const u = await makeUser('RECIPIENT');
+    const r = await collected(p, u, l, 1);
+    expect((await as(u).post(`/reservations/${r.id}/rating`, { stars: 4, asDescribed: true, onTime: 'yes' })).status).toBe(422);
+  });
+
   it('a provider with no ratings shows none', async () => {
     const p = await makeUser('PROVIDER');
     const l = await makeListing(p);

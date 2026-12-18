@@ -63,7 +63,7 @@ export default function ProviderDashboard() {
       <PageHeader kicker="Provider · Tonight"
         title={user.displayName}
         subtitle={<>Post what's left. Reservations, holds and expiry update the quantities for you.
-          {user.profile?.rating && <span className="mt-1 flex flex-wrap items-center gap-2"><ProviderRating rating={user.profile.rating} /> <span className="text-sm">{user.profile.rating.asDescribedPct}% said the food was as described</span></span>}</>}
+          {user.profile?.rating && <span className="mt-1 flex flex-wrap items-center gap-2"><ProviderRating rating={user.profile.rating} /> <span className="text-sm">{user.profile.rating.asDescribedPct}% said the food was as described{user.profile.rating.onTimePct != null && `, ${user.profile.rating.onTimePct}% that the pickup was on time`}</span></span>}</>}
         actions={
           <>
             <Button variant="secondary" to="/provider/schedules"><CalendarClock size={18} /> Schedules</Button>

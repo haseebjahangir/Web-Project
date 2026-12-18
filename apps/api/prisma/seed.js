@@ -201,12 +201,13 @@ export async function seed(prisma, { tonight = true } = {}) {
     if (i % 4 === 3) continue; // not everyone rates
     const stars = STARS[i % STARS.length];
     const asDescribed = stars >= 3 && i % 10 !== 7;
-    await prisma.rating.create({ data: { reservationId: r.id, stars, asDescribed, createdAt: r.collectedAt } });
-    const t = totals.get(r.listing.providerId) ?? { sum: 0, count: 0, described: 0 };
-    totals.set(r.listing.providerId, { sum: t.sum + stars, count: t.count + 1, described: t.described + (asDescribed ? 1 : 0) });
+    const onTime = i % 7 !== 4;
+    await prisma.rating.create({ data: { reservationId: r.id, stars, asDescribed, onTime, createdAt: r.collectedAt } });
+    const t = totals.get(r.listing.providerId) ?? { sum: 0, count: 0, described: 0, onTime: 0 };
+    totals.set(r.listing.providerId, { sum: t.sum + stars, count: t.count + 1, described: t.described + (asDescribed ? 1 : 0), onTime: t.onTime + (onTime ? 1 : 0) });
   }
   for (const [id, t] of totals) {
-    await prisma.foodProvider.update({ where: { id }, data: { ratingSum: t.sum, ratingCount: t.count, ratingDescribed: t.described } });
+    await prisma.foodProvider.update({ where: { id }, data: { ratingSum: t.sum, ratingCount: t.count, ratingDescribed: t.described, ratingTimed: t.count, ratingOnTime: t.onTime } });
   }
 
   // Nightly template. With tonight's data it has already posted today's draft (below).

@@ -148,5 +148,6 @@ export const updateTemplateSchema = z.object({
 export const ratingSchema = z.object({
   stars: z.number({ message: 'Choose 1 to 5 stars.' }).int().min(1, 'Choose 1 to 5 stars.').max(5, 'Choose 1 to 5 stars.'),
   asDescribed: z.boolean({ message: 'Say whether the food was as described.' }),
+  onTime: z.boolean({ message: 'Say whether the pickup was on time.' }).optional(),
   note: z.string().trim().max(300, 'Keep the note under 300 characters.').optional().transform((v) => v || undefined),
 });

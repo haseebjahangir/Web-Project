@@ -9,7 +9,7 @@ export function ProviderRating({ rating, className = '' }) {
   if (!rating) return null
   return (
     <span className={`inline-flex items-center gap-1 whitespace-nowrap text-sm font-bold text-ink ${className}`}
-      title={`${rating.asDescribedPct}% said the food was as described`}>
+      title={`${rating.asDescribedPct}% said the food was as described${rating.onTimePct != null ? `; ${rating.onTimePct}% said the pickup was on time` : ''}`}>
       <Star size={14} className="fill-sticker text-ink" aria-hidden="true" />
       <span className="tabular">{rating.average.toFixed(1)}</span>
       <span className="font-normal text-muted">({rating.count}<span className="sr-only"> ratings</span>)</span>
@@ -30,6 +30,7 @@ export function RatePickup({ reservationId, onDone }) {
   const toast = useToast()
   const [stars, setStars] = useState(0)
   const [asDescribed, setAsDescribed] = useState(null)
+  const [onTime, setOnTime] = useState(null) // optional
   const [busy, setBusy] = useState(false)
   const ready = stars > 0 && asDescribed !== null
 
@@ -38,7 +39,7 @@ export function RatePickup({ reservationId, onDone }) {
     if (!ready) return
     setBusy(true)
     try {
-      await api.ratePickup(reservationId, { stars, asDescribed })
+      await api.ratePickup(reservationId, { stars, asDescribed, ...(onTime === null ? {} : { onTime }) })
       toast('Thanks for rating. It helps others choose.')
       onDone?.()
     } catch (err) {
@@ -66,6 +67,14 @@ export function RatePickup({ reservationId, onDone }) {
         {[[true, 'Yes'], [false, 'No']].map(([v, label]) => (
           <button key={label} type="button" aria-pressed={asDescribed === v} onClick={() => setAsDescribed(v)}
             className={`nb-press rounded-md px-2.5 py-0.5 font-bold ${asDescribed === v ? 'bg-basil text-white' : 'bg-paper'}`}>{label}</button>
+        ))}
+      </fieldset>
+      <fieldset className="flex items-center gap-2 text-sm">
+        <legend className="sr-only">Was the food ready on time? (optional)</legend>
+        <span className="font-bold">On time?</span>
+        {[[true, 'Yes'], [false, 'No']].map(([v, label]) => (
+          <button key={label} type="button" aria-pressed={onTime === v} onClick={() => setOnTime(onTime === v ? null : v)}
+            className={`nb-press rounded-md px-2.5 py-0.5 font-bold ${onTime === v ? 'bg-basil text-white' : 'bg-paper'}`}>{label}</button>
         ))}
       </fieldset>
       <button type="submit" disabled={!ready || busy} className="nb-press rounded-md bg-sticker px-3 py-1 text-sm font-bold text-ink disabled:opacity-50">Send</button>

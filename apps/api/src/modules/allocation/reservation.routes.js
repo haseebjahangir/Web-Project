@@ -57,18 +57,19 @@ reservationRouter.post('/reservations/:id/rating', requireAuth, validate({ body:
   if (r.requesterId !== req.user.id) throw forbidden('Only the person who collected this food can rate it.');
   if (r.status !== 'COLLECTED') throw conflict('NOT_COLLECTED', 'You can rate a pickup once you have collected it.');
   if (r.rating) throw conflict('ALREADY_RATED', 'You have already rated this pickup.');
-  const { stars, asDescribed, note } = req.valid.body;
+  const { stars, asDescribed, onTime, note } = req.valid.body;
   const rating = await prisma.$transaction(async (tx) => {
-    const created = await tx.rating.create({ data: { reservationId: id, stars, asDescribed, note } });
+    const created = await tx.rating.create({ data: { reservationId: id, stars, asDescribed, onTime: onTime ?? null, note } });
     await tx.foodProvider.update({
       where: { id: r.listing.providerId },
-      data: { ratingSum: { increment: stars }, ratingCount: { increment: 1 }, ratingDescribed: { increment: asDescribed ? 1 : 0 } },
+      data: { ratingSum: { increment: stars }, ratingCount: { increment: 1 }, ratingDescribed: { increment: asDescribed ? 1 : 0 },
+        ratingTimed: { increment: onTime === undefined ? 0 : 1 }, ratingOnTime: { increment: onTime ? 1 : 0 } },
     });
-    await audit(tx, { actorId: req.user.id, action: 'PICKUP_RATED', entity: 'Reservation', entityId: id, details: { stars, asDescribed } });
+    await audit(tx, { actorId: req.user.id, action: 'PICKUP_RATED', entity: 'Reservation', entityId: id, details: { stars, asDescribed, onTime } });
     return created;
   }).catch((err) => {
     if (err?.code === 'P2002') throw conflict('ALREADY_RATED', 'You have already rated this pickup.');
     throw err;
   });
-  res.status(201).json({ rating: { stars: rating.stars, asDescribed: rating.asDescribed, note: rating.note } });
+  res.status(201).json({ rating: { stars: rating.stars, asDescribed: rating.asDescribed, onTime: rating.onTime, note: rating.note } });
 });

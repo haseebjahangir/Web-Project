@@ -126,6 +126,8 @@ model FoodProvider {
   ratingSum          Int                @default(0)
   ratingCount        Int                @default(0)
   ratingDescribed    Int                @default(0) // ratings that said "as described"
+  ratingTimed        Int                @default(0) // ratings that answered "on time?"
+  ratingOnTime       Int                @default(0) // ...and said yes
 
   listings  FoodListing[]
   schedules SurplusSchedule[]
@@ -381,6 +383,7 @@ model Rating {
   reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
   stars         Int
   asDescribed   Boolean
+  onTime        Boolean? // null: the person skipped the question
   note          String?
   createdAt     DateTime    @default(now()) @db.Timestamptz(3)
 }
