@@ -107,28 +107,44 @@ leaderboardRouter.patch('/me/leaderboard', requireAuth, requireRole('VOLUNTEER')
   });
 
 // Rescue heatmap (#18): kg rescued by the sector the food came from, and by hour of
-// the day in Islamabad, over the last `days` days. Public, aggregate only.
-export async function rescueHeat(days) {
-  const since = new Date(clockNow().getTime() - days * minutes(60 * 24));
-  const rs = await prisma.reservation.findMany({
-    where: { status: 'COLLECTED', collectedAt: { gte: since } },
-    select: { quantity: true, collectedAt: true, listing: { select: { unit: true, mode: true, provider: { select: { area: true } } } } },
-  });
-  const round1 = (n) => Math.round(n * 10) / 10;
+// the day in Islamabad, over the last `days` days; and the same for food that expired
+// unclaimed (`wasted`, by the hour it expired). Public, aggregate only.
+const round1 = (n) => Math.round(n * 10) / 10;
+const localHour = (d) => new Date(d.getTime() + minutes(300)).getUTCHours();
+
+function heatOf(items) {
   const bySector = new Map();
   const hours = Array(24).fill(0);
-  for (const r of rs) {
-    const { kg } = impactOf([{ quantity: r.quantity, unit: r.listing.unit, mode: r.listing.mode }]);
-    const area = r.listing.provider.area;
+  for (const { area, at, kg } of items) {
     if (area) bySector.set(area, (bySector.get(area) ?? 0) + kg);
-    hours[new Date(r.collectedAt.getTime() + minutes(300)).getUTCHours()] += kg;
+    hours[localHour(at)] += kg;
   }
   const sectors = [...bySector]
     .map(([area, kg]) => ({ area, ...pointFor({ area }), kg: round1(kg) }))
     .filter((s) => s.lat != null)
     .map(({ exact, ...s }) => s)
     .sort((a, b) => b.kg - a.kg || a.area.localeCompare(b.area));
-  return { days, since: since.toISOString(), sectors, hours: hours.map(round1) };
+  return { sectors, hours: hours.map(round1) };
+}
+
+const kgOf = (quantity, unit, mode) => impactOf([{ quantity, unit, mode }]).kg;
+
+export async function rescueHeat(days) {
+  const now = clockNow();
+  const since = new Date(now.getTime() - days * minutes(60 * 24));
+  const [rs, expired] = await Promise.all([
+    prisma.reservation.findMany({
+      where: { status: 'COLLECTED', collectedAt: { gte: since } },
+      select: { quantity: true, collectedAt: true, listing: { select: { unit: true, mode: true, provider: { select: { area: true } } } } },
+    }),
+    prisma.foodListing.findMany({
+      where: { quantityExpired: { gt: 0 }, deadline: { gte: since, lte: now } },
+      select: { quantityExpired: true, deadline: true, unit: true, mode: true, provider: { select: { area: true } } },
+    }),
+  ]);
+  const rescued = heatOf(rs.map((r) => ({ area: r.listing.provider.area, at: r.collectedAt, kg: kgOf(r.quantity, r.listing.unit, r.listing.mode) })));
+  const wasted = heatOf(expired.map((l) => ({ area: l.provider.area, at: l.deadline, kg: kgOf(l.quantityExpired, l.unit, l.mode) })));
+  return { days, since: since.toISOString(), ...rescued, wasted };
 }
 
 leaderboardRouter.get('/analytics/heat', async (req, res) => {

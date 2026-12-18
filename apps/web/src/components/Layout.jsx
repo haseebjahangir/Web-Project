@@ -106,8 +106,8 @@ export default function Layout() {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const { t, lang } = useLanguage()
-  // Urdu labels are wider: the full menu needs the extra-large breakpoint, below it the menu button.
-  const bp = lang === 'ur' ? { show: 'xl:flex', hide: 'xl:hidden' } : { show: 'md:flex', hide: 'md:hidden' }
+  // The full menu needs room (Urdu labels are wider still); below that, the menu button.
+  const bp = lang === 'ur' ? { show: 'xl:flex', hide: 'xl:hidden' } : { show: 'lg:flex', hide: 'lg:hidden' }
   const links = [...(user ? navByRole[user.role] || [] : [['/browse', 'nav.findFood']]), ['/map', 'nav.liveMap']].map(([to, key]) => [to, t(key)])
 
   const linkClass = ({ isActive }) =>
@@ -137,7 +137,7 @@ export default function Layout() {
             {user ? (
               <>
                 <Notifications />
-                <span className="hidden whitespace-nowrap text-sm text-muted lg:inline">{user.displayName}</span>
+                <span className="hidden whitespace-nowrap text-sm text-muted xl:inline">{user.displayName}</span>
                 <button onClick={doLogout} className={`hidden h-10 items-center gap-1 whitespace-nowrap rounded-md px-3 font-bold hover:bg-leaf ${bp.show}`}>
                   <LogOut size={18} /> {t('auth.logOut')}
                 </button>

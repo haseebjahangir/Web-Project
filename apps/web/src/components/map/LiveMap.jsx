@@ -83,9 +83,11 @@ export default function LiveMap({ className = '', scrollWheelZoom = true, showLe
   // Heat layer (#18): where food was rescued, circles sized by kg, under the pins.
   useEffect(() => {
     const m = map.current
-    if (!m || !heat?.length) return
-    const group = L.layerGroup(heatCircles(heat).map((c) =>
-      L.circle([c.lat, c.lng], { radius: c.radius, color: '#c0392b', weight: 1, fillColor: '#e4572e', fillOpacity: 0.28, interactive: true })
+    if (!m || !heat?.sectors?.length) return
+    // Rescued in green, wasted in red.
+    const [stroke, fill] = heat.kind === 'wasted' ? ['#c0392b', '#e4572e'] : ['#1e4d3b', '#2f9e6e']
+    const group = L.layerGroup(heatCircles(heat.sectors, heat.kind).map((c) =>
+      L.circle([c.lat, c.lng], { radius: c.radius, color: stroke, weight: 1, fillColor: fill, fillOpacity: 0.28, interactive: true })
         .bindTooltip(c.label))).addTo(m)
     return () => group.remove()
   }, [heat])

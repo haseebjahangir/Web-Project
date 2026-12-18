@@ -3,13 +3,13 @@ const MIN_M = 300
 const MAX_M = 1200
 
 /** Circles for the map: radius grows with the square root of kg, so area tracks the amount. */
-export function heatCircles(sectors) {
+export function heatCircles(sectors, verb = 'rescued') {
   const live = (sectors ?? []).filter((s) => s.kg > 0 && s.lat != null)
   const max = Math.max(0, ...live.map((s) => s.kg))
   return live.map((s) => ({
     ...s,
     radius: Math.round(MIN_M + (MAX_M - MIN_M) * Math.sqrt(s.kg / max)),
-    label: `${s.area}: ${Number(s.kg).toLocaleString('en-PK', { maximumFractionDigits: 1 })} kg rescued`,
+    label: `${s.area}: ${Number(s.kg).toLocaleString('en-PK', { maximumFractionDigits: 1 })} kg ${verb}`,
   }))
 }
 

@@ -8,6 +8,10 @@ describe('heatCircles', () => {
     expect(c[1].radius).toBe(750) // 300 + 900 × √(25/100)
   })
 
+  it('labels wasted food as wasted', () => {
+    expect(heatCircles([{ area: 'I-8', lat: 1, lng: 1, kg: 4 }], 'wasted')[0].label).toBe('I-8: 4 kg wasted')
+  })
+
   it('leaves out empty sectors and handles no data', () => {
     expect(heatCircles([{ area: 'I-8', lat: 1, lng: 1, kg: 0 }])).toEqual([])
     expect(heatCircles([])).toEqual([])
