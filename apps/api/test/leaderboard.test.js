@@ -61,6 +61,27 @@ describe('leaderboard', () => {
     expect(JSON.stringify(res.body)).not.toContain(person.email);
   });
 
+  it('a sector board ranks only those based in that sector, and says who tops it', async () => {
+    const g9 = await makeUser('PROVIDER', { area: 'G-9' });
+    const f7 = await makeUser('PROVIDER', { area: 'F-7' });
+    const [l1, l2] = [await makeListing(g9, { quantity: 30 }), await makeListing(f7, { quantity: 30 })];
+    const orgG9 = await makeUser('ORGANIZATION', { area: 'G-9' });
+    const orgF7 = await makeUser('ORGANIZATION', { area: 'F-7' });
+    const v = await makeUser('VOLUNTEER', { area: 'G-9' });
+    await collected(orgF7, l1, 6, v); // F-7 organization collects from a G-9 business
+    await collected(orgG9, l2, 4);
+
+    const res = await as(null).get('/leaderboard?area=G-9');
+    expect(res.status).toBe(200);
+    expect(res.body.area).toBe('G-9');
+    expect(res.body.providers.map((r) => r.name)).toEqual([g9.provider.businessName]);
+    expect(res.body.organizations.map((r) => r.name)).toEqual([orgG9.organization.name]);
+    expect(res.body.volunteers).toHaveLength(1);
+    expect(res.body.areas).toEqual(expect.arrayContaining(['G-9', 'F-7']));
+    expect((await as(null).get('/leaderboard?area=Nowhere')).status).toBe(422);
+    expect((await as(null).get('/leaderboard')).body.area).toBeNull();
+  });
+
   it('volunteers are anonymous unless they opt in to show their first name', async () => {
     const p = await makeUser('PROVIDER');
     const l = await makeListing(p, { quantity: 30 });

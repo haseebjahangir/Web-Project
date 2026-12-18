@@ -197,7 +197,7 @@ export const api = {
   adminErrors: () => request('GET', '/admin/errors'),
   heat: (days = 30) => request('GET', `/analytics/heat?days=${days}`),
   bulkListings: (listings) => request('POST', '/listings/bulk', { listings }),
-  leaderboard: (period = 'month') => request('GET', `/leaderboard?period=${period}`),
+  leaderboard: (period = 'month', area = '') => request('GET', `/leaderboard?period=${period}${area ? `&area=${encodeURIComponent(area)}` : ''}`),
   myBadges: () => request('GET', '/me/badges'),
   setLeaderboardName: (showFirstName) => request('PATCH', '/me/leaderboard', { showFirstName }),
   // Follows, nearby alerts and phone notifications

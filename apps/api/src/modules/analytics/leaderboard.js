@@ -9,7 +9,8 @@ import { badgesFor } from '@foodloop/shared/badges';
 import { pointFor } from '@foodloop/shared/geo';
 import { prisma } from '../../lib/prisma.js';
 import { now as clockNow, minutes } from '../../lib/clock.js';
-import { forbidden } from '../../lib/errors.js';
+import { AppError, forbidden } from '../../lib/errors.js';
+import { AREAS } from '@foodloop/shared';
 import { requireAuth, requireRole } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import { monthStart, personalWhere } from './impact.service.js';
@@ -38,7 +39,8 @@ const finish = (groups, extra = () => ({})) => new Map([...groups].map(([k, { ro
   return [k, { ...g, meals, kg, ...extra(rows) }];
 }));
 
-export async function leaderboard(period = 'month') {
+/** Top 10s for the month or all time; with an area, only those based in that sector. */
+export async function leaderboard(period = 'month', area = null) {
   const since = period === 'all' ? null : monthStart(clockNow());
   const rs = await prisma.reservation.findMany({
     where: { status: 'COLLECTED', ...(since && { collectedAt: { gte: since } }) },
@@ -46,7 +48,7 @@ export async function leaderboard(period = 'month') {
       quantity: true,
       listing: { select: { unit: true, mode: true, price: true, originalPrice: true, provider: { select: { id: true, businessName: true, area: true } } } },
       requester: { select: { id: true, role: true, organization: { select: { name: true, area: true } } } },
-      task: { select: { status: true, volunteer: { select: { id: true, showFirstName: true, user: { select: { name: true } } } } } },
+      task: { select: { status: true, volunteer: { select: { id: true, area: true, showFirstName: true, user: { select: { name: true } } } } } },
     },
   });
   const providers = new Map();
@@ -54,18 +56,21 @@ export async function leaderboard(period = 'month') {
   const volunteers = new Map();
   for (const r of rs) {
     const p = r.listing.provider;
-    add(providers, p.id, { name: p.businessName, area: p.area }, r);
-    if (r.requester.role === 'ORGANIZATION' && r.requester.organization) {
+    const here = (a) => !area || a === area;
+    if (here(p.area)) add(providers, p.id, { name: p.businessName, area: p.area }, r);
+    if (r.requester.role === 'ORGANIZATION' && r.requester.organization && here(r.requester.organization.area)) {
       add(orgs, r.requester.id, { name: r.requester.organization.name, area: r.requester.organization.area }, r);
     }
     const v = r.task?.status === 'DELIVERED' ? r.task.volunteer : null;
-    if (v) {
+    if (v && here(v.area)) {
       const name = v.showFirstName ? v.user.name.trim().split(/\s+/)[0] : `Volunteer #${v.id}`;
       add(volunteers, v.id, { name }, r);
     }
   }
   return {
     period: since ? 'month' : 'all',
+    area,
+    areas: AREAS,
     since: since?.toISOString() ?? null,
     providers: rank(finish(providers), 'meals'),
     organizations: rank(finish(orgs), 'meals'),
@@ -86,7 +91,9 @@ export async function myBadges(user) {
 }
 
 leaderboardRouter.get('/leaderboard', async (req, res) => {
-  res.json(await leaderboard(req.query.period === 'all' ? 'all' : 'month'));
+  const area = req.query.area ? String(req.query.area) : null;
+  if (area && !AREAS.includes(area)) throw new AppError(422, 'VALIDATION', 'Choose a sector from the list.');
+  res.json(await leaderboard(req.query.period === 'all' ? 'all' : 'month', area));
 });
 
 leaderboardRouter.get('/me/badges', requireAuth, async (req, res) => {
