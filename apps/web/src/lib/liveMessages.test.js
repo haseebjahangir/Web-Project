@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { messageFor, createThrottle } from './liveMessages.js'
+import { messageFor, createThrottle, feedLine } from './liveMessages.js'
 
 const ev = (type, data) => ({ id: 1, type, at: '2026-12-15T15:00:00.000Z', data })
 const grill = { id: 1, name: 'Karachi Grill', initials: 'KG', area: 'G-9' }
@@ -54,5 +54,25 @@ describe('createThrottle', () => {
     vi.advanceTimersByTime(2100)
     expect(throttle(fn)).toBe(true)
     expect(fn).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('feedLine (presenter feed)', () => {
+  it('uses the toast wording where there is one', () => {
+    expect(feedLine(ev('handover.confirmed', { quantity: 2, unit: 'portions', who: 'Hope Shelter' }))).toBe('2 portions reached Hope Shelter.')
+  })
+
+  it('also covers volunteers, expiry and Live Night steps', () => {
+    expect(feedLine(ev('task.accepted', { task: { orgName: 'Rizq' } }))).toBe("A volunteer is heading out for Rizq's food.")
+    expect(feedLine(ev('task.accepted', { task: {} }))).toBe('A volunteer accepted a pickup.')
+    expect(feedLine(ev('task.delivered', {}))).toBe('A volunteer delivered food.')
+    expect(feedLine(ev('listing.expired', { listing: { title: 'Daal chawal' } }))).toBe('Daal chawal closed.')
+    expect(feedLine(ev('livenight.step', { label: 'Karachi Grill posts biryani', index: 1, total: 9 }))).toBe('Live Night: Karachi Grill posts biryani')
+  })
+
+  it('stays quiet for events with nothing to say', () => {
+    expect(feedLine(ev('impact.changed', {}))).toBeNull()
+    expect(feedLine(ev('livenight.step', { clearing: true, label: 'Setting the stage…', index: 0, total: 9 }))).toBeNull()
+    expect(feedLine(ev('message.new', { reservationId: 3 }))).toBeNull()
   })
 })

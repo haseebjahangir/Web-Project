@@ -41,3 +41,22 @@ export function createThrottle(ms) {
     return true
   }
 }
+
+/** A line for the presenter's live feed: the toast sentence, plus quieter events. Null to skip. */
+export function feedLine(event) {
+  const said = messageFor(event)
+  if (said) return said
+  const d = event?.data ?? {}
+  switch (event?.type) {
+    case 'task.accepted':
+      return d.task?.orgName ? `A volunteer is heading out for ${d.task.orgName}'s food.` : 'A volunteer accepted a pickup.'
+    case 'task.delivered':
+      return 'A volunteer delivered food.'
+    case 'listing.expired':
+      return d.listing?.title ? `${d.listing.title} closed.` : null
+    case 'livenight.step':
+      return d.clearing || !d.label ? null : `Live Night: ${d.label}`
+    default:
+      return null
+  }
+}

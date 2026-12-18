@@ -7,6 +7,8 @@ import Landing from '../pages/Landing.jsx'
 const page = (load) => ({ lazy: async () => ({ Component: (await load()).default }) })
 
 export const router = createBrowserRouter([
+  // Presenter mode fills the screen: no header or footer.
+  { path: '/present', ...page(() => import('../pages/Presenter.jsx')) },
   {
     element: <Layout />,
     children: [

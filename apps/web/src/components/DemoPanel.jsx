@@ -2,7 +2,7 @@
 // expiry and no-shows, and reset the data. Shown in development and mock mode only.
 
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { FlaskConical, Play, Square, X } from 'lucide-react'
 import { USE_MOCK, SHOW_DEMO, api } from '../lib/api.js'
 import { homeFor, useAuth } from '../auth/AuthContext.jsx'
@@ -108,6 +108,7 @@ export default function DemoPanel() {
               ) : (
                 <button onClick={playNight} className="flex w-full items-center justify-center gap-1.5 rounded-md bg-basil py-1.5 text-sm font-bold text-white hover:bg-basil/90"><Play size={14} /> Play Live Night</button>
               )}
+              <Link to="/present" onClick={() => setOpen(false)} className="mt-2 block text-center text-xs font-bold text-basil underline underline-offset-2">Presenter mode (for the projector)</Link>
             </div>
           )}
           <label className="mb-1 block text-sm font-bold" htmlFor="demo-account">Sign in as</label>
