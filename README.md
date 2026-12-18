@@ -100,6 +100,15 @@ The home page is a live map of Islamabad (Leaflet and OpenStreetMap). Open it on
 - **Online:** `render.yaml` sets up the site and its database on Render. Step-by-step
   guide: [docs/DEPLOY.md](docs/DEPLOY.md).
 
+## Languages
+
+The **اردو / English** button in the header switches the header, footer, home, log-in and browse
+pages to Urdu and lays them out right to left; the choice is remembered. Any text not yet
+translated stays in English. The Urdu text in `apps/web/src/locales/ur.js` is a first draft
+marked `REVIEW_NEEDED`: have a fluent speaker check it before showing it off.
+
+`/status` shows whether the API, database, live updates and scheduled jobs are working.
+
 ## Tests
 
 With the database running (`npm run db` or `npm run dev`):

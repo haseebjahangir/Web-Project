@@ -9,10 +9,12 @@ import { AREAS, CATEGORIES, DIETARY } from '../lib/constants.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 import ListingRow from '../components/ListingRow.jsx'
 import FollowButton from '../components/FollowButton.jsx'
+import { useT } from '../lib/i18n.jsx'
 import { ChipGroup, EmptyState, ErrorNote, Input, Loading, PageHeader, Select } from '../components/ui.jsx'
 
 export default function Browse() {
   const { user } = useAuth()
+  const t = useT()
   // The type (free / rescue deal) lives in the address, so the home page cards can link straight to it.
   const [params, setParams] = useSearchParams()
   const mode = ['DONATION', 'RESCUE_DEAL'].includes(params.get('mode')) ? params.get('mode') : ''
@@ -40,37 +42,37 @@ export default function Browse() {
   const filterPanel = (
     <div className="flex flex-col gap-5">
       <div>
-        <label htmlFor="f-area" className="mb-1 block font-bold">Area</label>
+        <label htmlFor="f-area" className="mb-1 block font-bold">{t('browse.area')}</label>
         <Select id="f-area" value={filters.area} onChange={(e) => set('area', e.target.value)}>
-          <option value="">All of Islamabad</option>
+          <option value="">{t('browse.allIslamabad')}</option>
           {AREAS.map((a) => <option key={a}>{a}</option>)}
         </Select>
       </div>
       <div>
-        <label htmlFor="f-type" className="mb-1 block font-bold">Type</label>
+        <label htmlFor="f-type" className="mb-1 block font-bold">{t('browse.type')}</label>
         <Select id="f-type" value={filters.mode} onChange={(e) => set('mode', e.target.value)}>
-          <option value="">Free and discounted</option>
-          <option value="DONATION">Free donations</option>
-          <option value="RESCUE_DEAL">Rescue deals</option>
+          <option value="">{t('browse.anyType')}</option>
+          <option value="DONATION">{t('browse.free')}</option>
+          <option value="RESCUE_DEAL">{t('browse.deals')}</option>
         </Select>
       </div>
       <div>
-        <label htmlFor="f-cat" className="mb-1 block font-bold">Category</label>
+        <label htmlFor="f-cat" className="mb-1 block font-bold">{t('browse.category')}</label>
         <Select id="f-cat" value={filters.category} onChange={(e) => set('category', e.target.value)}>
-          <option value="">Any category</option>
+          <option value="">{t('browse.anyCategory')}</option>
           {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
         </Select>
         {filters.category && <FollowButton what={{ category: filters.category }} label={filters.category.toLowerCase()} className="mt-2" />}
       </div>
       <div>
-        <p className="mb-2 font-bold">Dietary</p>
+        <p className="mb-2 font-bold">{t('browse.dietary')}</p>
         <ChipGroup name="Dietary" options={DIETARY} value={filters.dietary} onChange={(v) => set('dietary', v)} />
       </div>
       <div>
-        <label htmlFor="f-sort" className="mb-1 block font-bold">Sort by</label>
+        <label htmlFor="f-sort" className="mb-1 block font-bold">{t('browse.sort')}</label>
         <Select id="f-sort" value={filters.sort} onChange={(e) => set('sort', e.target.value)}>
-          <option value="deadline">Closing soonest</option>
-          <option value="newest">Newest first</option>
+          <option value="deadline">{t('browse.soonest')}</option>
+          <option value="newest">{t('browse.newest')}</option>
           {point && <option value="nearest">Nearest to {source === 'device' ? 'you' : 'your area'}</option>}
         </Select>
       </div>
@@ -89,12 +91,12 @@ export default function Browse() {
 
   return (
     <div>
-      <PageHeader kicker="Live listings · Islamabad"
-        title={mode === "DONATION" ? "Free food available now" : mode === "RESCUE_DEAL" ? "Rescue deals available now" : "Food available now"}
+      <PageHeader kicker={t('browse.kicker')}
+        title={t(mode === 'DONATION' ? 'browse.titleFree' : mode === 'RESCUE_DEAL' ? 'browse.titleDeals' : 'browse.titleAll')}
         subtitle={
           user?.role === 'ORGANIZATION'
-            ? 'As a verified organization you get first pick on donations during their priority window.'
-            : 'Reserve a share, then collect it before the deadline on its tag.'
+            ? t('browse.subtitleOrg')
+            : t('browse.subtitle')
         }
       />
 
@@ -107,8 +109,8 @@ export default function Browse() {
               <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
               <Input
                 type="search"
-                placeholder="Search food or provider"
-                aria-label="Search food or provider"
+                placeholder={t('browse.search')}
+                aria-label={t('browse.search')}
                 value={filters.q}
                 onChange={(e) => set('q', e.target.value)}
                 className="pl-10"
@@ -119,7 +121,7 @@ export default function Browse() {
               onClick={() => setShowFilters((s) => !s)}
               aria-expanded={showFilters}
             >
-              <SlidersHorizontal size={18} /> Filters
+              <SlidersHorizontal size={18} /> {t('browse.filters')}
             </button>
           </div>
           {showFilters && <div className="mb-6 nb rounded-lg bg-paper p-4 md:hidden">{filterPanel}</div>}
@@ -128,8 +130,8 @@ export default function Browse() {
           {loading && !data ? (
             <Loading label="Finding food" />
           ) : items.length === 0 ? (
-            <EmptyState icon={UtensilsCrossed} title={filters.area ? `Nothing listed in ${filters.area} right now` : 'Nothing matches these filters'}>
-              Most food is posted after lunch and after 9 pm. Try another area or clear the filters.
+            <EmptyState icon={UtensilsCrossed} title={filters.area ? t('browse.emptyArea', { area: filters.area }) : t('browse.empty')}>
+              {t('browse.emptyBody')}
             </EmptyState>
           ) : (
             <>

@@ -1,3 +1,4 @@
+import { LanguageSwitch, useLanguage } from '../lib/i18n.jsx'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Bell, LogOut, Menu, X, Monitor, Moon, Sun } from 'lucide-react'
@@ -11,11 +12,11 @@ import LiveToasts from './LiveToasts.jsx'
 import Ticker from './Ticker.jsx'
 
 const navByRole = {
-  RECIPIENT: [['/browse', 'Find food'], ['/me/reservations', 'My reservations']],
-  ORGANIZATION: [['/browse', 'Find food'], ['/me/reservations', 'My reservations'], ['/report', 'Report']],
-  PROVIDER: [['/provider', 'My listings'], ['/provider/new', 'Post food'], ['/provider/schedules', 'Schedules'], ['/report', 'Report']],
-  VOLUNTEER: [['/volunteer', 'Pickups'], ['/browse', 'Listings']],
-  ADMIN: [['/admin', 'Overview'], ['/admin/verifications', 'Verifications'], ['/admin/reports', 'Reports'], ['/admin/users', 'Users'], ['/admin/activity', 'Activity'], ['/admin/errors', 'Errors']],
+  RECIPIENT: [['/browse', 'nav.findFood'], ['/me/reservations', 'nav.myReservations']],
+  ORGANIZATION: [['/browse', 'nav.findFood'], ['/me/reservations', 'nav.myReservations'], ['/report', 'nav.report']],
+  PROVIDER: [['/provider', 'nav.myListings'], ['/provider/new', 'nav.postFood'], ['/provider/schedules', 'nav.schedules'], ['/report', 'nav.report']],
+  VOLUNTEER: [['/volunteer', 'nav.pickups'], ['/browse', 'nav.listings']],
+  ADMIN: [['/admin', 'nav.overview'], ['/admin/verifications', 'nav.verifications'], ['/admin/reports', 'nav.reports'], ['/admin/users', 'nav.users'], ['/admin/activity', 'nav.activity'], ['/admin/errors', 'nav.errors']],
 }
 
 export const THEME_ICON = { light: Sun, dark: Moon, system: Monitor }
@@ -81,7 +82,7 @@ function Notifications() {
             {(data?.items || []).map((n) => (
               <li key={n.id}>
                 <button
-                  className="w-full border-b border-line/60 px-4 py-3 text-left hover:bg-crate"
+                  className="w-full border-b border-line/60 px-4 py-3 text-start hover:bg-crate"
                   onClick={() => {
                     setOpen(false)
                     if (n.link) navigate(n.link)
@@ -104,7 +105,10 @@ export default function Layout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
-  const links = [...(user ? navByRole[user.role] || [] : [['/browse', 'Find food']]), ['/map', 'Live map']]
+  const { t, lang } = useLanguage()
+  // Urdu labels are wider: the full menu needs the extra-large breakpoint, below it the menu button.
+  const bp = lang === 'ur' ? { show: 'xl:flex', hide: 'xl:hidden' } : { show: 'md:flex', hide: 'md:hidden' }
+  const links = [...(user ? navByRole[user.role] || [] : [['/browse', 'nav.findFood']]), ['/map', 'nav.liveMap']].map(([to, key]) => [to, t(key)])
 
   const linkClass = ({ isActive }) =>
     `whitespace-nowrap rounded-md border-2 px-3 py-1.5 font-bold ${isActive ? 'border-ink bg-sticker text-ink shadow-nb-sm' : 'border-transparent text-ink hover:text-basil'}`
@@ -117,53 +121,55 @@ export default function Layout() {
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:p-2">
-        Skip to content
+        {t('skip')}
       </a>
       <header className="sticky top-0 z-30 print:hidden border-b-2 border-ink bg-crate/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
           <Logo />
-          <nav className="ml-4 hidden items-center gap-1 md:flex" aria-label="Main">
+          <nav className={`ms-4 hidden items-center gap-1 ${bp.show}`} aria-label="Main">
             {links.map(([to, label]) => (
               <NavLink key={to} to={to} end={to === '/provider' || to === '/admin'} className={linkClass}>{label}</NavLink>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-2">
+            <LanguageSwitch />
             <ThemeToggle />
             {user ? (
               <>
                 <Notifications />
                 <span className="hidden whitespace-nowrap text-sm text-muted lg:inline">{user.displayName}</span>
-                <button onClick={doLogout} className="hidden h-10 items-center gap-1 whitespace-nowrap rounded-md px-3 font-bold hover:bg-leaf md:flex">
-                  <LogOut size={18} /> Log out
+                <button onClick={doLogout} className={`hidden h-10 items-center gap-1 whitespace-nowrap rounded-md px-3 font-bold hover:bg-leaf ${bp.show}`}>
+                  <LogOut size={18} /> {t('auth.logOut')}
                 </button>
               </>
             ) : (
               <>
-                <Link to="/login" className="hidden rounded-md px-3 py-2 font-bold hover:text-basil sm:block">Log in</Link>
-                <Link to="/register" className="rounded-md bg-basil px-4 py-2 font-bold text-white hover:bg-basil-dark">Sign up</Link>
+                <Link to="/login" className="hidden rounded-md px-3 py-2 font-bold hover:text-basil sm:block">{t('auth.logIn')}</Link>
+                <Link to="/register" className="rounded-md bg-basil px-4 py-2 font-bold text-white hover:bg-basil-dark">{t('auth.signUp')}</Link>
               </>
             )}
-            <button className="flex h-10 w-10 items-center justify-center rounded-md hover:bg-leaf md:hidden" onClick={() => setMenuOpen((o) => !o)} aria-label="Menu" aria-expanded={menuOpen}>
+            <button className={`flex h-10 w-10 items-center justify-center rounded-md hover:bg-leaf ${bp.hide}`} onClick={() => setMenuOpen((o) => !o)} aria-label={t('menu')} aria-expanded={menuOpen}>
               {menuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
         </div>
         {menuOpen && (
-          <nav className="border-t border-line bg-paper px-4 py-3 md:hidden" aria-label="Mobile">
+          <nav className={`border-t border-line bg-paper px-4 py-3 ${bp.hide}`} aria-label="Mobile">
             <div className="flex flex-col gap-1">
               {links.map(([to, label]) => (
                 <NavLink key={to} to={to} end className={linkClass} onClick={() => setMenuOpen(false)}>{label}</NavLink>
               ))}
               {user ? (
-                <button onClick={doLogout} className="rounded-md px-3 py-2 text-left font-bold">Log out ({user.displayName})</button>
+                <button onClick={doLogout} className="rounded-md px-3 py-2 text-start font-bold">{t('auth.logOut')} ({user.displayName})</button>
               ) : (
-                <NavLink to="/login" className={linkClass} onClick={() => setMenuOpen(false)}>Log in</NavLink>
+                <NavLink to="/login" className={linkClass} onClick={() => setMenuOpen(false)}>{t('auth.logIn')}</NavLink>
               )}
             </div>
           </nav>
         )}
       </header>
-      <div className="print:hidden"><Ticker /></div>
+      {/* The ticker is live English data scrolling one way: keep it left to right in Urdu too. */}
+      <div className="print:hidden" dir="ltr"><Ticker /></div>
 
       <main id="main" className={`mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-10 ${SHOW_DEMO ? 'pb-20 sm:pb-20' : ''}`}>
         {/* Keyed by path: each page fades and rises in (index.css .fl-page). */}
@@ -172,13 +178,13 @@ export default function Layout() {
 
       <footer className="border-t border-line print:hidden">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted sm:flex-row sm:justify-between">
-          <p>FoodLoop, an Islamabad pilot for CSC336 Web Technologies at COMSATS</p>
+          <p>{t('footer.pilot')}</p>
           <p className="flex flex-wrap gap-x-4">
-            <Link to="/leaderboard" className="font-bold text-basil underline-offset-2 hover:underline">Leaderboard</Link>
-            <Link to="/impact/how" className="font-bold text-basil underline-offset-2 hover:underline">How we count</Link>
-            <Link to="/status" className="font-bold text-basil underline-offset-2 hover:underline">Status</Link>
+            <Link to="/leaderboard" className="font-bold text-basil underline-offset-2 hover:underline">{t('footer.leaderboard')}</Link>
+            <Link to="/impact/how" className="font-bold text-basil underline-offset-2 hover:underline">{t('footer.howWeCount')}</Link>
+            <Link to="/status" className="font-bold text-basil underline-offset-2 hover:underline">{t('footer.status')}</Link>
           </p>
-          <p>Providers are responsible for food suitability. Report anything that looks wrong.</p>
+          <p>{t('footer.safety')}</p>
         </div>
       </footer>
       <div className="print:hidden">

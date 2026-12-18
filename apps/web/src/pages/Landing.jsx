@@ -7,28 +7,32 @@ import DeadlineTag from '../components/DeadlineTag.jsx'
 import { Button, ModeBadge } from '../components/ui.jsx'
 import { LiveMap } from '../components/map/LazyMaps.jsx'
 import ImpactCounter from '../components/ImpactCounter.jsx'
+import { useT } from '../lib/i18n.jsx'
 
 // "tonight." sits on a tilted basil block, like a label slapped on a crate.
 function Headline({ className = '' }) {
+  const t = useT()
   return (
     <h1 className={`font-extrabold leading-[1.02] ${className}`}>
-      Good food is leaving Islamabad's kitchens{' '}
-      <span className="nb mt-2 inline-block -rotate-2 rounded-md bg-basil px-3 pb-1 text-white">tonight.</span>
+      {t('landing.headline')}{' '}
+      <span className="nb mt-2 inline-block -rotate-2 rounded-md bg-basil px-3 pb-1 text-white">{t('landing.tonight')}</span>
     </h1>
   )
 }
 
 // A round sticker: the one thing people ask first.
 function FreeSticker({ className = '' }) {
+  const t = useT()
   return (
     <p className={`nb flex h-24 w-24 rotate-12 items-center justify-center rounded-full bg-tomato text-center font-display text-sm font-extrabold uppercase leading-tight text-white ${className}`}>
-      100% free<br />no fees
+      {t('landing.free1')}<br />{t('landing.free2')}
     </p>
   )
 }
 
 export default function Landing() {
   const { user } = useAuth()
+  const t = useT()
   const { data } = useApi(() => api.listings({ sort: 'deadline' }), [], { interval: 20000 })
   const live = (data?.items || []).slice(0, 4)
   const totalLeft = (data?.items || []).reduce((s, l) => s + l.quantityAvailable, 0)
@@ -42,16 +46,16 @@ export default function Landing() {
             bannerClassName="left-1/2 top-2 w-[min(32rem,calc(100%-1rem))] -translate-x-1/2 lg:bottom-12 lg:left-4 lg:top-auto lg:w-[24rem] lg:translate-x-0" />
           <div className="pointer-events-none absolute inset-x-4 top-4 z-10 hidden lg:block">
             <div className="nb nb-lg pointer-events-auto relative max-w-md rounded-xl bg-paper p-5">
-              <FreeSticker className="absolute -right-8 -top-6" />
-              <p className="nb mb-3 inline-block bg-leaf px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-[0.18em] text-basil shadow-nb-sm">Live food rescue · Islamabad</p>
-              <Headline className="pr-10 text-3xl" />
-              <p className="mt-3 text-muted">Watch it being rescued, live. Every pin is a real restaurant, organization or volunteer on FoodLoop.</p>
+              <FreeSticker className="absolute -end-8 -top-6" />
+              <p className="nb mb-3 inline-block bg-leaf px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-[0.18em] text-basil shadow-nb-sm">{t('landing.kicker')}</p>
+              <Headline className="pe-10 text-3xl" />
+              <p className="mt-3 text-muted">{t('landing.lede')}</p>
               <div className="mt-4 flex flex-wrap gap-3">
-              <Button to="/browse" size="lg">Find food near you</Button>
+              <Button to="/browse" size="lg">{t('landing.findFood')}</Button>
               {user ? (
-                <Button to={homeFor(user)} size="lg" variant="secondary">Go to your dashboard</Button>
+                <Button to={homeFor(user)} size="lg" variant="secondary">{t('landing.dashboard')}</Button>
               ) : (
-                <Button to="/register?role=PROVIDER" size="lg" variant="secondary">Post surplus food</Button>
+                <Button to="/register?role=PROVIDER" size="lg" variant="secondary">{t('landing.postSurplus')}</Button>
               )}
             </div>
             </div>
@@ -61,16 +65,16 @@ export default function Landing() {
         <div className="lg:hidden">
           <ImpactCounter />
           <div className="relative mt-6">
-            <FreeSticker className="absolute -top-4 right-0 h-20 w-20 text-xs" />
-            <Headline className="pr-24 text-3xl sm:text-4xl" />
+            <FreeSticker className="absolute -top-4 end-0 h-20 w-20 text-xs" />
+            <Headline className="pe-24 text-3xl sm:text-4xl" />
           </div>
-          <p className="mt-3 text-muted">Watch it being rescued, live. Every pin is a real restaurant, organization or volunteer on FoodLoop.</p>
+          <p className="mt-3 text-muted">{t('landing.lede')}</p>
           <div className="mt-5 flex flex-wrap gap-3">
-              <Button to="/browse" size="lg">Find food near you</Button>
+              <Button to="/browse" size="lg">{t('landing.findFood')}</Button>
               {user ? (
-                <Button to={homeFor(user)} size="lg" variant="secondary">Go to your dashboard</Button>
+                <Button to={homeFor(user)} size="lg" variant="secondary">{t('landing.dashboard')}</Button>
               ) : (
-                <Button to="/register?role=PROVIDER" size="lg" variant="secondary">Post surplus food</Button>
+                <Button to="/register?role=PROVIDER" size="lg" variant="secondary">{t('landing.postSurplus')}</Button>
               )}
             </div>
         </div>
@@ -79,11 +83,11 @@ export default function Landing() {
       {/* What is about to be wasted, right now */}
       <section className="pegboard min-w-0 rounded-2xl p-3 shadow-[inset_0_2px_0_rgb(255_255_255/0.08)] sm:p-5">
           <div className="mb-3 flex items-baseline justify-between px-1 text-white">
-            <h2 className="text-lg font-bold">Closing soonest</h2>
-            <p className="tabular text-sm text-white/75">{totalLeft} portions waiting</p>
+            <h2 className="text-lg font-bold">{t('landing.closingSoonest')}</h2>
+            <p className="tabular text-sm text-white/75">{t('landing.portionsWaiting', { n: totalLeft })}</p>
           </div>
           {data && live.length === 0 && (
-            <p className="rounded-xl bg-paper px-4 py-6 text-muted">Nothing listed right now. New food usually appears after lunch and after 9 pm.</p>
+            <p className="rounded-xl bg-paper px-4 py-6 text-muted">{t('landing.nothing')}</p>
           )}
           <ul className="flex flex-col gap-2.5">
             {live.map((l, i) => (
@@ -102,17 +106,17 @@ export default function Landing() {
               </li>
             ))}
           </ul>
-          <Link to="/browse" className="mt-3 inline-block px-1 font-bold text-sticker underline-offset-4 hover:underline">See all listings</Link>
+          <Link to="/browse" className="mt-3 inline-block px-1 font-bold text-sticker underline-offset-4 hover:underline">{t('landing.seeAll')}</Link>
       </section>
 
       {/* How it works: a real sequence, so it is numbered */}
       <section>
-        <h2 className="text-2xl font-bold">How food moves through FoodLoop</h2>
+        <h2 className="text-2xl font-bold">{t('landing.howTitle')}</h2>
         <ol className="mt-8 grid gap-8 md:grid-cols-3">
           {[
-            ['A provider posts what is left', 'Quantity, pickup deadline, allergens and handling notes. Regulars set a schedule once and FoodLoop drafts the listing every evening.'],
-            ['Someone reserves a share', 'Portions are held for 15 minutes while they confirm. Two people can never get the same portion.'],
-            ['It is collected and confirmed', 'The provider checks a 6-digit collection code, the recipient confirms they got it, and the meal is counted as rescued.'],
+            [t('landing.step1Title'), t('landing.step1Body')],
+            [t('landing.step2Title'), t('landing.step2Body')],
+            [t('landing.step3Title'), t('landing.step3Body')],
           ].map(([title, body], i) => (
             <li key={title} className="relative">
               {i < 2 && <span className="absolute left-14 right-0 top-6 hidden border-t-2 border-dashed border-basil/30 md:block" aria-hidden="true" />}
@@ -131,13 +135,12 @@ export default function Landing() {
           className="nb-press group block rounded-xl bg-basil p-6 text-white focus-visible:outline-offset-4 sm:p-8"
         >
           <HandHeart size={28} className="text-sticker" aria-hidden="true" />
-          <h2 className="mt-3 text-2xl font-bold">Free donations</h2>
+          <h2 className="mt-3 text-2xl font-bold">{t('landing.donationsTitle')}</h2>
           <p className="mt-2 text-white/85">
-            Verified welfare organizations get the first hour on every donation, because they already know who needs food
-            and can carry larger amounts. After that, anyone can claim up to 3 free portions a day.
+            {t('landing.donationsBody')}
           </p>
           <p className="mt-4 inline-flex items-center gap-1 font-bold text-sticker">
-            See free food now <ArrowRight size={18} aria-hidden="true" className="transition group-hover:translate-x-1" />
+            {t('landing.donationsCta')} <ArrowRight size={18} aria-hidden="true" className="transition group-hover:translate-x-1" />
           </p>
         </Link>
         <Link
@@ -145,13 +148,12 @@ export default function Landing() {
           className="nb-press group block rounded-xl bg-sticker p-6 text-ink focus-visible:outline-offset-4 sm:p-8"
         >
           <Store size={28} aria-hidden="true" />
-          <h2 className="mt-3 text-2xl font-bold">Rescue deals</h2>
+          <h2 className="mt-3 text-2xl font-bold">{t('landing.dealsTitle')}</h2>
           <p className="mt-2 text-ink/80">
-            Providers can sell surplus at least 50% off instead of giving it away. You reserve online and pay cash at
-            pickup. FoodLoop never handles money.
+            {t('landing.dealsBody')}
           </p>
           <p className="mt-4 inline-flex items-center gap-1 font-bold text-basil">
-            See rescue deals now <ArrowRight size={18} aria-hidden="true" className="transition group-hover:translate-x-1" />
+            {t('landing.dealsCta')} <ArrowRight size={18} aria-hidden="true" className="transition group-hover:translate-x-1" />
           </p>
         </Link>
       </section>
@@ -159,22 +161,21 @@ export default function Landing() {
       <section className="grid gap-8 border-t border-line pt-10 md:grid-cols-3">
         <div>
           <Store className="text-basil" />
-          <h3 className="mt-2 font-bold">For restaurants and bakeries</h3>
-          <p className="mt-1 text-muted">Post in 20 seconds, or schedule it. Quantities update themselves as people reserve.</p>
-          <Link to="/register?role=PROVIDER" className="mt-2 inline-block font-bold text-basil hover:underline">Register your business</Link>
+          <h3 className="mt-2 font-bold">{t('landing.providersTitle')}</h3>
+          <p className="mt-1 text-muted">{t('landing.providersBody')}</p>
+          <Link to="/register?role=PROVIDER" className="mt-2 inline-block font-bold text-basil hover:underline">{t('landing.providersCta')}</Link>
         </div>
         <div>
           <Bike className="text-basil" />
-          <h3 className="mt-2 font-bold">For volunteers</h3>
-          <p className="mt-1 text-muted">Pick up food for organizations that can't collect it themselves, near where you are.</p>
-          <Link to="/register?role=VOLUNTEER" className="mt-2 inline-block font-bold text-basil hover:underline">Become a volunteer</Link>
+          <h3 className="mt-2 font-bold">{t('landing.volunteersTitle')}</h3>
+          <p className="mt-1 text-muted">{t('landing.volunteersBody')}</p>
+          <Link to="/register?role=VOLUNTEER" className="mt-2 inline-block font-bold text-basil hover:underline">{t('landing.volunteersCta')}</Link>
         </div>
         <div>
           <ShieldCheck className="text-basil" />
-          <h3 className="mt-2 font-bold">Food safety</h3>
+          <h3 className="mt-2 font-bold">{t('landing.safetyTitle')}</h3>
           <p className="mt-1 text-muted">
-            Providers stay responsible for what they list. FoodLoop records times and handling notes, closes listings at
-            their deadline, and lets anyone report a problem.
+            {t('landing.safetyBody')}
           </p>
         </div>
       </section>

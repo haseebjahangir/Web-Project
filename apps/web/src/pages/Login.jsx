@@ -5,11 +5,13 @@ import { useAction } from '../lib/hooks.js'
 import { SHOW_DEMO } from '../lib/api.js'
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '../components/DemoPanel.jsx'
 import { Button, Field, Input, Panel } from '../components/ui.jsx'
+import { useT } from '../lib/i18n.jsx'
 
 export default function Login() {
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const t = useT()
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState(null)
 
@@ -27,19 +29,19 @@ export default function Login() {
   return (
     <div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-2">
       <div>
-        <h1 className="text-3xl font-extrabold">Log in</h1>
-        <p className="mt-2 text-muted">Welcome back. Food is waiting.</p>
+        <h1 className="text-3xl font-extrabold">{t('login.title')}</h1>
+        <p className="mt-2 text-muted">{t('login.welcome')}</p>
         <form onSubmit={submit} className="mt-6 flex flex-col gap-4" noValidate>
-          <Field label="Email" id="email">
+          <Field label={t('login.email')} id="email">
             <Input id="email" type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
           </Field>
-          <Field label="Password" id="password">
+          <Field label={t('login.password')} id="password">
             <Input id="password" type="password" autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
           </Field>
           {error && <p className="font-bold text-tomato" role="alert">{error}</p>}
-          <Button type="submit" size="lg" busy={busy}>Log in</Button>
+          <Button type="submit" size="lg" busy={busy}>{t('auth.logIn')}</Button>
           <p className="text-muted">
-            New here? <Link to="/register" className="font-bold text-basil hover:underline">Create an account</Link>
+            {t('login.new')} <Link to="/register" className="font-bold text-basil hover:underline">{t('login.create')}</Link>
           </p>
         </form>
       </div>
