@@ -2,6 +2,7 @@
 // organizations pulse when they queue, volunteer dots travel to deliver.
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import L from 'leaflet'
+import { heatCircles } from '../../lib/heat.js'
 import 'leaflet/dist/leaflet.css'
 import { arcPoints, ISLAMABAD_BOUNDS } from '@foodloop/shared/geo'
 import { api, USE_MOCK } from '../../lib/api.js'
@@ -26,7 +27,7 @@ function reducer(state, action) {
 // Pins are buttons for screen readers and keyboards too: give each a name.
 const providerTitle = (p) => `${p.name}: ${p.listings?.length ? `${p.listings.length} ${p.listings.length === 1 ? 'listing' : 'listings'} open` : 'nothing open right now'}`
 
-export default function LiveMap({ className = '', scrollWheelZoom = true, showLegend = true, zoom = 12, bannerClassName }) {
+export default function LiveMap({ className = '', scrollWheelZoom = true, showLegend = true, zoom = 12, bannerClassName, heat = null }) {
   const box = useRef(null)
   const map = useRef(null)
   const layers = useRef({ providers: new Map(), orgs: new Map(), tasks: new Map() })
@@ -78,6 +79,16 @@ export default function LiveMap({ className = '', scrollWheelZoom = true, showLe
       layers.current = { providers: new Map(), orgs: new Map(), tasks: new Map() }
     }
   }, [scrollWheelZoom, zoom])
+
+  // Heat layer (#18): where food was rescued, circles sized by kg, under the pins.
+  useEffect(() => {
+    const m = map.current
+    if (!m || !heat?.length) return
+    const group = L.layerGroup(heatCircles(heat).map((c) =>
+      L.circle([c.lat, c.lng], { radius: c.radius, color: '#c0392b', weight: 1, fillColor: '#e4572e', fillOpacity: 0.28, interactive: true })
+        .bindTooltip(c.label))).addTo(m)
+    return () => group.remove()
+  }, [heat])
 
   // Offline fallback: draw the sectors so the pins still make sense.
   useEffect(() => {

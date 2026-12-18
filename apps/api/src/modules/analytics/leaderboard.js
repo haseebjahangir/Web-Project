@@ -6,6 +6,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { impactOf } from '@foodloop/shared/impact';
 import { badgesFor } from '@foodloop/shared/badges';
+import { pointFor } from '@foodloop/shared/geo';
 import { prisma } from '../../lib/prisma.js';
 import { now as clockNow, minutes } from '../../lib/clock.js';
 import { forbidden } from '../../lib/errors.js';
@@ -97,3 +98,34 @@ leaderboardRouter.patch('/me/leaderboard', requireAuth, requireRole('VOLUNTEER')
     const v = await prisma.volunteer.update({ where: { userId: req.user.id }, data: { showFirstName: req.valid.body.showFirstName } });
     res.json({ showFirstName: v.showFirstName });
   });
+
+// Rescue heatmap (#18): kg rescued by the sector the food came from, and by hour of
+// the day in Islamabad, over the last `days` days. Public, aggregate only.
+export async function rescueHeat(days) {
+  const since = new Date(clockNow().getTime() - days * minutes(60 * 24));
+  const rs = await prisma.reservation.findMany({
+    where: { status: 'COLLECTED', collectedAt: { gte: since } },
+    select: { quantity: true, collectedAt: true, listing: { select: { unit: true, mode: true, provider: { select: { area: true } } } } },
+  });
+  const round1 = (n) => Math.round(n * 10) / 10;
+  const bySector = new Map();
+  const hours = Array(24).fill(0);
+  for (const r of rs) {
+    const { kg } = impactOf([{ quantity: r.quantity, unit: r.listing.unit, mode: r.listing.mode }]);
+    const area = r.listing.provider.area;
+    if (area) bySector.set(area, (bySector.get(area) ?? 0) + kg);
+    hours[new Date(r.collectedAt.getTime() + minutes(300)).getUTCHours()] += kg;
+  }
+  const sectors = [...bySector]
+    .map(([area, kg]) => ({ area, ...pointFor({ area }), kg: round1(kg) }))
+    .filter((s) => s.lat != null)
+    .map(({ exact, ...s }) => s)
+    .sort((a, b) => b.kg - a.kg || a.area.localeCompare(b.area));
+  return { days, since: since.toISOString(), sectors, hours: hours.map(round1) };
+}
+
+leaderboardRouter.get('/analytics/heat', async (req, res) => {
+  const n = Number.parseInt(req.query.days, 10);
+  const days = Number.isFinite(n) ? Math.min(365, Math.max(1, n)) : 30;
+  res.json(await rescueHeat(days));
+});
