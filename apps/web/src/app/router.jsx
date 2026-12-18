@@ -34,6 +34,7 @@ export const router = createBrowserRouter([
         children: [
           { path: '/provider', ...page(() => import('../pages/provider/ProviderDashboard.jsx')) },
           { path: '/provider/new', ...page(() => import('../pages/provider/ListingForm.jsx')) },
+          { path: '/provider/bulk', ...page(() => import('../pages/provider/BulkPost.jsx')) },
           { path: '/provider/listings/:id', ...page(() => import('../pages/provider/ManageListing.jsx')) },
           { path: '/provider/listings/:id/edit', ...page(() => import('../pages/provider/ListingForm.jsx')) },
           { path: '/provider/schedules', ...page(() => import('../pages/provider/Schedules.jsx')) },

@@ -3,7 +3,7 @@ import multer from 'multer';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { createListingSchema, updateListingSchema, listingQuerySchema, reserveSchema, reportSchema, RULES } from '@foodloop/shared';
+import { bulkListingSchema, createListingSchema, updateListingSchema, listingQuerySchema, reserveSchema, reportSchema, RULES } from '@foodloop/shared';
 import { prisma } from '../../lib/prisma.js';
 import { now as clockNow } from '../../lib/clock.js';
 import { audit } from '../../lib/audit.js';
@@ -15,7 +15,7 @@ import { listingInclude, listingView, reservationInclude, reservationView } from
 import { viewerLimits, requestPortions } from '../allocation/reservation.service.js';
 import { waitlistPlace } from '../waitlist/waitlist.routes.js';
 import {
-  createListing, updateListing, publishListing, repostListing, removeListing, resumeListing, ownListing,
+  createListing, createListings, updateListing, publishListing, repostListing, removeListing, resumeListing, ownListing,
 } from './listing.service.js';
 import { announceListing } from '../live/announce.js';
 
@@ -126,6 +126,11 @@ listingRouter.get('/provider/listings/:id/reservations', requireAuth, requireRol
   const rows = await prisma.reservation.findMany({ where: { listingId: id }, include: reservationInclude, orderBy: { createdAt: 'desc' } });
   // Providers never see the collection code: the recipient reads it out.
   res.json({ listing: await fullListing(id), items: rows.map((r) => reservationView(r)) });
+});
+
+listingRouter.post('/listings/bulk', ...provider, validate({ body: bulkListingSchema }), async (req, res) => {
+  const ids = await createListings(req.user, req.valid.body.listings);
+  res.status(201).json({ listings: await Promise.all(ids.map(fullListing)) });
 });
 
 listingRouter.post('/listings', ...provider, validate({ body: createListingSchema }), async (req, res) => {

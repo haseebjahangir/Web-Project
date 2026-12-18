@@ -63,19 +63,37 @@ async function announceDonation(tx, listing) {
 }
 
 export async function createListing(user, d) {
-  const now = clockNow();
-  const deadline = new Date(d.deadline);
-  const problem = deadlineProblem(deadline, now);
-  if (problem) throw invalid({ deadline: problem });
-  const id = await prisma.$transaction(async (tx) => {
-    const listing = await tx.foodListing.create({ data: listingData(user.provider, d, now, deadline) });
-    await announceDonation(tx, listing);
-    await audit(tx, { actorId: user.id, action: 'LISTING_CREATED', entity: 'FoodListing', entityId: listing.id, details: { mode: listing.mode, quantity: listing.quantityTotal } });
-    return listing.id;
-  });
-  await announceListing('listing.posted', id);
-  await alertNewListingSafely(id);
+  const [id] = await createListings(user, [d], (_i, field) => field);
   return id;
+}
+
+/**
+ * Posts several listings in one transaction: all of them or none (#15). A bad
+ * deadline names its row through fieldName(index, field).
+ */
+export async function createListings(user, rows, fieldName = (i, field) => `listings.${i}.${field}`) {
+  const now = clockNow();
+  const problems = {};
+  rows.forEach((d, i) => {
+    const problem = deadlineProblem(new Date(d.deadline), now);
+    if (problem) problems[fieldName(i, 'deadline')] = problem;
+  });
+  if (Object.keys(problems).length) throw invalid(problems);
+  const ids = await prisma.$transaction(async (tx) => {
+    const created = [];
+    for (const d of rows) {
+      const listing = await tx.foodListing.create({ data: listingData(user.provider, d, now, new Date(d.deadline)) });
+      await announceDonation(tx, listing);
+      await audit(tx, { actorId: user.id, action: 'LISTING_CREATED', entity: 'FoodListing', entityId: listing.id, details: { mode: listing.mode, quantity: listing.quantityTotal } });
+      created.push(listing.id);
+    }
+    return created;
+  });
+  for (const id of ids) {
+    await announceListing('listing.posted', id);
+    await alertNewListingSafely(id);
+  }
+  return ids;
 }
 
 export async function ownListing(user, id) {

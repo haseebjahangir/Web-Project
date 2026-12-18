@@ -7,6 +7,7 @@ import { fromLocalInput, serverNow, toLocalInput } from '../../lib/time.js'
 import { useToast } from '../../components/Toast.jsx'
 import { Button, ChipGroup, Field, Input, Loading, PageHeader, Select, Textarea } from '../../components/ui.jsx'
 import CategoryArt from '../../components/CategoryArt.jsx'
+import { suggestCategory } from '@foodloop/shared'
 
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const PHOTO_MAX = 2 * 1024 * 1024
@@ -28,6 +29,14 @@ export default function ListingForm() {
   const [photo, setPhoto] = useState(null) // { file, url } chosen now, or { url } already saved
   useEffect(() => () => { if (photo?.file) URL.revokeObjectURL(photo.url) }, [photo])
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
+  // The category follows the name ("Chicken biryani" → Cooked meals) until the provider picks one.
+  const [categoryPicked, setCategoryPicked] = useState(editing)
+  const [suggested, setSuggested] = useState(false)
+  const setTitle = (title) => {
+    const guess = categoryPicked ? null : suggestCategory(title)
+    setForm((f) => ({ ...f, title, ...(guess && { category: guess }) }))
+    if (!categoryPicked) setSuggested(Boolean(guess))
+  }
 
   useEffect(() => {
     if (!editing) return
@@ -121,7 +130,7 @@ export default function ListingForm() {
         )}
 
         <Field label="What is it?" id="title" error={errors.title}>
-          <Input id="title" placeholder="e.g. Chicken biryani" value={form.title} onChange={(e) => set('title', e.target.value)} error={errors.title} />
+          <Input id="title" placeholder="e.g. Chicken biryani" value={form.title} onChange={(e) => setTitle(e.target.value)} error={errors.title} />
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-3">
@@ -133,8 +142,8 @@ export default function ListingForm() {
               {UNITS.map((u) => <option key={u}>{u}</option>)}
             </Select>
           </Field>
-          <Field label="Category" id="cat" error={errors.category}>
-            <Select id="cat" value={form.category} onChange={(e) => set('category', e.target.value)}>
+          <Field label="Category" id="cat" error={errors.category} hint={suggested ? 'Suggested from the name. Change it if it is wrong.' : undefined}>
+            <Select id="cat" value={form.category} onChange={(e) => { set('category', e.target.value); setCategoryPicked(true); setSuggested(false) }}>
               {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
             </Select>
           </Field>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CalendarClock, CopyPlus, Plus, Utensils } from 'lucide-react'
+import { CalendarClock, CopyPlus, Plus, Utensils, Rows3 } from 'lucide-react'
 import { api } from '../../lib/api.js'
 import { useAction, useApi } from '../../lib/hooks.js'
 import { formatDateTime } from '../../lib/time.js'
@@ -67,6 +67,7 @@ export default function ProviderDashboard() {
         actions={
           <>
             <Button variant="secondary" to="/provider/schedules"><CalendarClock size={18} /> Schedules</Button>
+            <Button variant="secondary" to="/provider/bulk"><Rows3 size={18} /> Post several</Button>
             <Button to="/provider/new"><Plus size={18} /> Post food</Button>
           </>
         }

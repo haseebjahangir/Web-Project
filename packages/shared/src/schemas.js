@@ -65,6 +65,11 @@ const listingFields = {
 
 export const createListingSchema = z.object(listingFields).superRefine(checkPrice);
 
+// Several listings in one go (#15): 1 to 10 rows, each checked like a single listing.
+export const bulkListingSchema = z.object({
+  listings: z.array(createListingSchema).min(1, 'Add at least one row.').max(10, 'Post at most 10 listings at a time.'),
+});
+
 // Every field optional. Mode cannot change after posting.
 export const updateListingSchema = z.object({
   ...Object.fromEntries(Object.entries(listingFields).map(([k, v]) => [k, v.optional()])),
