@@ -12,8 +12,8 @@ import Ticker from './Ticker.jsx'
 
 const navByRole = {
   RECIPIENT: [['/browse', 'Find food'], ['/me/reservations', 'My reservations']],
-  ORGANIZATION: [['/browse', 'Find food'], ['/me/reservations', 'My reservations']],
-  PROVIDER: [['/provider', 'My listings'], ['/provider/new', 'Post food'], ['/provider/schedules', 'Schedules']],
+  ORGANIZATION: [['/browse', 'Find food'], ['/me/reservations', 'My reservations'], ['/report', 'Report']],
+  PROVIDER: [['/provider', 'My listings'], ['/provider/new', 'Post food'], ['/provider/schedules', 'Schedules'], ['/report', 'Report']],
   VOLUNTEER: [['/volunteer', 'Pickups'], ['/browse', 'Listings']],
   ADMIN: [['/admin', 'Overview'], ['/admin/verifications', 'Verifications'], ['/admin/reports', 'Reports'], ['/admin/users', 'Users'], ['/admin/activity', 'Activity']],
 }
@@ -119,7 +119,7 @@ export default function Layout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:p-2">
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 border-b-2 border-ink bg-crate/95 backdrop-blur">
+      <header className="sticky top-0 z-30 print:hidden border-b-2 border-ink bg-crate/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
           <Logo />
           <nav className="ml-4 hidden items-center gap-1 md:flex" aria-label="Main">
@@ -163,21 +163,23 @@ export default function Layout() {
           </nav>
         )}
       </header>
-      <Ticker />
+      <div className="print:hidden"><Ticker /></div>
 
       <main id="main" className={`mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-10 ${SHOW_DEMO ? 'pb-20 sm:pb-20' : ''}`}>
         {/* Keyed by path: each page fades and rises in (index.css .fl-page). */}
         <div key={location.pathname} className="fl-page"><Outlet /></div>
       </main>
 
-      <footer className="border-t border-line">
+      <footer className="border-t border-line print:hidden">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted sm:flex-row sm:justify-between">
           <p>FoodLoop, an Islamabad pilot for CSC336 Web Technologies at COMSATS</p>
           <p>Providers are responsible for food suitability. Report anything that looks wrong.</p>
         </div>
       </footer>
-      <DemoPanel />
-      <LiveToasts />
+      <div className="print:hidden">
+        <DemoPanel />
+        <LiveToasts />
+      </div>
     </div>
   )
 }

@@ -253,3 +253,13 @@ h1, h2, h3 {
 @keyframes fl-page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .fl-page { animation: fl-page-in 180ms ease-out both; }
 @media (prefers-reduced-motion: reduce) { .fl-page { animation: none; } }
+
+/* Printing the impact report (and any page): paper colours, no shadows, no motion. */
+@media print {
+  html, html.dark { --color-paper: #fff; --color-crate: #fff; --color-ink: #111; --color-muted: #444; }
+  body { background: #fff !important; color: #111; }
+  .nb, .nb-lg, .nb-press { box-shadow: none !important; }
+  .fl-page { animation: none !important; }
+  main { padding-top: 0 !important; max-width: none !important; }
+  .break-avoid { break-inside: avoid; }
+}

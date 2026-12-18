@@ -191,6 +191,7 @@ export const api = {
   map: () => request('GET', '/map'),
   platformImpact: () => request('GET', '/impact'),
   myImpact: () => request('GET', '/me/impact'),
+  report: () => request('GET', '/me/report'),
   // Follows, nearby alerts and phone notifications
   follows: () => request('GET', '/me/follows'),
   follow: (what) => request('POST', '/me/follows', what),

@@ -19,7 +19,10 @@ export const router = createBrowserRouter([
       { path: '/register', ...page(() => import('../pages/Register.jsx')) },
       {
         element: <RoleGuard roles={['PROVIDER', 'ORGANIZATION']} />,
-        children: [{ path: '/pending', ...page(() => import('../pages/Pending.jsx')) }],
+        children: [
+          { path: '/pending', ...page(() => import('../pages/Pending.jsx')) },
+          { path: '/report', ...page(() => import('../pages/ImpactReport.jsx')) },
+        ],
       },
       {
         element: <RoleGuard roles={['RECIPIENT', 'ORGANIZATION']} />,

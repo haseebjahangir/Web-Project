@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { requireAuth, requireRole } from '../../middleware/auth.js';
 import { providerImpact } from './analytics.service.js';
-import { platformImpact, personalImpact } from './impact.service.js';
+import { platformImpact, personalImpact, impactReport } from './impact.service.js';
 
 export const analyticsRouter = Router();
 
@@ -17,4 +17,9 @@ analyticsRouter.get('/impact', async (_req, res) => {
 // Your own rescues (#11): this month in Islamabad, and all time.
 analyticsRouter.get('/me/impact', requireAuth, async (req, res) => {
   res.json(await personalImpact(req.user));
+});
+
+// Printable impact report (#13): providers and organizations.
+analyticsRouter.get('/me/report', requireAuth, async (req, res) => {
+  res.json(await impactReport(req.user));
 });

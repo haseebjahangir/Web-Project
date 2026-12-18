@@ -57,3 +57,55 @@ export async function personalImpact(user) {
   const [thisMonth, allTime] = await Promise.all([collectedImpact({ ...where, collectedAt: { gte: since } }), collectedImpact(where)]);
   return { thisMonth, allTime, month: since.toISOString() };
 }
+
+const DAY_MS = minutes(60 * 24);
+const localDate = (d) => new Date(d.getTime() + minutes(PKT_OFFSET_MIN)).toISOString().slice(0, 10);
+
+/**
+ * Impact report (#13) for a provider or an organization: the last 7 days (today
+ * included) and this calendar month, meals per day for the chart, and the top items.
+ */
+export async function impactReport(user) {
+  let where;
+  let name;
+  if (user.role === 'PROVIDER' && user.provider) {
+    where = { listing: { providerId: user.provider.id } };
+    name = user.provider.businessName;
+  } else if (user.role === 'ORGANIZATION' && user.organization) {
+    where = { requesterId: user.id };
+    name = user.organization.name;
+  } else {
+    throw forbidden('The impact report is for food businesses and welfare organizations.');
+  }
+  const now = clockNow();
+  const weekStart = new Date(startOfLocalDay(now).getTime() - 6 * DAY_MS);
+  const month = monthStart(now);
+  const since = weekStart < month ? weekStart : month;
+  const rows = await prisma.reservation.findMany({
+    where: { ...where, status: 'COLLECTED', collectedAt: { gte: since } },
+    select: { quantity: true, collectedAt: true, listing: { select: { title: true, unit: true, mode: true, price: true, originalPrice: true } } },
+  });
+  const flat = (rs) => rs.map((r) => ({ quantity: r.quantity, ...r.listing }));
+  const inWeek = rows.filter((r) => r.collectedAt >= weekStart);
+  const inMonth = rows.filter((r) => r.collectedAt >= month);
+
+  const byDay = Array.from({ length: 7 }, (_, i) => {
+    const start = new Date(weekStart.getTime() + i * DAY_MS);
+    const end = new Date(start.getTime() + DAY_MS);
+    const day = inWeek.filter((r) => r.collectedAt >= start && r.collectedAt < end);
+    const { meals, kg } = impactOf(flat(day));
+    return { date: localDate(start), meals, kg };
+  });
+
+  const items = new Map();
+  for (const r of inMonth) {
+    const key = `${r.listing.title}\u0000${r.listing.unit}`;
+    items.set(key, { title: r.listing.title, unit: r.listing.unit, quantity: (items.get(key)?.quantity ?? 0) + r.quantity });
+  }
+  const topItems = [...items.values()].sort((a, b) => b.quantity - a.quantity).slice(0, 5);
+
+  return {
+    name, role: user.role, generatedAt: now.toISOString(), weekStart: weekStart.toISOString(), monthStart: month.toISOString(),
+    week: impactOf(flat(inWeek)), month: impactOf(flat(inMonth)), byDay, topItems,
+  };
+}
