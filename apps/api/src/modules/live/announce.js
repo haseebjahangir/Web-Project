@@ -80,7 +80,7 @@ export function announceCollected(reservationId, { taskWasDelivered } = {}) {
     // Only a pickup a volunteer actually carried shows a delivery on the map.
     if (r.task?.volunteerId && !taskWasDelivered) await announceTask('task.delivered', r.task.id);
     const l = await loadListing(r.listingId);
-    publish('handover.confirmed', { listingId: r.listingId, title: l.title, unit: l.unit, quantity: r.quantity, who: actorLabel(r.requester) });
+    publish('handover.confirmed', { reservationId: r.id, listingId: r.listingId, title: l.title, unit: l.unit, quantity: r.quantity, who: actorLabel(r.requester) });
     publish('listing.updated', { listing: publicListing(l) });
     publish('impact.changed', {});
   });

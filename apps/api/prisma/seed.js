@@ -167,7 +167,10 @@ export async function seed(prisma, { tonight = true } = {}) {
         await handover(r.id, '000000', { providerConfirmed: true, providerConfirmedAt: collectedAt, recipientConfirmed: true, recipientConfirmedAt: collectedAt });
         if (r.needsVolunteer) {
           await prisma.collectionTask.create({
-            data: { reservationId: r.id, volunteerId: (rand() < 0.5 ? ahmad : maryam).id, status: 'DELIVERED', createdAt: r.confirmedAt, acceptedAt: r.confirmedAt, pickedUpAt: collectedAt, deliveredAt: new Date(collectedAt.getTime() + 25 * MIN) },
+            data: { reservationId: r.id, volunteerId: (rand() < 0.5 ? ahmad : maryam).id, status: 'DELIVERED', createdAt: r.confirmedAt, acceptedAt: r.confirmedAt,
+              // Picked up, carried over, then the organization confirms it arrived (collectedAt).
+              pickedUpAt: new Date(Math.max(r.confirmedAt.getTime() + 5 * MIN, collectedAt.getTime() - 25 * MIN)),
+              deliveredAt: new Date(Math.max(r.confirmedAt.getTime() + 6 * MIN, collectedAt.getTime() - 3 * MIN)) },
           });
         }
       }

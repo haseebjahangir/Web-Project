@@ -36,7 +36,8 @@ export default function Presenter() {
 
   useLive((e) => {
     const line = feedLine(e)
-    if (line) setFeed((f) => [{ id: e.id, at: e.at, line }, ...f.filter((x) => x.id !== e.id)].slice(0, FEED_MAX))
+    const story = e.type === 'handover.confirmed' && e.data?.reservationId ? `/story/${e.data.reservationId}` : null
+    if (line) setFeed((f) => [{ id: e.id, at: e.at, line, story }, ...f.filter((x) => x.id !== e.id)].slice(0, FEED_MAX))
   }, LIVE_TYPES)
 
   useEffect(() => {
@@ -89,6 +90,7 @@ export default function Presenter() {
               {feed.map((f, i) => (
                 <li key={f.id} className={`fl-page border-l-4 pl-2 text-sm ${i === 0 ? 'border-tomato font-bold' : 'border-line'}`}>
                   <span className="tabular mr-1 text-xs text-muted">{formatTime(f.at)}</span>{f.line}
+                  {f.story && <> <Link to={f.story} className="font-bold text-basil underline">Its story</Link></>}
                 </li>
               ))}
             </ol>

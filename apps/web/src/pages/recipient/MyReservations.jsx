@@ -171,6 +171,7 @@ export default function MyReservations() {
                   <p className="font-bold">{r.quantity} {r.listing?.unit} · {r.listing?.title}</p>
                   <p className="text-sm text-muted">{r.listing?.provider.name} · {formatDateTime(r.createdAt)}</p>
                   {r.rejectReason && <p className="text-sm text-muted">{r.rejectReason}</p>}
+                  {r.status === 'COLLECTED' && <Link to={`/story/${r.id}`} className="text-sm font-bold text-basil underline underline-offset-2">See its story</Link>}
                   {r.status === 'COLLECTED' && (r.rating
                     ? <p className="mt-1 flex items-center gap-2 text-sm text-muted">You rated it <StarsShown stars={r.rating.stars} /></p>
                     : rateable(r) && <RatePickup reservationId={r.id} onDone={reload} />)}
