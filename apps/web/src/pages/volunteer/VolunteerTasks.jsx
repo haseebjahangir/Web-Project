@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import DirectionsLink from '../../components/DirectionsLink.jsx'
 import { Bike, CheckCircle2, MapPin, PackageCheck } from 'lucide-react'
 import { api } from '../../lib/api.js'
 import { useAction, useApi } from '../../lib/hooks.js'
@@ -52,6 +53,7 @@ function TaskCard({ task, mine }) {
         <div className="min-w-0 flex-1">
           <p className="text-lg font-bold">{units(r.quantity, l.unit)} · {l.title}</p>
           <p className="mt-1 flex items-start gap-1 text-sm"><MapPin size={14} className="mt-1 shrink-0" /> <span><strong>Pick up:</strong> {l.provider.name}, {l.address}, {l.area}</span></p>
+          <DirectionsLink provider={l.provider} address={l.address} area={l.area} className="mt-2" />
           <p className="mt-1 flex items-start gap-1 text-sm"><Bike size={14} className="mt-1 shrink-0" /> <span><strong>Deliver to:</strong> {r.requester.name}, {r.requester.area}</span></p>
           <p className="mt-1 text-sm text-muted">Collect before {formatDateTime(l.deadline, l.timezone)}</p>
         </div>

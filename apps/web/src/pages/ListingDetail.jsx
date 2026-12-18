@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import DirectionsLink from '../components/DirectionsLink.jsx'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AlertTriangle, ArrowLeft, Flag, Info, MapPin, ShieldAlert, Users } from 'lucide-react'
 import { api } from '../lib/api.js'
@@ -225,6 +226,7 @@ export default function ListingDetail() {
             </div>
           </dl>
           <MiniMap provider={listing.provider} className="mt-4" />
+          <DirectionsLink provider={listing.provider} address={listing.address} area={listing.area} className="mt-3" />
 
           {listing.handlingNotes && (
             <div className="mt-6 flex gap-3 rounded-lg bg-sticker/30 p-4">

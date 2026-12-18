@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import DirectionsLink from '../../components/DirectionsLink.jsx'
 import { Link } from 'react-router-dom'
 import { AlarmClock, MapPin, PackageCheck, ShoppingBasket } from 'lucide-react'
 import { api } from '../../lib/api.js'
@@ -53,7 +54,8 @@ function ActiveReservation({ r }) {
           <h2 className="mt-2 text-xl font-bold">
             <Link to={`/listings/${l.id}`} className="hover:text-basil">{units(r.quantity, l.unit)} · {l.title}</Link>
           </h2>
-          <p className="mt-1 flex items-center gap-1 text-muted"><MapPin size={14} /> {l.provider.name}, {l.address}, {l.area}</p>
+          <p className="mt-1 flex items-center gap-1 text-muted"><MapPin size={14} aria-hidden="true" /> {l.provider.name}, {l.address}, {l.area}</p>
+          <DirectionsLink provider={l.provider} address={l.address} area={l.area} className="mt-2" />
           <p className="mt-1 text-sm text-muted">Collect before {formatDateTime(l.deadline, l.timezone)}</p>
           <WhyPanel reasons={r.reasons} className="mt-2" />
         </div>
