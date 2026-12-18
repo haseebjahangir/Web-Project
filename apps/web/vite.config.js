@@ -2,9 +2,13 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import basicSsl from '@vitejs/plugin-basic-ssl'
 
-export default defineConfig({
+// `npm run dev:phone`: reachable from phones on the same Wi-Fi, over HTTPS, because
+// browsers only allow the camera (QR scanning) and location on secure pages.
+export default defineConfig(({ mode }) => ({
   plugins: [
+    ...(mode === 'phone' ? [basicSsl()] : []),
     react(),
     tailwindcss(),
     // Installable app (#10). Only the app shell is cached: API calls, the live
@@ -40,10 +44,11 @@ export default defineConfig({
   optimizeDeps: { include: ['qrcode', 'jsqr'] },
   server: {
     port: 5173,
+    host: mode === 'phone' ? true : undefined,
     // When the real API runs (apps/api on port 4000), requests to /api go there.
     proxy: {
       '/api': 'http://localhost:4000',
       '/uploads': 'http://localhost:4000',
     },
   },
-})
+}))

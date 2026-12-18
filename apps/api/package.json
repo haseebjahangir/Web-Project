@@ -10,7 +10,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:reset": "prisma generate && prisma migrate deploy && npm run db:seed",
     "db:seed": "node --env-file=.env prisma/seed.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "start:prod": "prisma migrate deploy && node src/server.js"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

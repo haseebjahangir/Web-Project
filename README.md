@@ -92,6 +92,14 @@ The home page is a live map of Islamabad (Leaflet and OpenStreetMap). Open it on
 | Distances | Signed-in users see how far each listing is, and can sort by **Nearest** or use their phone's location. Each listing has a small map. |
 | Installable app | In Chrome or Edge on a phone, "Add to Home screen" installs FoodLoop as an app (needs `npm run build` and `npm run preview -w apps/web`, or a deployed copy). |
 
+## On phones and online
+
+- **Phones on the same Wi-Fi:** `npm run dev:phone`, then open the `https://192.168…:5173`
+  address it prints (accept the one-time certificate warning). HTTPS lets the camera
+  (QR scanning) and location work.
+- **Online:** `render.yaml` sets up the site and its database on Render. Step-by-step
+  guide: [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Tests
 
 With the database running (`npm run db` or `npm run dev`):

@@ -21,9 +21,14 @@ import { liveRouter } from './modules/live/live.routes.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-export function createApp() {
+const defaultWebDist = path.join(here, '..', '..', 'web', 'dist');
+
+/** webDist: the built React app to serve as well (production does this by default). */
+export function createApp({ webDist = config.isProduction ? defaultWebDist : null } = {}) {
   const app = express();
   app.disable('x-powered-by');
+  // Hosting puts one proxy in front: trust it for the visitor's IP (login rate limits) and HTTPS (secure cookies).
+  if (config.isProduction) app.set('trust proxy', 1);
   app.use(helmet({
     contentSecurityPolicy: {
       // The live map loads OpenStreetMap tiles; the photo picker previews a local blob.
@@ -51,8 +56,7 @@ export function createApp() {
   app.use('/api/v1', api);
 
   // In production the API also serves the built React app.
-  const webDist = path.join(here, '..', '..', 'web', 'dist');
-  if (config.isProduction && existsSync(webDist)) {
+  if (webDist && existsSync(webDist)) {
     app.use(express.static(webDist));
     app.get(/^(?!\/api\/).*/, (_req, res) => res.sendFile(path.join(webDist, 'index.html')));
   }

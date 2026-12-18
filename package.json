@@ -11,7 +11,9 @@
     "setup": "node apps/api/scripts/ensure-env.js && npm run db:reset --workspace apps/api",
     "dev": "concurrently -n db,api,web -c gray,green,cyan \"npm run db -w apps/api\" \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
     "test": "npm test --workspace apps/api",
-    "build": "npm run build --workspace apps/web"
+    "build": "npm run build --workspace apps/web",
+    "dev:phone": "concurrently -n db,api,web -c gray,green,cyan \"npm run db -w apps/api\" \"npm run dev -w apps/api\" \"npm run dev:phone -w apps/web\"",
+    "start": "npm run start:prod -w apps/api"
   },
   "devDependencies": {
     "concurrently": "^9.2.5"
