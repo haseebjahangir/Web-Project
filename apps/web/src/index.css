@@ -46,7 +46,7 @@ html.dark {
   --color-ink: #e8efe9;
   --color-muted: #a3b1aa;
   --color-line: #2e3b35;
-  --color-tomato: #e5564a;
+  --color-tomato: #ff6b5e;      /* red as text on dark: 5.9:1 */
   --color-tomato-dark: #ff8f84;
   --color-kraft: #3d3122;
   --color-kraft-ink: #e8cf9f;
@@ -54,6 +54,8 @@ html.dark {
 }
 /* Basil as text (headings, links) needs a lighter green on the dark background. */
 html.dark .text-basil { color: #8fd6b0; }
+/* Red as a fill keeps white lettering readable (5.4:1); as text it uses the lighter token. */
+html.dark :is(.bg-tomato, .hover\:bg-tomato:hover) { background-color: #c0392b; }
 /* Yellow stickers keep dark lettering in both themes. */
 html.dark :is(.bg-sticker, .bg-sticker *) { color: #16201c; }
 /* Map: night tiles, dark popups. */

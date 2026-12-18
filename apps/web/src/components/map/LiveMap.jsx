@@ -23,6 +23,9 @@ function reducer(state, action) {
   return mapReducer(state, action.event, action.now)
 }
 
+// Pins are buttons for screen readers and keyboards too: give each a name.
+const providerTitle = (p) => `${p.name}: ${p.listings?.length ? `${p.listings.length} ${p.listings.length === 1 ? 'listing' : 'listings'} open` : 'nothing open right now'}`
+
 export default function LiveMap({ className = '', scrollWheelZoom = true, showLegend = true, zoom = 12, bannerClassName }) {
   const box = useRef(null)
   const map = useRef(null)
@@ -101,11 +104,11 @@ export default function LiveMap({ className = '', scrollWheelZoom = true, showLe
 
     sync(reg.providers, Object.values(state.providers), (p) => {
       const icon = providerIcon(p, { lit: lit('provider', p.id) })
-      return { key: icon.options.html + providerPopup(p), create: () => L.marker([p.lat, p.lng], { icon, riseOnHover: true }).bindPopup(providerPopup(p)).addTo(m), update: (mk) => { mk.setIcon(icon); mk.setPopupContent(providerPopup(p)) } }
+      return { key: icon.options.html + providerPopup(p), create: () => L.marker([p.lat, p.lng], { icon, riseOnHover: true, title: providerTitle(p) }).bindPopup(providerPopup(p)).addTo(m), update: (mk) => { mk.options.title = providerTitle(p); mk.setIcon(icon); mk.setPopupContent(providerPopup(p)) } }
     })
     sync(reg.orgs, Object.values(state.organizations), (o) => {
       const icon = orgIcon(o, { pulse: lit('org', o.id) })
-      return { key: icon.options.html + orgPopup(o), create: () => L.marker([o.lat, o.lng], { icon }).bindPopup(orgPopup(o)).addTo(m), update: (mk) => { mk.setIcon(icon); mk.setPopupContent(orgPopup(o)) } }
+      return { key: icon.options.html + orgPopup(o), create: () => L.marker([o.lat, o.lng], { icon, title: `${o.name}: welfare organization` }).bindPopup(orgPopup(o)).addTo(m), update: (mk) => { mk.setIcon(icon); mk.setPopupContent(orgPopup(o)) } }
     })
 
     const tasks = Object.values(state.tasks)
@@ -118,7 +121,7 @@ export default function LiveMap({ className = '', scrollWheelZoom = true, showLe
         key,
         create: () => {
           const line = L.polyline(arcPoints(from, to), { className: 'fl-route', interactive: false }).addTo(m)
-          const dot = L.marker([pos.lat, pos.lng], { icon: volunteerIcon(), interactive: false, zIndexOffset: 500 }).addTo(m)
+          const dot = L.marker([pos.lat, pos.lng], { icon: volunteerIcon(), interactive: false, keyboard: false, zIndexOffset: 500 }).addTo(m)
           return { line, dot, remove: () => { line.remove(); dot.remove() } }
         },
         update: (layer) => {
