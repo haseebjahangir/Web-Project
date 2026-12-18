@@ -14,7 +14,7 @@ import { priorityEndsAt, capLiftsAt } from './allocation/rules.js';
 export const userInclude = { provider: true, organization: true, volunteer: true };
 
 export const listingInclude = {
-  provider: { select: { userId: true, businessName: true, area: true, address: true, lat: true, lng: true } },
+  provider: { select: { userId: true, businessName: true, area: true, address: true, lat: true, lng: true, ratingSum: true, ratingCount: true, ratingDescribed: true } },
   _count: { select: { reservations: { where: { status: 'QUEUED' } } } },
 };
 
@@ -22,6 +22,7 @@ export const reservationInclude = {
   listing: { include: listingInclude },
   requester: { include: userInclude },
   handover: true,
+  rating: true,
   task: { include: { volunteer: { include: { user: { select: { id: true, name: true, phone: true } } } } } },
 };
 
@@ -51,6 +52,7 @@ function profileOf(u) {
     return {
       businessName: p.businessName, businessType: p.businessType, address: p.address, timezone: p.timezone,
       verificationStatus: p.verificationStatus, verifiedAt: p.verifiedAt, rejectionReason: p.rejectionReason,
+      rating: providerRating(p),
     };
   }
   if (u.organization) {
@@ -128,7 +130,7 @@ export function listingView(l) {
     windowClosed: l.windowClosed,
     templateId: l.scheduleId,
     photo: l.imageUrl,
-    provider: { id: l.provider.userId, name: l.provider.businessName, area: l.provider.area, ...pointFor(l.provider) },
+    provider: { id: l.provider.userId, name: l.provider.businessName, area: l.provider.area, ...pointFor(l.provider), rating: providerRating(l.provider) },
     priorityEndsAt: l.mode === 'DONATION' ? priorityEndsAt(l.listedAt, l.deadline) : null,
     capLiftsAt: capLiftsAt(l.listedAt, l.deadline),
     queuedCount: l._count?.reservations ?? 0,
@@ -140,6 +142,16 @@ export function listingView(l) {
 // ---------------------------------------------------------------------------
 
 // showCode: only the requester and the volunteer who accepted the pickup see it.
+/** { average (1 decimal), count, asDescribedPct } or null before the first rating. Never who rated. */
+export function providerRating(p) {
+  if (!p?.ratingCount) return null;
+  return {
+    average: Math.round((p.ratingSum / p.ratingCount) * 10) / 10,
+    count: p.ratingCount,
+    asDescribedPct: Math.round((p.ratingDescribed / p.ratingCount) * 100),
+  };
+}
+
 export function reservationView(r, { showCode = false } = {}) {
   const h = r.handover;
   return {
@@ -160,6 +172,7 @@ export function reservationView(r, { showCode = false } = {}) {
     expiresAt: r.holdExpiresAt,
     confirmedAt: r.confirmedAt,
     collectedAt: r.collectedAt,
+    rating: r.rating ? { stars: r.rating.stars, asDescribed: r.rating.asDescribed, note: r.rating.note } : null,
     listing: r.listing ? listingView(r.listing) : null,
     requester: r.requester
       ? { id: r.requester.id, name: displayName(r.requester), role: r.requester.role, area: r.requester.area, phone: r.requester.phone }

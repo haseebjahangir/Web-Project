@@ -60,3 +60,12 @@ export async function listingRow(id) {
 export function balanced(l) {
   return l.quantityAvailable + l.quantityReserved + l.quantityCollected + l.quantityExpired === l.quantityTotal;
 }
+
+// Reserves and confirms: a reservation waiting for handover, with its collection code.
+export async function confirmed(user, listingId, quantity, needsVolunteer = false) {
+  const r = await as(user).post(`/listings/${listingId}/reservations`, { quantity });
+  if (r.status !== 201) throw new Error(`reserve failed: ${JSON.stringify(r.body)}`);
+  const c = await as(user).post(`/reservations/${r.body.reservation.id}/confirm`, { needsVolunteer });
+  if (c.status !== 200) throw new Error(`confirm failed: ${JSON.stringify(c.body)}`);
+  return c.body.reservation;
+}

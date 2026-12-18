@@ -15,6 +15,8 @@ import WhyPanel from '../../components/WhyPanel.jsx'
 import QrCode from '../../components/QrCode.jsx'
 import MyImpact from '../../components/MyImpact.jsx'
 import AlertsPanel from '../../components/AlertsPanel.jsx'
+import { serverNow } from '../../lib/time.js'
+import { RatePickup, StarsShown } from '../../components/Rating.jsx'
 
 function HoldTimer({ expiresAt }) {
   const now = useNow(1000)
@@ -116,6 +118,10 @@ function ActiveReservation({ r }) {
   )
 }
 
+// Ask for a rating while the pickup is fresh in mind: the last 7 days.
+const RATE_WITHIN_MS = 7 * 24 * 60 * 60 * 1000
+const rateable = (r) => r.collectedAt && serverNow() - new Date(r.collectedAt).getTime() < RATE_WITHIN_MS
+
 export default function MyReservations() {
   const { user } = useAuth()
   const { data, loading, error, reload } = useApi(() => api.myReservations(), [], { interval: 15000 })
@@ -163,6 +169,9 @@ export default function MyReservations() {
                   <p className="font-bold">{r.quantity} {r.listing?.unit} · {r.listing?.title}</p>
                   <p className="text-sm text-muted">{r.listing?.provider.name} · {formatDateTime(r.createdAt)}</p>
                   {r.rejectReason && <p className="text-sm text-muted">{r.rejectReason}</p>}
+                  {r.status === 'COLLECTED' && (r.rating
+                    ? <p className="mt-1 flex items-center gap-2 text-sm text-muted">You rated it <StarsShown stars={r.rating.stars} /></p>
+                    : rateable(r) && <RatePickup reservationId={r.id} onDone={reload} />)}
                   <WhyPanel reasons={r.reasons} className="mt-1" />
                 </div>
                 <StatusPill status={r.status} />

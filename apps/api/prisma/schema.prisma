@@ -120,6 +120,10 @@ model FoodProvider {
   verificationStatus VerificationStatus @default(PENDING)
   verifiedAt         DateTime?          @db.Timestamptz(3)
   rejectionReason    String?
+  // Running totals of pickup ratings (Rating), so listings show the average without a query.
+  ratingSum          Int                @default(0)
+  ratingCount        Int                @default(0)
+  ratingDescribed    Int                @default(0) // ratings that said "as described"
 
   listings  FoodListing[]
   schedules SurplusSchedule[]
@@ -223,6 +227,7 @@ model Reservation {
 
   task     CollectionTask?
   handover HandoverRecord?
+  rating   Rating?
 
   @@index([status, holdExpiresAt])
   @@index([listingId, status])
@@ -362,4 +367,15 @@ model PushSubscription {
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 
   @@index([userId])
+}
+
+// The requester's rating of a collected pickup: one per reservation.
+model Rating {
+  id            Int         @id @default(autoincrement())
+  reservationId Int         @unique
+  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  stars         Int
+  asDescribed   Boolean
+  note          String?
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
 }

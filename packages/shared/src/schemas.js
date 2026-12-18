@@ -138,3 +138,10 @@ export const updateTemplateSchema = z.object({
   days: z.array(z.coerce.number().int().min(0).max(6)).min(1, 'Choose at least one day.').optional(),
   title: text(3, 100, 'Give the food a name of at least 3 characters.').optional(),
 });
+
+/** Rating a collected pickup: 1–5 stars, whether it was as described, an optional note. */
+export const ratingSchema = z.object({
+  stars: z.number({ message: 'Choose 1 to 5 stars.' }).int().min(1, 'Choose 1 to 5 stars.').max(5, 'Choose 1 to 5 stars.'),
+  asDescribed: z.boolean({ message: 'Say whether the food was as described.' }),
+  note: z.string().trim().max(300, 'Keep the note under 300 characters.').optional().transform((v) => v || undefined),
+});

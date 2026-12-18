@@ -1,9 +1,10 @@
 import express from 'express';
-import { confirmReservationSchema, verifyCodeSchema } from '@foodloop/shared';
+import { confirmReservationSchema, ratingSchema, verifyCodeSchema } from '@foodloop/shared';
 import { prisma } from '../../lib/prisma.js';
 import { validate } from '../../middleware/validate.js';
 import { requireAuth, requireRole } from '../../middleware/auth.js';
-import { notFound } from '../../lib/errors.js';
+import { conflict, forbidden, notFound } from '../../lib/errors.js';
+import { audit } from '../../lib/audit.js';
 import { reservationInclude, reservationView, strikeCount } from '../views.js';
 import {
   confirmPickup, cancelReservation, confirmReceived, verifyCollectionCode, donationPortionsToday,
@@ -45,4 +46,29 @@ reservationRouter.post('/reservations/:id/received', ...requester, async (req, r
 reservationRouter.post('/reservations/:id/verify-code', requireAuth, requireRole('PROVIDER'), validate({ body: verifyCodeSchema }), async (req, res) => {
   const r = await verifyCollectionCode(req.user, idParam(req), req.valid.body.code);
   res.json({ reservation: reservationView(r) });
+});
+
+// Rate a collected pickup (once). The provider's running totals update in the same
+// transaction, so listings show the new average straight away.
+reservationRouter.post('/reservations/:id/rating', requireAuth, validate({ body: ratingSchema }), async (req, res) => {
+  const id = idParam(req);
+  const r = await prisma.reservation.findUnique({ where: { id }, include: { listing: true, rating: true } });
+  if (!r) throw notFound('Reservation');
+  if (r.requesterId !== req.user.id) throw forbidden('Only the person who collected this food can rate it.');
+  if (r.status !== 'COLLECTED') throw conflict('NOT_COLLECTED', 'You can rate a pickup once you have collected it.');
+  if (r.rating) throw conflict('ALREADY_RATED', 'You have already rated this pickup.');
+  const { stars, asDescribed, note } = req.valid.body;
+  const rating = await prisma.$transaction(async (tx) => {
+    const created = await tx.rating.create({ data: { reservationId: id, stars, asDescribed, note } });
+    await tx.foodProvider.update({
+      where: { id: r.listing.providerId },
+      data: { ratingSum: { increment: stars }, ratingCount: { increment: 1 }, ratingDescribed: { increment: asDescribed ? 1 : 0 } },
+    });
+    await audit(tx, { actorId: req.user.id, action: 'PICKUP_RATED', entity: 'Reservation', entityId: id, details: { stars, asDescribed } });
+    return created;
+  }).catch((err) => {
+    if (err?.code === 'P2002') throw conflict('ALREADY_RATED', 'You have already rated this pickup.');
+    throw err;
+  });
+  res.status(201).json({ rating: { stars: rating.stars, asDescribed: rating.asDescribed, note: rating.note } });
 });

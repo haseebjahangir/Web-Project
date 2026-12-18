@@ -9,6 +9,7 @@ import DeadlineTag from '../../components/DeadlineTag.jsx'
 import { Button, EmptyState, ErrorNote, Loading, ModeBadge, PageHeader, Panel, StatusPill } from '../../components/ui.jsx'
 import { units } from '../../lib/constants.js'
 import MyImpact from '../../components/MyImpact.jsx'
+import { ProviderRating } from '../../components/Rating.jsx'
 
 function DraftCard({ l }) {
   const toast = useToast()
@@ -61,7 +62,8 @@ export default function ProviderDashboard() {
     <div>
       <PageHeader kicker="Provider · Tonight"
         title={user.displayName}
-        subtitle="Post what's left. Reservations, holds and expiry update the quantities for you."
+        subtitle={<>Post what's left. Reservations, holds and expiry update the quantities for you.
+          {user.profile?.rating && <span className="mt-1 flex flex-wrap items-center gap-2"><ProviderRating rating={user.profile.rating} /> <span className="text-sm">{user.profile.rating.asDescribedPct}% said the food was as described</span></span>}</>}
         actions={
           <>
             <Button variant="secondary" to="/provider/schedules"><CalendarClock size={18} /> Schedules</Button>

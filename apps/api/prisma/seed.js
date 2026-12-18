@@ -186,6 +186,26 @@ export async function seed(prisma, { tonight = true } = {}) {
     });
   }
 
+  // Ratings for past pickups (older than two days, so recent ones are left to rate in the
+  // demo), on a fixed pattern: most 4-5 stars, a few lower, about 1 in 10 "not as described".
+  const history = await prisma.reservation.findMany({
+    where: { status: 'COLLECTED', collectedAt: { lt: new Date(now.getTime() - 2 * 24 * 60 * MIN) } },
+    include: { listing: true }, orderBy: { id: 'asc' },
+  });
+  const STARS = [5, 4, 5, 5, 3, 4, 5, 4, 5, 2, 5, 4];
+  const totals = new Map();
+  for (const [i, r] of history.entries()) {
+    if (i % 4 === 3) continue; // not everyone rates
+    const stars = STARS[i % STARS.length];
+    const asDescribed = stars >= 3 && i % 10 !== 7;
+    await prisma.rating.create({ data: { reservationId: r.id, stars, asDescribed, createdAt: r.collectedAt } });
+    const t = totals.get(r.listing.providerId) ?? { sum: 0, count: 0, described: 0 };
+    totals.set(r.listing.providerId, { sum: t.sum + stars, count: t.count + 1, described: t.described + (asDescribed ? 1 : 0) });
+  }
+  for (const [id, t] of totals) {
+    await prisma.foodProvider.update({ where: { id }, data: { ratingSum: t.sum, ratingCount: t.count, ratingDescribed: t.described } });
+  }
+
   // Nightly template. With tonight's data it has already posted today's draft (below).
   const tpl = await prisma.surplusSchedule.create({
     data: {
