@@ -143,3 +143,46 @@ describe('ended pickups', () => {
   })
 })
 
+
+describe('pruning, so an idle map stops re-rendering', () => {
+  it('drops expired glows, an expired decision and delivered pickups past their linger', async () => {
+    const { pruneMapState, isMapBusy, DELIVERED_LINGER_MS } = await import('./mapState.js')
+    let s = mapReducer(empty(), ev('listing.posted', { listing: listing() }), 0)
+    s = mapReducer(s, ev('allocation.decided', { listingId: 10, results: [] }), 0)
+    s = mapReducer(s, ev('task.delivered', { task: { id: 5, status: 'DELIVERED', from: provider, to: org } }), 0)
+    expect(isMapBusy(s, 100)).toBe(true)
+    const later = 60_000
+    const pruned = pruneMapState(s, later)
+    expect(pruned.flashes).toEqual([])
+    expect(pruned.decision).toBeNull()
+    expect(pruned.tasks).toEqual({})
+    expect(isMapBusy(pruned, later)).toBe(false)
+    expect(DELIVERED_LINGER_MS).toBeGreaterThan(0)
+  })
+
+  it('keeps a pickup that is still on the road, and stays busy for it', async () => {
+    const { pruneMapState, isMapBusy } = await import('./mapState.js')
+    const s = mapReducer(empty(), ev('task.accepted', { task: { id: 6, status: 'ACCEPTED', from: provider, to: org, acceptedAt: '2026-12-15T15:00:00.000Z' } }), 0)
+    const pruned = pruneMapState(s, 60_000)
+    expect(Object.keys(pruned.tasks)).toEqual(['6'])
+    expect(isMapBusy(pruned, 60_000)).toBe(true)
+  })
+
+  it('returns the same object when nothing expired, so React can skip the render', async () => {
+    const { pruneMapState } = await import('./mapState.js')
+    const s = empty()
+    expect(pruneMapState(s, 1)).toBe(s)
+  })
+})
+
+describe('Live Night setting the stage', () => {
+  it('a clearing step empties the map so old pins do not linger while it re-seeds', () => {
+    let s = mapReducer(empty(), ev('listing.posted', { listing: listing() }), 0)
+    expect(Object.keys(s.providers)).not.toHaveLength(0)
+    s = mapReducer(s, ev('livenight.step', { index: 0, total: 9, label: 'Setting the stage…', clearing: true }), 0)
+    expect(s.providers).toEqual({})
+    expect(s.tasks).toEqual({})
+    expect(s.flashes).toEqual([])
+    expect(s.liveNight.label).toBe('Setting the stage…')
+  })
+})

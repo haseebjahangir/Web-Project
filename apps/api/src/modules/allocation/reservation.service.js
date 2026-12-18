@@ -425,11 +425,12 @@ export async function confirmReceived(user, reservationId) {
   if (r.status !== 'CONFIRMED') throw conflict('NOT_CONFIRMED', 'This reservation is not waiting for handover.');
   if (!r.handover?.providerConfirmed) throw conflict('NOT_HANDED_OVER', 'The provider has not checked your collection code yet.');
 
-  await prisma.$transaction(async (tx) => {
+  const completed = await prisma.$transaction(async (tx) => {
     await tx.handoverRecord.update({ where: { id: r.handover.id }, data: { recipientConfirmed: true, recipientConfirmedAt: now } });
     await audit(tx, { actorId: user.id, action: 'HANDOVER_RECIPIENT_CONFIRMED', entity: 'Reservation', entityId: r.id });
-    await completeHandover(tx, { ...r, requester: user }, now, user.id);
+    return completeHandover(tx, { ...r, requester: user }, now, user.id);
   });
-  await announceCollected(r.id, { taskWasDelivered: r.task?.status === 'DELIVERED' });
+  // A double tap: only the request that completed the handover tells everyone.
+  if (completed) await announceCollected(r.id, { taskWasDelivered: r.task?.status === 'DELIVERED' });
   return prisma.reservation.findUnique({ where: { id: r.id }, include: reservationInclude });
 }

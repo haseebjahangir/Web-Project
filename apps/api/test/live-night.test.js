@@ -37,6 +37,8 @@ describe('Live Night', () => {
     off();
 
     expect(liveNightStatus().running).toBe(false);
+    // Maps empty first, so the old pins don't sit there while it re-seeds.
+    expect(steps[0]).toMatchObject({ index: 0, clearing: true });
     expect(steps.at(-1)).toMatchObject({ label: "That's one night in Islamabad.", index: steps.at(-1).total });
 
     const biryani = await listingByTitle('Chicken biryani');

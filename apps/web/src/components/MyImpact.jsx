@@ -37,7 +37,11 @@ export default function MyImpact({ className = '' }) {
     <section className={`nb flex flex-wrap items-center justify-between gap-4 rounded-xl bg-leaf px-5 py-4 ${className}`} aria-label="Your impact">
       <div>
         <p className="font-display text-xl font-extrabold text-basil">
-          {VERB[user.role] ?? "You've rescued"} <span className="tabular">{nf.format(m)}</span> {m === 1 ? 'meal' : 'meals'} this month
+          {VERB[user.role] ?? "You've rescued"}{' '}
+          {/* A couple of croissants is under one meal: say the kilograms instead of "0 meals". */}
+          {m === 0 && data.thisMonth.kg > 0
+            ? <><span className="tabular">{nf.format(data.thisMonth.kg)}</span> kg of food this month</>
+            : <><span className="tabular">{nf.format(m)}</span> {m === 1 ? 'meal' : 'meals'} this month</>}
         </p>
         <p className="text-sm text-muted">
           All time: <span className="tabular">{nf.format(data.allTime.meals)}</span> meals, {nf.format(data.allTime.kg)} kg of food, {nf.format(data.allTime.co2eKg)} kg CO₂e avoided.

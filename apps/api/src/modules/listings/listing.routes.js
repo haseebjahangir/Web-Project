@@ -16,6 +16,7 @@ import { viewerLimits, requestPortions } from '../allocation/reservation.service
 import {
   createListing, updateListing, publishListing, repostListing, removeListing, resumeListing, ownListing,
 } from './listing.service.js';
+import { announceListing } from '../live/announce.js';
 
 export const listingRouter = express.Router();
 const provider = [requireAuth, requireRole('PROVIDER'), requireVerified];
@@ -73,6 +74,7 @@ listingRouter.post('/listings/:id/reports', requireAuth, validate({ body: report
   const listing = await prisma.foodListing.findUnique({ where: { id } });
   if (!listing || listing.status === 'DRAFT') throw notFound('Listing');
   const { type, description } = req.valid.body;
+  let paused = false;
   const report = await prisma.$transaction(async (tx) => {
     const rep = await tx.feedbackReport.create({ data: { listingId: id, reporterId: req.user.id, type, description } });
     await notifyAdmins(tx, 'report.new', `New report on "${listing.title}".`, '/admin/reports');
@@ -86,6 +88,7 @@ listingRouter.post('/listings/:id/reports', requireAuth, validate({ body: report
       });
       if (credible >= RULES.GHOST_REPORT_THRESHOLD) {
         await tx.foodListing.update({ where: { id }, data: { status: 'PAUSED' } });
+        paused = true;
         const p = await tx.foodProvider.findUnique({ where: { id: listing.providerId } });
         await notify(tx, p.userId, 'listing.paused', `"${listing.title}" was paused: ${credible} people said the food was not there. Check and resume it.`, `/provider/listings/${id}`);
         await audit(tx, { action: 'LISTING_AUTO_PAUSED', entity: 'FoodListing', entityId: id, details: { reports: credible } });
@@ -96,6 +99,7 @@ listingRouter.post('/listings/:id/reports', requireAuth, validate({ body: report
     if (err?.code === 'P2002') throw conflict('DUPLICATE', 'You have already reported this listing.');
     throw err;
   });
+  if (paused) await announceListing('listing.updated', id); // maps and lists stop offering it
   res.status(201).json({ report });
 });
 
@@ -166,5 +170,6 @@ listingRouter.post('/listings/:id/image', ...provider, upload.single('image'), a
   await ownListing(req.user, id);
   if (!req.file) throw badRequest('BAD_IMAGE', 'Choose a JPEG, PNG or WebP image under 2 MB.');
   await prisma.foodListing.update({ where: { id }, data: { imageUrl: `/uploads/${req.file.filename}` } });
+  await announceListing('listing.updated', id); // other screens show the photo straight away
   res.json({ listing: await fullListing(id) });
 });

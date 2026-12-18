@@ -21,4 +21,11 @@ describe('lastChangeTime', () => {
     await api.listings()
     expect(lastChangeTime()).toBe(before)
   })
+
+  it('is not set by demo controls, so the presenter still sees the first Live Night popup', async () => {
+    const before = lastChangeTime()
+    globalThis.fetch = async () => new Response('{"running":true}', { status: 202, headers: { 'Content-Type': 'application/json' } })
+    await api.startLiveNight(5)
+    expect(lastChangeTime()).toBe(before)
+  })
 })

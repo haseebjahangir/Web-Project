@@ -77,7 +77,8 @@ export function announceCollected(reservationId, { taskWasDelivered } = {}) {
   return safely(async () => {
     const r = await prisma.reservation.findUnique({ where: { id: reservationId }, include: { requester: { include: { organization: true } }, task: true } });
     if (!r) return;
-    if (r.task && !taskWasDelivered) await announceTask('task.delivered', r.task.id);
+    // Only a pickup a volunteer actually carried shows a delivery on the map.
+    if (r.task?.volunteerId && !taskWasDelivered) await announceTask('task.delivered', r.task.id);
     const l = await loadListing(r.listingId);
     publish('handover.confirmed', { listingId: r.listingId, title: l.title, unit: l.unit, quantity: r.quantity, who: actorLabel(r.requester) });
     publish('listing.updated', { listing: publicListing(l) });

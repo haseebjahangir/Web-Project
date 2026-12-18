@@ -39,8 +39,10 @@ export function drawImpactCard(canvas, { name, impact, month }) {
   ctx.fillText(when, 120, 290)
 
   ctx.fillStyle = C.ink
-  ctx.font = '800 64px "Bricolage Grotesque", system-ui, sans-serif'
-  wrap(ctx, `${name} rescued`, 120, 380, W - 240, 76)
+  // A long name shrinks so it never runs into the big number below it.
+  const size = fitFontSize(ctx, `${name} rescued`, W - 240, 2)
+  ctx.font = `800 ${size}px "Bricolage Grotesque", system-ui, sans-serif`
+  wrap(ctx, `${name} rescued`, 120, 380 - (64 - size), W - 240, Math.round(size * 1.18))
   ctx.fillStyle = C.basil
   ctx.font = '800 220px "Bricolage Grotesque", system-ui, sans-serif'
   ctx.fillText(nf.format(impact.meals), 112, 560)
@@ -53,6 +55,25 @@ export function drawImpactCard(canvas, { name, impact, month }) {
   ctx.fillStyle = C.basil
   ctx.font = '700 44px "Atkinson Hyperlegible", system-ui, sans-serif'
   ctx.fillText(`${nf.format(impact.kg)} kg of food · ${nf.format(impact.co2eKg)} kg CO₂e avoided`, 160, 865, W - 320)
+}
+
+function lineCount(ctx, text, max) {
+  let lines = 1
+  let line = ''
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word
+    if (ctx.measureText(next).width > max && line) { lines += 1; line = word } else line = next
+  }
+  return lines
+}
+
+/** The largest headline size (64px down to 32px) at which text wraps into at most maxLines. */
+export function fitFontSize(ctx, text, max, maxLines) {
+  for (let size = 64; size > 32; size -= 4) {
+    ctx.font = `800 ${size}px "Bricolage Grotesque", system-ui, sans-serif`
+    if (lineCount(ctx, text, max) <= maxLines) return size
+  }
+  return 32
 }
 
 function wrap(ctx, text, x, y, max, lh) {

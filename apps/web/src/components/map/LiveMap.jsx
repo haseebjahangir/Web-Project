@@ -7,7 +7,7 @@ import { arcPoints, ISLAMABAD_BOUNDS } from '@foodloop/shared/geo'
 import { api, USE_MOCK } from '../../lib/api.js'
 import { onReconnect, useLive, useLiveStatus } from '../../lib/live.js'
 import { serverNow } from '../../lib/time.js'
-import { mapReducer, reloadMapState, volunteerPosition } from './mapState.js'
+import { isMapBusy, mapReducer, pruneMapState, reloadMapState, volunteerPosition } from './mapState.js'
 import { orgIcon, orgPopup, providerIcon, providerPopup, volunteerIcon } from './markers.js'
 import { addSectorGrid } from './SectorGrid.js'
 import DecisionCard from './DecisionCard.jsx'
@@ -15,10 +15,10 @@ import LiveNightBanner from './LiveNightBanner.jsx'
 
 const CENTER = [33.69, 73.04]
 const bounds = L.latLngBounds([ISLAMABAD_BOUNDS.south, ISLAMABAD_BOUNDS.west], [ISLAMABAD_BOUNDS.north, ISLAMABAD_BOUNDS.east])
-const DELIVERED_LINGER_MS = 2500
 
 function reducer(state, action) {
   if (action.kind === 'init') return reloadMapState(state, action.snapshot, action.now ?? serverNow())
+  if (action.kind === 'tick') return pruneMapState(state, serverNow())
   if (!state) return state
   return mapReducer(state, action.event, action.now)
 }
@@ -83,10 +83,11 @@ export default function LiveMap({ className = '', scrollWheelZoom = true, showLe
   }, [tilesDown])
 
   // Re-render while something is lit, pulsing or moving.
-  const busy = state && (state.flashes.length || Object.keys(state.tasks).length || (state.decision && state.decision.until > serverNow()))
+  // Each tick also drops what has run out, so an idle map goes quiet instead of redrawing forever.
+  const busy = isMapBusy(state, serverNow())
   useEffect(() => {
     if (!busy) return
-    const id = setInterval(() => tick((n) => n + 1), 250)
+    const id = setInterval(() => { dispatch({ kind: 'tick' }); tick((n) => n + 1) }, 250)
     return () => clearInterval(id)
   }, [busy])
 
@@ -107,7 +108,7 @@ export default function LiveMap({ className = '', scrollWheelZoom = true, showLe
       return { key: icon.options.html + orgPopup(o), create: () => L.marker([o.lat, o.lng], { icon }).bindPopup(orgPopup(o)).addTo(m), update: (mk) => { mk.setIcon(icon); mk.setPopupContent(orgPopup(o)) } }
     })
 
-    const tasks = Object.values(state.tasks).filter((t) => t.status !== 'DELIVERED' || now - t.seenAt < DELIVERED_LINGER_MS)
+    const tasks = Object.values(state.tasks)
     sync(reg.tasks, tasks, (t) => {
       const pos = volunteerPosition(t, now)
       if (!pos) return null

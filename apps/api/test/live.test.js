@@ -207,3 +207,60 @@ describe('pickups that will not happen leave the map', () => {
     expect((await as(null).get('/map')).body.tasks).toEqual([]);
   });
 });
+
+describe('handover announcements', () => {
+  it('a double tap on "I received it" announces the handover once', async () => {
+    const p = await makeUser('PROVIDER');
+    const org = await makeUser('ORGANIZATION');
+    const l = await makeListing(p, { quantity: 6 });
+    const r = await confirmed(org, l.id, 3);
+    await as(p).post(`/reservations/${r.id}/verify-code`, { code: r.code });
+    events = [];
+    await Promise.all([as(org).post(`/reservations/${r.id}/received`), as(org).post(`/reservations/${r.id}/received`)]);
+    expect(types().filter((t) => t === 'handover.confirmed')).toHaveLength(1);
+    expect(types().filter((t) => t === 'impact.changed')).toHaveLength(1);
+  });
+
+  it('collecting in person a pickup nobody volunteered for shows no volunteer delivery', async () => {
+    const p = await makeUser('PROVIDER');
+    const org = await makeUser('ORGANIZATION');
+    const l = await makeListing(p, { quantity: 6 });
+    const res = await as(org).post(`/listings/${l.id}/reservations`, { quantity: 3 });
+    const c = await as(org).post(`/reservations/${res.body.reservation.id}/confirm`, { needsVolunteer: true });
+    const r = c.body.reservation;
+    await as(p).post(`/reservations/${r.id}/verify-code`, { code: r.code });
+    events = [];
+    expect((await as(org).post(`/reservations/${r.id}/received`)).status).toBe(200);
+    expect(types()).toContain('handover.confirmed');
+    expect(types()).not.toContain('task.delivered');
+  });
+});
+
+describe('changes other screens must hear about', () => {
+  it('a photo upload publishes listing.updated with the photo', async () => {
+    const request = (await import('supertest')).default;
+    const { signToken } = await import('../src/middleware/auth.js');
+    const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+    const p = await makeUser('PROVIDER');
+    const l = await makeListing(p);
+    events = [];
+    const res = await request(app).post(`/api/v1/listings/${l.id}/image`).set('Authorization', `Bearer ${signToken(p)}`).attach('image', PNG, { filename: 'a.png', contentType: 'image/png' });
+    expect(res.status).toBe(200);
+    const e = events.find((x) => x.type === 'listing.updated');
+    expect(e?.data.listing.imageUrl).toMatch(/^\/uploads\//);
+  });
+
+  it('a listing paused by reports publishes listing.updated with status PAUSED', async () => {
+    const p = await makeUser('PROVIDER');
+    const l = await makeListing(p, { quantity: 10, deadlineMinutes: 120 });
+    const report = { type: 'NOT_AVAILABLE', description: 'Nothing was at the counter when I arrived.' };
+    for (let i = 0; i < 2; i += 1) {
+      const u = await makeUser('RECIPIENT');
+      await as(u).post(`/listings/${l.id}/reservations`, { quantity: 1 });
+      events = [];
+      await as(u).post(`/listings/${l.id}/reports`, report);
+    }
+    const e = events.find((x) => x.type === 'listing.updated');
+    expect(e?.data.listing.status).toBe('PAUSED');
+  });
+});

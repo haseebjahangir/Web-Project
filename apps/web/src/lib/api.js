@@ -41,11 +41,13 @@ export function onDataChange(fn) {
 let lastChangeAt = -Infinity
 /** When this tab last changed something on the server (ms), so live popups can skip our own actions. */
 export const lastChangeTime = () => lastChangeAt
-function emitChange() {
-  lastChangeAt = Date.now()
+function emitChange(stamp = true) {
+  if (stamp) lastChangeAt = Date.now()
   listeners.forEach((fn) => fn())
 }
 const isChange = (method, path) => method !== 'GET' && !path.startsWith('/auth/')
+// Demo controls start what everyone should see (Live Night's first popup included): not "our own" change.
+const isOwnChange = (method, path) => isChange(method, path) && !path.startsWith('/demo/')
 
 async function realRequest(method, path, body) {
   let res
@@ -101,10 +103,10 @@ async function mockCall(method, path, body) {
 
 export async function request(method, path, body) {
   // Stamp the change when it starts too: the server publishes its live event before it replies.
-  if (isChange(method, path)) lastChangeAt = Date.now()
+  if (isOwnChange(method, path)) lastChangeAt = Date.now()
   const data = USE_MOCK ? await mockCall(method, path, body) : await realRequest(method, path, body)
   // Auth calls change the token, not data; emitting here would race the token update.
-  if (isChange(method, path)) emitChange()
+  if (isChange(method, path)) emitChange(isOwnChange(method, path))
   return data
 }
 

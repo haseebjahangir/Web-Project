@@ -132,6 +132,7 @@ async function play(me, speed) {
   const state = {};
   let elapsed = 0;
   try {
+    publish('livenight.step', { index: 0, total: BEATS.length, label: 'Setting the stage…', clearing: true });
     for (const [i, [second, label, beat]] of BEATS.entries()) {
       await pause(me, ((second - elapsed) * 1000) / speed);
       elapsed = second;

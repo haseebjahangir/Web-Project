@@ -4,6 +4,28 @@ import { arcPoints, progressBetween, travelMinutes } from '@foodloop/shared/geo'
 
 export const FLASH_MS = 4000
 export const DECISION_MS = 6000
+export const DELIVERED_LINGER_MS = 2500 // a delivered dot stays this long, then leaves
+
+const lingering = (t, nowMs) => t.status !== 'DELIVERED' || nowMs - t.seenAt < DELIVERED_LINGER_MS
+
+/** Drops what has run out (glows, the decision card, delivered dots). Same object if nothing did. */
+export function pruneMapState(state, nowMs) {
+  if (!state) return state
+  const flashes = state.flashes.filter((f) => f.until > nowMs)
+  const decision = state.decision && state.decision.until > nowMs ? state.decision : null
+  const keep = Object.values(state.tasks).filter((t) => lingering(t, nowMs))
+  const tasksChanged = keep.length !== Object.keys(state.tasks).length
+  if (flashes.length === state.flashes.length && decision === state.decision && !tasksChanged) return state
+  return { ...state, flashes, decision, tasks: tasksChanged ? Object.fromEntries(keep.map((t) => [t.id, t])) : state.tasks }
+}
+
+/** True while anything on the map still changes with time: a glow, a decision card or a dot. */
+export function isMapBusy(state, nowMs) {
+  if (!state) return false
+  return state.flashes.some((f) => f.until > nowMs)
+    || Boolean(state.decision && state.decision.until > nowMs)
+    || Object.values(state.tasks).some((t) => lingering(t, nowMs))
+}
 
 const byId = (rows) => Object.fromEntries(rows.map((r) => [r.id, r]))
 const hasPoint = (p) => p && p.lat !== null && p.lat !== undefined && p.lng !== null && p.lng !== undefined
@@ -86,6 +108,8 @@ export function mapReducer(state, event, nowMs = Date.now()) {
       return { ...state, tasks }
     }
     case 'livenight.step':
+      // Setting the stage: the database is about to be re-seeded, so nothing on the map is current.
+      if (d.clearing) return { ...state, providers: {}, organizations: {}, tasks: {}, flashes: [], decision: null, liveNight: d }
       return { ...state, liveNight: d.stopped ? null : d }
     default:
       return state

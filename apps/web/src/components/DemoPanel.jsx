@@ -7,7 +7,7 @@ import { FlaskConical, Play, Square, X } from 'lucide-react'
 import { USE_MOCK, SHOW_DEMO, api } from '../lib/api.js'
 import { homeFor, useAuth } from '../auth/AuthContext.jsx'
 import { useToast } from './Toast.jsx'
-import { useLive } from '../lib/live.js'
+import { onReconnect, useLive } from '../lib/live.js'
 
 // Accounts created by apps/api/prisma/seed.js (real API) or mocks/seed.js (mock mode).
 export const DEMO_PASSWORD = USE_MOCK ? 'demo1234' : 'foodloop123'
@@ -49,7 +49,9 @@ export default function DemoPanel() {
   const [night, setNight] = useState(null)
   useEffect(() => {
     if (!SHOW_DEMO || USE_MOCK) return
-    api.liveNight().then(setNight).catch(() => {})
+    const fetchNight = () => api.liveNight().then(setNight).catch(() => {})
+    fetchNight()
+    return onReconnect(fetchNight) // steps missed while offline: ask where the run is now
   }, [])
   useLive((e) => setNight({ running: e.data.index < e.data.total && !e.data.error, index: e.data.index, total: e.data.total, label: e.data.label }), ['livenight.step'])
   if (!SHOW_DEMO) return null
