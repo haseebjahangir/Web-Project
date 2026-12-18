@@ -63,7 +63,7 @@ function NewSchedule({ onDone }) {
               const on = form.days.includes(i)
               return (
                 <button type="button" key={d} aria-pressed={on} onClick={() => set('days', on ? form.days.filter((x) => x !== i) : [...form.days, i])}
-                  className={`nb-press w-12 rounded-md py-1.5 text-sm font-bold ${on ? 'bg-basil text-white' : 'bg-white'}`}>
+                  className={`nb-press w-12 rounded-md py-1.5 text-sm font-bold ${on ? 'bg-basil text-white' : 'bg-paper'}`}>
                   {d}
                 </button>
               )

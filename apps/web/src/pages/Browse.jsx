@@ -113,14 +113,14 @@ export default function Browse() {
               />
             </div>
             <button
-              className="nb-press flex shrink-0 items-center gap-2 rounded-md bg-white px-3 font-bold md:hidden"
+              className="nb-press flex shrink-0 items-center gap-2 rounded-md bg-paper px-3 font-bold md:hidden"
               onClick={() => setShowFilters((s) => !s)}
               aria-expanded={showFilters}
             >
               <SlidersHorizontal size={18} /> Filters
             </button>
           </div>
-          {showFilters && <div className="mb-6 nb rounded-lg bg-white p-4 md:hidden">{filterPanel}</div>}
+          {showFilters && <div className="mb-6 nb rounded-lg bg-paper p-4 md:hidden">{filterPanel}</div>}
 
           <ErrorNote error={error} onRetry={reload} />
           {loading && !data ? (
@@ -132,7 +132,7 @@ export default function Browse() {
           ) : (
             <>
               <p className="tabular mb-2 text-sm text-muted">{items.length} listing{items.length === 1 ? '' : 's'}</p>
-              <ul className="divide-y divide-line overflow-hidden nb rounded-xl bg-white">{withDistance.map(({ l, d }, i) => <ListingRow key={l.id} listing={l} distance={d} index={i} />)}</ul>
+              <ul className="divide-y divide-line overflow-hidden nb rounded-xl bg-paper">{withDistance.map(({ l, d }, i) => <ListingRow key={l.id} listing={l} distance={d} index={i} />)}</ul>
             </>
           )}
         </div>

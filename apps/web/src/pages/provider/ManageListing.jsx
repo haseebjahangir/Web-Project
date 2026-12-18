@@ -123,7 +123,7 @@ export default function ManageListing() {
         <h2 className="text-xl font-bold">Waiting for handover</h2>
         <p className="mb-3 text-muted">Ask the person collecting for their 6-digit code, then scan its QR code or type it in.</p>
         {handover.length === 0 ? (
-          <p className="rounded-lg border-2 border-dashed border-ink/60 bg-white/60 p-5 text-muted">No one is waiting to collect right now.</p>
+          <p className="rounded-lg border-2 border-dashed border-ink/60 bg-paper/60 p-5 text-muted">No one is waiting to collect right now.</p>
         ) : (
           <div className="flex flex-col gap-3">
             {handover.map((r) => (

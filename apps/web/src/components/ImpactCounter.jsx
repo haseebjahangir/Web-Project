@@ -23,7 +23,7 @@ export default function ImpactCounter({ className = '' }) {
   const t = data.tonight
   const all = data.allTime
   return (
-    <section className={`nb rounded-xl bg-white p-4 ${className}`} aria-label="Food rescued tonight">
+    <section className={`nb rounded-xl bg-paper p-4 ${className}`} aria-label="Food rescued tonight">
       <p className="text-xs font-bold uppercase tracking-wide text-tomato-dark">Tonight in Islamabad</p>
       <div className="mt-2 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
         <Figure value={t.meals} label="meals saved" />

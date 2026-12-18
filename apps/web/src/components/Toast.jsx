@@ -20,7 +20,7 @@ export function ToastProvider({ children }) {
           <div
             key={t.id}
             className={`flex items-start gap-3 rounded-lg px-4 py-3 text-sm shadow-lg ${
-              t.kind === 'error' ? 'bg-tomato text-white' : t.kind === 'live' ? 'bg-basil text-white' : 'bg-ink text-white'
+              t.kind === 'error' ? 'bg-tomato text-white' : t.kind === 'live' ? 'bg-basil text-white' : 'bg-ink text-paper'
             }`}
           >
             {t.kind === 'error' ? <AlertTriangle size={18} className="mt-0.5 shrink-0" />

@@ -51,8 +51,8 @@ export default function QrScanner({ onCode, onClose }) {
   }, [onCode])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4" role="dialog" aria-modal="true" aria-label="Scan collection code">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-4 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Scan collection code">
+      <div className="w-full max-w-sm rounded-2xl bg-paper p-4 shadow-2xl">
         <div className="mb-3 flex items-center justify-between">
           <p className="font-display text-lg font-bold">Scan the code</p>
           <button onClick={onClose} aria-label="Close scanner" className="rounded p-1 hover:bg-crate"><X size={20} /></button>
@@ -61,7 +61,7 @@ export default function QrScanner({ onCode, onClose }) {
           <p className="rounded-lg bg-crate p-4 font-bold" role="alert">{problem}</p>
         ) : (
           <>
-            <video ref={video} className="aspect-square w-full rounded-lg bg-ink object-cover" muted playsInline />
+            <video ref={video} className="aspect-square w-full rounded-lg bg-black object-cover" muted playsInline />
             <p className="mt-2 text-sm text-muted">Point the camera at the QR code on the recipient's phone.</p>
           </>
         )}

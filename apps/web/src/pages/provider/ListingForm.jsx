@@ -110,7 +110,7 @@ export default function ListingForm() {
                 ['DONATION', 'Donate it free', 'Welfare organizations get first pick, then individuals.'],
                 ['RESCUE_DEAL', 'Sell it at a discount', 'At least 50% off. Buyers pay cash at pickup.'],
               ].map(([value, title, body]) => (
-                <label key={value} className={`cursor-pointer rounded-lg border-2 border-ink p-4 transition-[box-shadow,transform] duration-100 motion-reduce:transition-none has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-sticker ${form.mode === value ? '-translate-x-0.5 -translate-y-0.5 bg-sticker/30 shadow-nb' : 'bg-white hover:bg-leaf'}`}>
+                <label key={value} className={`cursor-pointer rounded-lg border-2 border-ink p-4 transition-[box-shadow,transform] duration-100 motion-reduce:transition-none has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-sticker ${form.mode === value ? '-translate-x-0.5 -translate-y-0.5 bg-sticker/30 shadow-nb' : 'bg-paper hover:bg-leaf'}`}>
                   <input type="radio" name="mode" className="sr-only" checked={form.mode === value} onChange={() => set('mode', value)} />
                   <span className="block font-bold">{title}</span>
                   <span className="block text-sm text-muted">{body}</span>
@@ -172,7 +172,7 @@ export default function ListingForm() {
                 ? <img src={photo.url} alt="Preview of the listing photo" className="h-20 w-20 rounded-lg object-cover ring-1 ring-line" />
                 : <CategoryArt category={form.category} className="h-20 w-20 rounded-lg ring-1 ring-line" />}
               <div>
-                <label htmlFor="photo" className="nb-press inline-flex cursor-pointer rounded-md bg-white px-3 py-2 text-sm font-bold hover:bg-leaf focus-within:ring-2 focus-within:ring-basil">
+                <label htmlFor="photo" className="nb-press inline-flex cursor-pointer rounded-md bg-paper px-3 py-2 text-sm font-bold hover:bg-leaf focus-within:ring-2 focus-within:ring-basil">
                   {photo ? 'Choose another photo' : 'Add a photo'}
                   <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={choosePhoto} aria-describedby="photo-hint" />
                 </label>

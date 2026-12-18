@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { Bell, LogOut, Menu, X } from 'lucide-react'
+import { Bell, LogOut, Menu, X, Monitor, Moon, Sun } from 'lucide-react'
+import { useTheme } from '../lib/theme.js'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { api, SHOW_DEMO } from '../lib/api.js'
 import { useApi } from '../lib/hooks.js'
@@ -17,7 +18,22 @@ const navByRole = {
   ADMIN: [['/admin', 'Overview'], ['/admin/verifications', 'Verifications'], ['/admin/reports', 'Reports'], ['/admin/users', 'Users'], ['/admin/activity', 'Activity']],
 }
 
-export function Logo() {
+export const THEME_ICON = { light: Sun, dark: Moon, system: Monitor }
+const THEME_LABEL = { light: 'Light theme', dark: 'Dark theme', system: 'Theme follows your device' }
+
+/** Cycles light → dark → system. The label says what is on now and what a click does. */
+function ThemeToggle() {
+  const [preference, cycle] = useTheme()
+  const Icon = THEME_ICON[preference]
+  return (
+    <button onClick={cycle} className="flex h-10 w-10 items-center justify-center rounded-md hover:bg-leaf"
+      aria-label={`${THEME_LABEL[preference]}. Change theme`} title={THEME_LABEL[preference]}>
+      <Icon size={19} aria-hidden="true" />
+    </button>
+  )
+}
+
+function Logo() {
   return (
     <Link to="/" className="flex items-center gap-2 font-display text-xl font-extrabold text-basil">
       <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
@@ -58,7 +74,7 @@ function Notifications() {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] nb nb-lg rounded-lg bg-white">
+        <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] nb nb-lg rounded-lg bg-paper">
           <p className="border-b border-line px-4 py-3 font-bold">Notifications</p>
           <ul className="max-h-96 overflow-y-auto">
             {(data?.items || []).length === 0 && <li className="px-4 py-6 text-muted">Nothing new.</li>}
@@ -99,7 +115,7 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:p-2">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:p-2">
         Skip to content
       </a>
       <header className="sticky top-0 z-30 border-b-2 border-ink bg-crate/95 backdrop-blur">
@@ -111,6 +127,7 @@ export default function Layout() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
             {user ? (
               <>
                 <Notifications />
@@ -131,7 +148,7 @@ export default function Layout() {
           </div>
         </div>
         {menuOpen && (
-          <nav className="border-t border-line bg-white px-4 py-3 md:hidden" aria-label="Mobile">
+          <nav className="border-t border-line bg-paper px-4 py-3 md:hidden" aria-label="Mobile">
             <div className="flex flex-col gap-1">
               {links.map(([to, label]) => (
                 <NavLink key={to} to={to} end className={linkClass} onClick={() => setMenuOpen(false)}>{label}</NavLink>

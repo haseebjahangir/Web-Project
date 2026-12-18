@@ -73,8 +73,8 @@ export function DailyStackedBars({ days }) {
           <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Portions rescued and expired per day, last 14 days">
             {ticks.map((t) => (
               <g key={t}>
-                <line x1={padL} x2={W - 8} y1={y(t)} y2={y(t)} stroke="#D5DCD7" strokeWidth="1" />
-                <text x={padL - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#55615C" className="tabular">{t}</text>
+                <line x1={padL} x2={W - 8} y1={y(t)} y2={y(t)} stroke="var(--color-line)" strokeWidth="1" />
+                <text x={padL - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--color-muted)" className="tabular">{t}</text>
               </g>
             ))}
             {days.map((d, i) => {
@@ -95,9 +95,9 @@ export function DailyStackedBars({ days }) {
                     <path d={topRoundedRect(x, base - hCol - gap - hExp, barW, hExp)} fill={SERIES.expired.color} />
                   )}
                   {i === todayIdx ? (
-                    <text x={x + barW / 2} y={H - 8} textAnchor="end" fontSize="11" fill="#55615C">today so far</text>
+                    <text x={x + barW / 2} y={H - 8} textAnchor="end" fontSize="11" fill="var(--color-muted)">today so far</text>
                   ) : (i % 2 === 0 || days.length <= 7) && i < todayIdx - 1 && (
-                    <text x={x + barW / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="#55615C">{formatDay(d.day)}</text>
+                    <text x={x + barW / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--color-muted)">{formatDay(d.day)}</text>
                   )}
                   {/* generous invisible hit target */}
                   <rect
@@ -112,7 +112,7 @@ export function DailyStackedBars({ days }) {
           </svg>
           {hover && (
             <div
-              className="pointer-events-none absolute top-0 nb rounded-md bg-white px-3 py-2 text-sm"
+              className="pointer-events-none absolute top-0 nb rounded-md bg-paper px-3 py-2 text-sm"
               style={{ left: `${Math.min(80, ((padL + hover.i * slot) / W) * 100)}%` }}
             >
               <p className="font-bold">{formatDay(hover.d.day)}{hover.i === todayIdx && ', so far'}</p>

@@ -64,7 +64,7 @@ export default function Verifications() {
   const items = data?.items || []
   const tab = (s, label) => (
     <button role="tab" aria-selected={status === s} onClick={() => setStatus(s)}
-      className={`nb-press rounded-md px-4 py-2 font-bold ${status === s ? 'bg-basil text-white' : 'bg-white'}`}>
+      className={`nb-press rounded-md px-4 py-2 font-bold ${status === s ? 'bg-basil text-white' : 'bg-paper'}`}>
       {label}
     </button>
   )

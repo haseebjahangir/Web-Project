@@ -84,7 +84,7 @@ function ActiveReservation({ r }) {
 
       {r.status === 'CONFIRMED' && (
         <div className="grid gap-4 border-t border-line bg-leaf/60 px-5 py-4 sm:grid-cols-[auto_1fr] sm:items-center">
-          <div className="ticket flex flex-col items-center rounded-lg border-2 border-dashed border-basil bg-white px-6 py-3 text-center">
+          <div className="ticket flex flex-col items-center rounded-lg border-2 border-dashed border-basil bg-paper px-6 py-3 text-center">
             <p className="text-xs font-bold text-muted">Collection code</p>
             <p className="tabular font-display text-3xl font-extrabold tracking-[0.2em] text-basil">{r.code}</p>
             {r.code && <QrCode value={r.code} size={144} className="mt-2" />}
@@ -151,7 +151,7 @@ export default function MyReservations() {
       {past.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-3 text-xl font-bold">History</h2>
-          <ul className="divide-y divide-line overflow-hidden nb rounded-xl bg-white">
+          <ul className="divide-y divide-line overflow-hidden nb rounded-xl bg-paper">
             {past.map((r) => (
               <li key={r.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>

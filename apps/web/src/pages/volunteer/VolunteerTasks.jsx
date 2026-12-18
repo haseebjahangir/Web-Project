@@ -61,7 +61,7 @@ function TaskCard({ task, mine }) {
           {['ACCEPTED', 'PICKED_UP', 'DELIVERED'].includes(task.status) ? <Stepper status={task.status} /> : <StatusPill status={task.status} />}
           {task.status === 'ACCEPTED' && (
             <div className="mt-4 grid gap-3 sm:grid-cols-[auto_1fr] sm:items-center">
-              <div className="ticket rounded-lg border-2 border-dashed border-basil bg-white px-8 py-3 text-center">
+              <div className="ticket rounded-lg border-2 border-dashed border-basil bg-paper px-8 py-3 text-center">
                 <p className="text-xs font-bold text-muted">Show this code at pickup</p>
                 <p className="tabular font-display text-3xl font-extrabold tracking-[0.2em] text-basil">{r.code}</p>
               </div>
@@ -93,7 +93,7 @@ export default function VolunteerTasks() {
   const myDone = myItems.filter((t) => !['ACCEPTED', 'PICKED_UP'].includes(t.status))
   const openItems = (open.data?.items || []).sort((a, b) => (a.reservation.listing.area === user.area ? -1 : 0) - (b.reservation.listing.area === user.area ? -1 : 0))
 
-  const tabClass = (t) => `nb-press rounded-md px-4 py-2 font-bold ${tab === t ? 'bg-basil text-white' : 'bg-white text-ink'}`
+  const tabClass = (t) => `nb-press rounded-md px-4 py-2 font-bold ${tab === t ? 'bg-basil text-white' : 'bg-paper text-ink'}`
 
   return (
     <div className="max-w-3xl">
@@ -132,7 +132,7 @@ export default function VolunteerTasks() {
             {myDone.length > 0 && (
               <section className="mt-10">
                 <h2 className="mb-3 text-xl font-bold">Done</h2>
-                <ul className="divide-y divide-line overflow-hidden nb rounded-xl bg-white">
+                <ul className="divide-y divide-line overflow-hidden nb rounded-xl bg-paper">
                   {myDone.map((t) => (
                     <li key={t.id} className="flex items-center justify-between px-4 py-3">
                       <div>

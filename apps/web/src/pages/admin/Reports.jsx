@@ -55,7 +55,7 @@ export default function Reports() {
       {done.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-3 text-xl font-bold">Resolved</h2>
-          <ul className="divide-y divide-line overflow-hidden nb rounded-xl bg-white">
+          <ul className="divide-y divide-line overflow-hidden nb rounded-xl bg-paper">
             {done.map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <div>

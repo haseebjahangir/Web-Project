@@ -80,7 +80,7 @@ export default function ProviderDashboard() {
             ['Expired', impact.expired, 'not collected in time'],
             ['People and groups', impact.recipients, 'received your food'],
           ].map(([label, value, note], i) => (
-            <div key={label} className={i === 0 ? 'bg-basil p-4 text-white' : 'bg-white p-4'}>
+            <div key={label} className={i === 0 ? 'bg-basil p-4 text-white' : 'bg-paper p-4'}>
               <dt className={`text-sm ${i === 0 ? 'text-white/80' : 'text-muted'}`}>{label}</dt>
               <dd className={`tabular font-display text-3xl font-extrabold ${i === 0 ? 'text-sticker' : ''}`}>{value}</dd>
               <dd className={`text-xs ${i === 0 ? 'text-white/80' : 'text-muted'}`}>{note}</dd>
@@ -103,7 +103,7 @@ export default function ProviderDashboard() {
             Have food left at the end of service? Posting takes about 20 seconds.
           </EmptyState>
         ) : (
-          <ul className="divide-y divide-line overflow-hidden nb rounded-xl bg-white">
+          <ul className="divide-y divide-line overflow-hidden nb rounded-xl bg-paper">
             {live.map((l) => (
               <li key={l.id}>
                 <Link to={`/provider/listings/${l.id}`} className="group flex gap-4 px-3 py-4 transition-colors hover:bg-leaf/40 sm:px-4">
@@ -128,7 +128,7 @@ export default function ProviderDashboard() {
       {closed.length > 0 && (
         <section className="mt-12">
           <h2 className="mb-3 text-xl font-bold">Recent</h2>
-          <ul className="divide-y divide-line overflow-hidden nb rounded-xl bg-white">
+          <ul className="divide-y divide-line overflow-hidden nb rounded-xl bg-paper">
             {closed.slice(0, 12).map((l) => (
               <li key={l.id} className="flex flex-col gap-2 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
                 <div>

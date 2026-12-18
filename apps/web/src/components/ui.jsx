@@ -7,8 +7,8 @@ import { Apple, Croissant, CupSoda, IceCreamCone, Loader2, Milk, Minus, Package,
 // Neo-brutalist buttons (nb-press in index.css): ink outline, hard shadow, sink when pressed.
 const buttonStyles = {
   primary: 'nb-press bg-basil text-white hover:bg-basil-dark',
-  secondary: 'nb-press bg-white text-ink hover:bg-leaf',
-  danger: 'nb-press bg-white text-tomato hover:bg-tomato hover:text-white',
+  secondary: 'nb-press bg-paper text-ink hover:bg-leaf',
+  danger: 'nb-press bg-paper text-tomato hover:bg-tomato hover:text-white',
   ghost: 'text-basil hover:bg-leaf',
   sticker: 'nb-press bg-sticker text-ink hover:brightness-95',
 }
@@ -39,7 +39,7 @@ export function Field({ label, hint, error, children, id }) {
 }
 
 // Inputs: ink outline; focus lifts them onto a hard shadow, like a pressed button in reverse.
-const inputBase = 'w-full rounded-md border-2 border-ink bg-white px-3 py-2.5 text-base text-ink placeholder:text-muted/70 transition-[box-shadow,transform] duration-100 focus:-translate-x-px focus:-translate-y-px focus:shadow-nb-sm focus:outline-none motion-reduce:transition-none motion-reduce:focus:translate-x-0 motion-reduce:focus:translate-y-0'
+const inputBase = 'w-full rounded-md border-2 border-ink bg-paper px-3 py-2.5 text-base text-ink placeholder:text-muted/70 transition-[box-shadow,transform] duration-100 focus:-translate-x-px focus:-translate-y-px focus:shadow-nb-sm focus:outline-none motion-reduce:transition-none motion-reduce:focus:translate-x-0 motion-reduce:focus:translate-y-0'
 
 export function Input({ error, className = '', ...props }) {
   return <input className={`${inputBase} ${error ? '!border-tomato' : ''} ${className}`} aria-invalid={!!error} {...props} />
@@ -70,7 +70,7 @@ export function ChipGroup({ options, value, onChange, name }) {
             aria-pressed={on}
             onClick={() => onChange(on ? value.filter((v) => v !== o) : [...value, o])}
             className={`rounded-full border-2 border-ink px-3 py-1 text-sm font-bold transition-[background-color,box-shadow,transform] duration-100 motion-reduce:transition-none ${
-              on ? 'bg-basil text-white shadow-nb-sm -translate-x-px -translate-y-px' : 'bg-white text-ink hover:bg-leaf'
+              on ? 'bg-basil text-white shadow-nb-sm -translate-x-px -translate-y-px' : 'bg-paper text-ink hover:bg-leaf'
             }`}
           >
             {o}
@@ -86,7 +86,7 @@ export function QuantityStepper({ value, onChange, min = 1, max, unit }) {
     <div className="flex items-center gap-3">
       <button
         type="button"
-        className="nb-press flex h-11 w-11 items-center justify-center rounded-md bg-white disabled:opacity-40"
+        className="nb-press flex h-11 w-11 items-center justify-center rounded-md bg-paper disabled:opacity-40"
         onClick={() => onChange(Math.max(min, value - 1))}
         disabled={value <= min}
         aria-label="Fewer"
@@ -99,7 +99,7 @@ export function QuantityStepper({ value, onChange, min = 1, max, unit }) {
       </div>
       <button
         type="button"
-        className="nb-press flex h-11 w-11 items-center justify-center rounded-md bg-white disabled:opacity-40"
+        className="nb-press flex h-11 w-11 items-center justify-center rounded-md bg-paper disabled:opacity-40"
         onClick={() => onChange(Math.min(max, value + 1))}
         disabled={value >= max}
         aria-label="More"
@@ -111,7 +111,7 @@ export function QuantityStepper({ value, onChange, min = 1, max, unit }) {
 }
 
 export function Panel({ className = '', children, ...props }) {
-  return <section className={`nb rounded-xl bg-white ${className}`} {...props}>{children}</section>
+  return <section className={`nb rounded-xl bg-paper ${className}`} {...props}>{children}</section>
 }
 
 const categoryIcons = {
@@ -147,7 +147,7 @@ export function PageHeader({ title, subtitle, actions, kicker }) {
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        {kicker && <p className="mb-2 inline-block border-2 border-ink bg-white px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-[0.18em]">{kicker}</p>}
+        {kicker && <p className="mb-2 inline-block border-2 border-ink bg-paper px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-[0.18em]">{kicker}</p>}
         <h1 className="font-display text-2xl font-extrabold sm:text-3xl">{title}</h1>
         {subtitle && <p className="mt-1 max-w-2xl text-muted">{subtitle}</p>}
       </div>
@@ -158,7 +158,7 @@ export function PageHeader({ title, subtitle, actions, kicker }) {
 
 export function EmptyState({ icon: Icon, title, children, action }) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-xl border-2 border-dashed border-ink/60 bg-white/60 p-6 sm:p-8">
+    <div className="flex flex-col items-start gap-3 rounded-xl border-2 border-dashed border-ink/60 bg-paper/60 p-6 sm:p-8">
       {Icon && <span className="flex h-12 w-12 -rotate-3 items-center justify-center rounded-lg border-2 border-ink bg-sticker text-ink shadow-nb-sm"><Icon size={24} aria-hidden="true" /></span>}
       <h2 className="text-lg font-bold">{title}</h2>
       {children && <p className="max-w-prose text-muted">{children}</p>}
@@ -190,7 +190,7 @@ const pillTones = {
   yellow: 'bg-sticker/40 text-ink',
   red: 'bg-tomato/10 text-tomato-dark',
   grey: 'bg-line/60 text-muted',
-  ink: 'bg-ink text-white',
+  ink: 'bg-ink text-paper',
 }
 
 export function Pill({ tone = 'grey', children, className = '' }) {

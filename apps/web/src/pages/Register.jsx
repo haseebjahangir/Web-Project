@@ -49,7 +49,7 @@ export default function Register() {
               <label
                 key={value}
                 className={`flex cursor-pointer gap-3 rounded-lg border-2 border-ink p-4 transition-[box-shadow,transform] duration-100 motion-reduce:transition-none has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-sticker ${
-                  form.role === value ? '-translate-x-0.5 -translate-y-0.5 bg-sticker/30 shadow-nb' : 'bg-white hover:bg-leaf'
+                  form.role === value ? '-translate-x-0.5 -translate-y-0.5 bg-sticker/30 shadow-nb' : 'bg-paper hover:bg-leaf'
                 }`}
               >
                 <input type="radio" name="role" value={value} checked={form.role === value} onChange={set('role')} className="sr-only" />

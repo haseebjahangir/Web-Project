@@ -32,7 +32,7 @@ export default function Users() {
           {Object.entries(ROLE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </Select>
       </div>
-      <div className="overflow-x-auto nb rounded-lg bg-white">
+      <div className="overflow-x-auto nb rounded-lg bg-paper">
         <table className="w-full min-w-[44rem] text-left">
           <thead className="border-b border-line text-sm text-muted">
             <tr>

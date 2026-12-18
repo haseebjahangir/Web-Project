@@ -27,7 +27,7 @@ export default function AdminOverview() {
           ['Expired', totals.expired, 'portions not collected'],
           ['On the way', totals.reserved + totals.available, `${totals.reserved} reserved, ${totals.available} still free`],
         ].map(([label, value, note]) => (
-          <div key={label} className="bg-white p-5">
+          <div key={label} className="bg-paper p-5">
             <p className="text-sm text-muted">{label}</p>
             <p className="tabular font-display text-3xl font-extrabold">{value}</p>
             <p className="text-sm text-muted">{note}</p>

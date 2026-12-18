@@ -41,7 +41,7 @@ export default function Landing() {
           <LiveMap className="h-[60vh] min-h-[360px] nb nb-lg rounded-2xl lg:h-[calc(100vh-8rem)] lg:min-h-[560px]" scrollWheelZoom={false}
             bannerClassName="left-1/2 top-2 w-[min(32rem,calc(100%-1rem))] -translate-x-1/2 lg:bottom-12 lg:left-4 lg:top-auto lg:w-[24rem] lg:translate-x-0" />
           <div className="pointer-events-none absolute inset-x-4 top-4 z-10 hidden lg:block">
-            <div className="nb nb-lg pointer-events-auto relative max-w-md rounded-xl bg-white p-5">
+            <div className="nb nb-lg pointer-events-auto relative max-w-md rounded-xl bg-paper p-5">
               <FreeSticker className="absolute -right-8 -top-6" />
               <p className="nb mb-3 inline-block bg-leaf px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-[0.18em] text-basil shadow-nb-sm">Live food rescue · Islamabad</p>
               <Headline className="pr-10 text-3xl" />
@@ -83,14 +83,14 @@ export default function Landing() {
             <p className="tabular text-sm text-white/75">{totalLeft} portions waiting</p>
           </div>
           {data && live.length === 0 && (
-            <p className="rounded-xl bg-white px-4 py-6 text-muted">Nothing listed right now. New food usually appears after lunch and after 9 pm.</p>
+            <p className="rounded-xl bg-paper px-4 py-6 text-muted">Nothing listed right now. New food usually appears after lunch and after 9 pm.</p>
           )}
           <ul className="flex flex-col gap-2.5">
             {live.map((l, i) => (
               <li key={l.id}>
                 <Link
                   to={`/listings/${l.id}`}
-                  className="group flex items-center gap-4 rounded-xl bg-white p-3 transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
+                  className="group flex items-center gap-4 rounded-xl bg-paper p-3 transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
                 >
                   <DeadlineTag deadline={l.deadline} left={l.quantityAvailable} unit={l.unit} tilt={i % 2 === 0} className="w-28 shrink-0 sm:w-32" />
                   <div className="min-w-0 flex-1">

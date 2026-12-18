@@ -14,6 +14,7 @@
   --color-tomato-dark: #a92a1f;
   --color-kraft: #ead9bb; /* paper bag: category icons only */
   --color-kraft-ink: #6b4f22;
+  --color-paper: #ffffff; /* cards and inputs: white, or the dark surface in dark mode */
 
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
@@ -33,6 +34,35 @@ html {
   background: var(--color-crate);
   color: var(--color-ink);
 }
+
+/* Dark mode (lib/theme.js puts .dark on <html>). Same tokens, night values: the ink
+   outline and hard shadows turn cream, the classic dark neo-brutalist look. */
+@custom-variant dark (&:where(.dark, .dark *));
+html.dark {
+  --color-basil: #2f7a5c;      /* button fill: white text still reads */
+  --color-basil-dark: #256148;
+  --color-leaf: #1d3329;
+  --color-crate: #0f1513;
+  --color-ink: #e8efe9;
+  --color-muted: #a3b1aa;
+  --color-line: #2e3b35;
+  --color-tomato: #e5564a;
+  --color-tomato-dark: #ff8f84;
+  --color-kraft: #3d3122;
+  --color-kraft-ink: #e8cf9f;
+  --color-paper: #18211d;
+}
+/* Basil as text (headings, links) needs a lighter green on the dark background. */
+html.dark .text-basil { color: #8fd6b0; }
+/* Yellow stickers keep dark lettering in both themes. */
+html.dark :is(.bg-sticker, .bg-sticker *) { color: #16201c; }
+/* Map: night tiles, dark popups. */
+html.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9); }
+html.dark .leaflet-container { background: #0f1513; }
+html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip { background: var(--color-paper); color: var(--color-ink); }
+html.dark .leaflet-control-attribution { background: rgb(24 33 29 / .8); color: var(--color-muted); }
+html.dark .leaflet-control-attribution a { color: #8fd6b0; }
+html.dark .leaflet-bar a { background: var(--color-paper); color: var(--color-ink); border-color: var(--color-line); }
 
 body {
   font-family: var(--font-sans);

@@ -38,7 +38,7 @@ export default function ListingRow({ listing, distance = null, index = 0 }) {
               <span key={d} className="rounded bg-leaf px-2 py-0.5 font-bold text-basil">{d}</span>
             ))}
             {inPriority && (
-              <span className="inline-flex items-center gap-1 rounded bg-ink px-2 py-0.5 font-bold text-white">
+              <span className="inline-flex items-center gap-1 rounded bg-ink px-2 py-0.5 font-bold text-paper">
                 <Users size={12} aria-hidden="true" /> Organizations first, {formatDuration(priorityLeft)}
               </span>
             )}

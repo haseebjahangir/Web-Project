@@ -24,7 +24,7 @@ export default function MiniMap({ provider, className = '' }) {
   return (
     <div className={`relative overflow-hidden rounded-xl ring-1 ring-line ${className}`}>
       <div ref={box} className="h-[200px] w-full" role="img" aria-label={`Map showing ${provider.name}${provider.exact ? '' : ` (sector ${provider.area})`}`} />
-      {!provider.exact && <p className="absolute bottom-1 left-2 z-[400] rounded bg-white/90 px-1.5 text-xs text-muted">Approximate: {provider.area} sector</p>}
+      {!provider.exact && <p className="absolute bottom-1 left-2 z-[400] rounded bg-paper/90 px-1.5 text-xs text-muted">Approximate: {provider.area} sector</p>}
     </div>
   )
 }

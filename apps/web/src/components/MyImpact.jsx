@@ -48,7 +48,7 @@ export default function MyImpact({ className = '' }) {
         </p>
       </div>
       {isProvider && (
-        <button onClick={download} disabled={busy} className="nb-press inline-flex items-center gap-2 rounded-md bg-white px-3 py-2 text-sm font-bold text-ink hover:bg-sticker disabled:opacity-60">
+        <button onClick={download} disabled={busy} className="nb-press inline-flex items-center gap-2 rounded-md bg-paper px-3 py-2 text-sm font-bold text-ink hover:bg-sticker disabled:opacity-60">
           <Download size={16} aria-hidden="true" /> Download impact card
         </button>
       )}

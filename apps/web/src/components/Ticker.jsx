@@ -51,7 +51,7 @@ export default function Ticker() {
   )
 
   return (
-    <div className="ticker overflow-hidden border-b-2 border-ink bg-white py-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-ink" role="region" aria-label="Tonight on FoodLoop">
+    <div className="ticker overflow-hidden border-b-2 border-ink bg-paper py-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-ink" role="region" aria-label="Tonight on FoodLoop">
       <div className="ticker-track">
         {row(false)}
         {row(true)}

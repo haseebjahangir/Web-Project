@@ -90,7 +90,7 @@ export default function DemoPanel() {
   return (
     <div className="fixed bottom-4 right-4 z-40">
       {open ? (
-        <div className="w-72 nb nb-lg rounded-lg bg-white p-4">
+        <div className="w-72 nb nb-lg rounded-lg bg-paper p-4">
           <div className="mb-3 flex items-center justify-between">
             <p className="font-display font-bold">Demo controls</p>
             <button onClick={() => setOpen(false)} aria-label="Close demo controls"><X size={18} /></button>
@@ -101,9 +101,9 @@ export default function DemoPanel() {
               <p className="mb-2 text-xs text-muted">Plays a 90-second evening on the map: food posted, queues, a decision, a volunteer run, handovers. Resets the demo data first.</p>
               {night?.running ? (
                 <>
-                  <div className="mb-2 h-1.5 overflow-hidden rounded bg-white" aria-hidden="true"><div className="h-full bg-basil transition-all" style={{ width: `${(night.index / night.total) * 100}%` }} /></div>
+                  <div className="mb-2 h-1.5 overflow-hidden rounded bg-paper" aria-hidden="true"><div className="h-full bg-basil transition-all" style={{ width: `${(night.index / night.total) * 100}%` }} /></div>
                   <p className="mb-2 text-xs" aria-live="polite">{night.index} of {night.total}: {night.label ?? 'Starting…'}</p>
-                  <button onClick={stopNight} className="nb-press flex w-full items-center justify-center gap-1.5 rounded-md bg-white py-1.5 text-sm font-bold hover:border-tomato"><Square size={14} /> Stop</button>
+                  <button onClick={stopNight} className="nb-press flex w-full items-center justify-center gap-1.5 rounded-md bg-paper py-1.5 text-sm font-bold hover:border-tomato"><Square size={14} /> Stop</button>
                 </>
               ) : (
                 <button onClick={playNight} className="flex w-full items-center justify-center gap-1.5 rounded-md bg-basil py-1.5 text-sm font-bold text-white hover:bg-basil/90"><Play size={14} /> Play Live Night</button>
@@ -123,12 +123,12 @@ export default function DemoPanel() {
           <p className="mb-1 text-sm font-bold">Move the clock forward</p>
           <div className="mb-4 grid grid-cols-3 gap-2">
             {[15, 60, 240].map((m) => (
-              <button key={m} onClick={() => skip(m)} className="nb-press rounded-md bg-white py-1.5 text-sm font-bold hover:bg-leaf">
+              <button key={m} onClick={() => skip(m)} className="nb-press rounded-md bg-paper py-1.5 text-sm font-bold hover:bg-leaf">
                 +{m >= 60 ? `${m / 60}h` : `${m}m`}
               </button>
             ))}
           </div>
-          <button onClick={reset} className="nb-press w-full rounded-md bg-white py-1.5 text-sm font-bold text-tomato hover:bg-tomato hover:text-white">
+          <button onClick={reset} className="nb-press w-full rounded-md bg-paper py-1.5 text-sm font-bold text-tomato hover:bg-tomato hover:text-white">
             Reset demo data
           </button>
           <p className="mt-3 text-xs text-muted">
@@ -136,7 +136,7 @@ export default function DemoPanel() {
           </p>
         </div>
       ) : (
-        <button onClick={() => setOpen(true)} className="flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-xs font-bold text-white shadow-lg" aria-label="Open demo controls">
+        <button onClick={() => setOpen(true)} className="flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-xs font-bold text-paper shadow-lg" aria-label="Open demo controls">
           <FlaskConical size={14} aria-hidden="true" /> Demo
         </button>
       )}
