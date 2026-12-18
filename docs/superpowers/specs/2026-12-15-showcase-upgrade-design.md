@@ -9,7 +9,7 @@ FoodLoop's real strengths are invisible: the weighted allocation engine, overboo
 
 The aim is that within **the first minute of the demo** the teacher sees the platform working: a live map of Islamabad where food appears, gets claimed and travels, with the positive impact counting up. The aim is also that every hidden rule can be shown and explained on demand.
 
-Audience: the CSC336 teacher at the demo and viva, and classmates.
+Audience: the people watching the live demo.
 
 ## 2. Goals, non-goals, anti-goals
 

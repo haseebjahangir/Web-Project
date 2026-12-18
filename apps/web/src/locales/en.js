@@ -8,7 +8,7 @@ export default {
   'nav.pickups': 'Pickups', 'nav.listings': 'Listings', 'nav.liveMap': 'Live map',
   'nav.overview': 'Overview', 'nav.verifications': 'Verifications', 'nav.reports': 'Reports', 'nav.users': 'Users', 'nav.activity': 'Activity', 'nav.errors': 'Errors',
   'auth.logIn': 'Log in', 'auth.signUp': 'Sign up', 'auth.logOut': 'Log out',
-  'footer.pilot': 'FoodLoop, an Islamabad pilot for CSC336 Web Technologies at COMSATS',
+  'footer.tagline': 'FoodLoop · Food rescue in Islamabad',
   'footer.leaderboard': 'Leaderboard', 'footer.howWeCount': 'How we count', 'footer.status': 'Status',
   'footer.safety': 'Providers are responsible for food suitability. Report anything that looks wrong.',
 

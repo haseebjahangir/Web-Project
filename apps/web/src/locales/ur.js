@@ -11,7 +11,7 @@ export default {
   'nav.pickups': 'پک اپس', 'nav.listings': 'لسٹنگز', 'nav.liveMap': 'لائیو نقشہ',
   'nav.overview': 'جائزہ', 'nav.verifications': 'تصدیقات', 'nav.reports': 'شکایات', 'nav.users': 'صارفین', 'nav.activity': 'سرگرمی', 'nav.errors': 'خرابیاں',
   'auth.logIn': 'لاگ اِن', 'auth.signUp': 'سائن اپ', 'auth.logOut': 'لاگ آؤٹ',
-  'footer.pilot': 'فوڈ لوپ، کامسیٹس میں CSC336 ویب ٹیکنالوجیز کے لیے اسلام آباد کا پائلٹ منصوبہ',
+  'footer.tagline': 'فوڈ لوپ · اسلام آباد میں کھانا بچانے کی مہم',
   'footer.leaderboard': 'لیڈر بورڈ', 'footer.howWeCount': 'ہم کیسے گنتے ہیں', 'footer.status': 'اسٹیٹس',
   'footer.safety': 'کھانے کی موزونیت کی ذمہ داری فراہم کنندہ کی ہے۔ کچھ غلط لگے تو رپورٹ کریں۔',
 

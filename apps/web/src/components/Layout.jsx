@@ -178,7 +178,7 @@ export default function Layout() {
 
       <footer className="border-t border-line print:hidden">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted sm:flex-row sm:justify-between">
-          <p>{t('footer.pilot')}</p>
+          <p>{t('footer.tagline')}</p>
           <p className="flex flex-wrap gap-x-4">
             <Link to="/leaderboard" className="font-bold text-basil underline-offset-2 hover:underline">{t('footer.leaderboard')}</Link>
             <Link to="/impact/how" className="font-bold text-basil underline-offset-2 hover:underline">{t('footer.howWeCount')}</Link>

@@ -2,8 +2,7 @@
 
 **Smart food rescue and redistribution platform.** Rescue food. Reduce waste. Redistribute hope.
 
-CSC336 Web Technologies semester project, COMSATS University Islamabad.
-Haseeb Jahangir (FA24-BCS-035), Muhammad Abdullah Khan (FA24-BCS-053), Ahmad Khan (FA24-BCS-055).
+Built by Haseeb Jahangir, Muhammad Abdullah Khan and Ahmad Khan.
 
 Restaurants, bakeries and shops in Islamabad list surplus food as a **free donation** (welfare organizations get first pick) or a **rescue deal** (at least 50% off, cash at pickup). Individuals and organizations reserve portions. Volunteers collect for organizations, and both sides confirm the handover with a 6-digit code. Admins verify providers and organizations and watch the impact dashboard.
 

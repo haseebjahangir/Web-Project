@@ -1,10 +1,10 @@
 # FoodLoop — Complete Build Roadmap
 
-> Source: proposal `FA24-BCS-035,053,055.pdf` (CSC336 Web Technologies, submitted 18 Nov 2026).
+> Source: the original project proposal (18 Nov 2026).
 > Team: Haseeb (back-end/DB), Abdullah (front-end/UX), Ahmad (allocation, workflow, analytics, testing).
 > Status (14 Dec 2026): back end built and tested (`apps/api`, 43 tests). Front end in progress (`apps/web`).
 >
-> **Simplified during the build** (it's a semester project): plain JavaScript instead of TypeScript; one 7-day httpOnly JWT cookie instead of access and refresh tokens; PostgreSQL installed through npm (`embedded-postgres`) instead of Docker; the scoring weights changed to fairness / reliability / capacity / type (see [allocation.md](allocation.md)). **Added:** recurring surplus schedules, "Only N left" / "All gone", automatic pausing of ghost listings, and no-show tracking, so providers never have to update stock at closing time.
+> **Simplified during the build**: plain JavaScript instead of TypeScript; one 7-day httpOnly JWT cookie instead of access and refresh tokens; PostgreSQL installed through npm (`embedded-postgres`) instead of Docker; the scoring weights changed to fairness / reliability / capacity / type (see [allocation.md](allocation.md)). **Added:** recurring surplus schedules, "Only N left" / "All gone", automatic pausing of ghost listings, and no-show tracking, so providers never have to update stock at closing time.
 
 ---
 
