@@ -24,7 +24,15 @@ export function isMapBusy(state, nowMs) {
   if (!state) return false
   return state.flashes.some((f) => f.until > nowMs)
     || Boolean(state.decision && state.decision.until > nowMs)
-    || Object.values(state.tasks).some((t) => lingering(t, nowMs))
+    || Object.values(state.tasks).some((t) => moving(t, nowMs))
+}
+
+// A dot changes with time only while it travels, or while a delivered one waits to go.
+// A pickup that stalls (accepted, never moved on) stays on the map without redrawing it.
+function moving(t, nowMs) {
+  if (t.status === 'DELIVERED') return lingering(t, nowMs)
+  const p = volunteerPosition(t, nowMs)
+  return Boolean(p) && p.t < 1
 }
 
 const byId = (rows) => Object.fromEntries(rows.map((r) => [r.id, r]))

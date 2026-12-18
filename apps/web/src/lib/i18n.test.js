@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { translate, dirFor, readLanguage, applyLanguage, LANGUAGES } from './i18n.js'
+import { translate, dirFor, readLanguage, applyLanguage, LANGUAGES, pageLanguage } from './i18n.js'
 
 const en = { hello: 'Hello {name}', only: 'English only' }
 const ur = { hello: 'سلام {name}' }
@@ -33,5 +33,16 @@ describe('language settings', () => {
     const root = { lang: 'en', dir: 'ltr' }
     applyLanguage('ur', root)
     expect(root).toEqual({ lang: 'ur', dir: 'rtl' })
+  })
+})
+
+describe('pageLanguage', () => {
+  it('translated pages follow Urdu; the rest stay English, left to right', () => {
+    expect(pageLanguage('ur', '/')).toEqual({ lang: 'ur', dir: 'rtl' })
+    expect(pageLanguage('ur', '/browse')).toEqual({ lang: 'ur', dir: 'rtl' })
+    expect(pageLanguage('ur', '/login')).toEqual({ lang: 'ur', dir: 'rtl' })
+    expect(pageLanguage('ur', '/provider/new')).toEqual({ lang: 'en', dir: 'ltr' })
+    expect(pageLanguage('ur', '/story/4')).toEqual({ lang: 'en', dir: 'ltr' })
+    expect(pageLanguage('en', '/browse')).toEqual({ lang: 'en', dir: 'ltr' })
   })
 })

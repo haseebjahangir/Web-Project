@@ -29,7 +29,8 @@ export function openLiveStream(req, res) {
 
   // Signed in (the login cookie travels with the stream): private events addressed to
   // this user come through too. Everyone else gets public events only.
-  const userId = req.user?.id;
+  // A suspended account keeps public events only.
+  const userId = req.user?.status === 'SUSPENDED' ? undefined : req.user?.id;
   const off = subscribe(({ to, ...e }) => {
     if (to && !to.includes(userId)) return;
     res.write(`id: ${e.id}\nevent: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`);

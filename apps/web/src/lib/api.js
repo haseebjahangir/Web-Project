@@ -20,7 +20,8 @@ export class ApiError extends Error {
   }
 }
 
-// The real API keeps the session in an httpOnly cookie; this token is only for mock mode.
+// The real API keeps the session in one httpOnly cookie shared by every tab (auth/authSync.js
+// keeps the tabs in step); this token is only for mock mode.
 let token = null
 try { token = sessionStorage.getItem(TOKEN_KEY) } catch { /* ignore */ }
 

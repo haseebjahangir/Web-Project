@@ -168,6 +168,15 @@ describe('pruning, so an idle map stops re-rendering', () => {
     expect(isMapBusy(pruned, 60_000)).toBe(true)
   })
 
+  it("stops being busy once a volunteer's dot has reached where it was going, but keeps the dot", async () => {
+    const { pruneMapState, isMapBusy } = await import('./mapState.js')
+    const acceptedAt = '2026-12-15T15:00:00.000Z'
+    const s = mapReducer(empty(), ev('task.accepted', { task: { id: 7, status: 'ACCEPTED', from: provider, to: org, start: org, acceptedAt } }), 0)
+    const hoursLater = Date.parse(acceptedAt) + 3 * 3_600_000 // long arrived at the pickup, never marked picked up
+    expect(isMapBusy(s, hoursLater)).toBe(false)
+    expect(Object.keys(pruneMapState(s, hoursLater).tasks)).toEqual(['7'])
+  })
+
   it('returns the same object when nothing expired, so React can skip the render', async () => {
     const { pruneMapState } = await import('./mapState.js')
     const s = empty()

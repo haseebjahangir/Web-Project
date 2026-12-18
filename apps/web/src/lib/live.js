@@ -86,6 +86,14 @@ function disconnect() {
   setStatus('connecting')
 }
 
+/** The account changed (login, logout): reopen the stream so private events follow it. */
+export function reconnectLive() {
+  if (!source) return
+  source.close()
+  source = null
+  connect()
+}
+
 /** Listen to live events; returns an unsubscribe function. */
 export function subscribeLive(fn, types) {
   const h = { fn, types }

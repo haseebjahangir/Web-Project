@@ -101,4 +101,13 @@ describe('private live events', () => {
     expect(b.res.body).toContain('impact.changed'); // public events still reach everyone
     [a, b, anon].forEach((s) => s.req.emit('close'));
   });
+
+  it('a suspended account gets public events only', () => {
+    const s = stream({ id: 3, status: 'SUSPENDED' });
+    publish('message.new', { reservationId: 9 }, { to: [3] });
+    publish('impact.changed', {});
+    expect(s.res.body).not.toContain('message.new');
+    expect(s.res.body).toContain('impact.changed');
+    s.req.emit('close');
+  });
 });

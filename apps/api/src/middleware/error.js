@@ -11,7 +11,12 @@ import { prisma } from '../lib/prisma.js';
 let pending = Promise.resolve();
 function recordError(err, req, status) {
   const route = String(req.originalUrl ?? req.url ?? '').split('?')[0].slice(0, 200);
-  const message = String(err?.message || 'Unknown error').slice(0, 500);
+  // Prisma's messages quote the values of the failed call (phone numbers, notes):
+  // keep only the error's kind and code for those.
+  const isPrisma = /^PrismaClient/.test(err?.constructor?.name ?? '');
+  const message = isPrisma
+    ? [err.constructor.name, err.code].filter(Boolean).join(' ')
+    : String(err?.message || 'Unknown error').slice(0, 500);
   pending = pending
     .then(() => prisma.errorLog.create({ data: { method: String(req.method ?? '').slice(0, 10), route, status, message } }))
     .catch(() => {});

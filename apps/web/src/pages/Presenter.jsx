@@ -1,7 +1,7 @@
 // Presenter mode (#16): for the projector at the demo. The big live map, tonight's
 // numbers, a feed of what is happening, the ticker and a QR code to try it.
 // Keys: P plays or stops Live Night, F goes full screen, Esc leaves full screen.
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Maximize, Play, Square } from 'lucide-react'
 import { api, SHOW_DEMO, USE_MOCK } from '../lib/api.js'
@@ -40,15 +40,17 @@ export default function Presenter() {
     if (line) setFeed((f) => [{ id: e.id, at: e.at, line, story }, ...f.filter((x) => x.id !== e.id)].slice(0, FEED_MAX))
   }, LIVE_TYPES)
 
-  useEffect(() => {
-    const toggleNight = async () => {
-      if (!SHOW_DEMO) return
-      try {
-        setNight(night?.running ? await api.stopLiveNight() : await api.startLiveNight())
-      } catch (err) {
-        toast(err.message, 'error')
-      }
+  // The P key and the button share one path, so a failure always shows a toast.
+  const toggleNight = useCallback(async () => {
+    if (!SHOW_DEMO) return
+    try {
+      setNight(night?.running ? await api.stopLiveNight() : await api.startLiveNight())
+    } catch (err) {
+      toast(err.message, 'error')
     }
+  }, [night, setNight, toast])
+
+  useEffect(() => {
     const onKey = (e) => {
       if (e.target.closest?.('input, textarea, select') || e.ctrlKey || e.metaKey || e.altKey) return
       const k = e.key.toLowerCase()
@@ -57,10 +59,10 @@ export default function Presenter() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [night, setNight, toast])
+  }, [toggleNight])
 
   return (
-    <div className="flex h-dvh flex-col bg-crate text-ink">
+    <div lang="en" dir="ltr" className="flex h-dvh flex-col bg-crate text-ink">{/* not translated yet: stays left to right in Urdu mode */}
       <header className="flex items-center justify-between gap-4 border-b-2 border-ink px-5 py-3">
         <div className="flex items-baseline gap-4">
           <Link to="/" className="font-display text-2xl font-extrabold text-basil">FoodLoop</Link>
@@ -68,7 +70,7 @@ export default function Presenter() {
         </div>
         <div className="flex items-center gap-3 text-sm">
           {SHOW_DEMO && (
-            <button type="button" onClick={async () => setNight(night?.running ? await api.stopLiveNight() : await api.startLiveNight())}
+            <button type="button" onClick={toggleNight}
               className="nb-press inline-flex items-center gap-1.5 rounded-md bg-paper px-3 py-1.5 font-bold">
               {night?.running ? <><Square size={14} aria-hidden="true" /> Stop</> : <><Play size={14} aria-hidden="true" /> Play Live Night</>} <kbd className="ml-1 rounded border border-ink/40 px-1 font-mono text-xs">P</kbd>
             </button>

@@ -15,10 +15,14 @@ function keyBytes(base64url) {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0))
 }
 
+// serviceWorker.ready never settles if the worker failed to register (some privacy
+// modes): give up after a moment rather than hang whatever waits on it.
+const within = (ms, promise) => Promise.race([promise, new Promise((resolve) => setTimeout(() => resolve(null), ms))])
+
 async function currentSubscription() {
   if (!pushSupported()) return null
-  const reg = await navigator.serviceWorker.ready
-  return reg.pushManager.getSubscription()
+  const reg = await within(1500, navigator.serviceWorker.ready)
+  return reg ? reg.pushManager.getSubscription() : null
 }
 
 /** Asks permission (if needed), subscribes this browser and tells the server. Resolves the outcome. */
@@ -46,6 +50,7 @@ export async function syncPushAfterLogin() {
 /** Before signing out: this browser stops getting that account's alerts. */
 export async function forgetPushOnLogout() {
   try {
+    if (pushPermission() !== 'granted') return // never subscribed here: nothing to forget
     const sub = await currentSubscription()
     if (sub) await api.removePush(sub.endpoint)
   } catch { /* best effort */ }

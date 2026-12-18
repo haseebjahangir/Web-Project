@@ -1,4 +1,5 @@
 import { LanguageSwitch, useLanguage } from '../lib/i18n.jsx'
+import { pageLanguage } from '../lib/i18n.js'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Bell, LogOut, Menu, X, Monitor, Moon, Sun } from 'lucide-react'
@@ -171,7 +172,7 @@ export default function Layout() {
       {/* The ticker is live English data scrolling one way: keep it left to right in Urdu too. */}
       <div className="print:hidden" dir="ltr"><Ticker /></div>
 
-      <main id="main" className={`mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-10 ${SHOW_DEMO ? 'pb-20 sm:pb-20' : ''}`}>
+      <main id="main" {...pageLanguage(lang, location.pathname)} className={`mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-10 ${SHOW_DEMO ? 'pb-20 sm:pb-20' : ''}`}>
         {/* Keyed by path: each page fades and rises in (index.css .fl-page). */}
         <div key={location.pathname} className="fl-page"><Outlet /></div>
       </main>

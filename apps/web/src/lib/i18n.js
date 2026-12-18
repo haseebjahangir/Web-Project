@@ -30,3 +30,13 @@ export function applyLanguage(lang, root = document.documentElement) {
   root.lang = lang
   root.dir = dirFor(lang)
 }
+
+// Pages whose text is translated. Others stay English and left to right in Urdu mode,
+// so their layout and punctuation never flip around English text.
+const TRANSLATED_PATHS = new Set(['/', '/browse', '/login'])
+
+/** The language and direction a page's content uses. */
+export function pageLanguage(lang, path) {
+  const l = lang !== 'en' && TRANSLATED_PATHS.has(path) ? lang : 'en'
+  return { lang: l, dir: dirFor(l) }
+}

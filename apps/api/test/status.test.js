@@ -3,6 +3,7 @@
 // body or query string; admins can read the log.
 import { describe, it, expect, beforeEach } from 'vitest';
 import { resetDb, makeUser, as } from './helpers.js';
+import { Prisma } from '@prisma/client';
 import { prisma } from '../src/lib/prisma.js';
 import { errorHandler, flushErrorLog } from '../src/middleware/error.js';
 import { notFound } from '../src/lib/errors.js';
@@ -43,6 +44,15 @@ describe('error log', () => {
     expect(rows[0]).toMatchObject({ method: 'POST', route: '/api/v1/listings', status: 500, message: 'boom' });
     expect(JSON.stringify(rows)).not.toMatch(/hunter2|abc123/);
     expect((await as(null).get('/status')).body.errors24h).toBe(1);
+  });
+
+  it('keeps only the kind of a database error, never the values in its message', async () => {
+    const err = new Prisma.PrismaClientValidationError('Invalid `prisma.user.update()` invocation: phone: "03001234567", note: "my flat is 4B"', { clientVersion: 'test' });
+    errorHandler(err, { method: 'PATCH', originalUrl: '/api/v1/me' }, fakeRes(), () => {});
+    await flushErrorLog();
+    const [row] = await prisma.errorLog.findMany();
+    expect(row.message).toBe('PrismaClientValidationError');
+    expect(JSON.stringify(row)).not.toMatch(/0300|4B/);
   });
 
   it('does not record expected errors (4xx)', async () => {

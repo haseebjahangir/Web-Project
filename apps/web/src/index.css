@@ -54,6 +54,9 @@ html.dark {
 }
 /* Basil as text (headings, links) needs a lighter green on the dark background. */
 html.dark .text-basil { color: #8fd6b0; }
+/* Map text on dark surfaces: the light basil reads; pin initials keep the deep basil on yellow (WCAG AA). */
+html.dark .fl-popup strong { color: #8fd6b0; }
+html.dark .fl-pin--provider .fl-pin__body { color: #1e4d3b; border-color: #1e4d3b; }
 /* Red as a fill keeps white lettering readable (5.4:1); as text it uses the lighter token. */
 html.dark :is(.bg-tomato, .hover\:bg-tomato:hover) { background-color: #c0392b; }
 /* Yellow stickers keep dark lettering in both themes. */
