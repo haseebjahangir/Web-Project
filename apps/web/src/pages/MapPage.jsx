@@ -1,4 +1,4 @@
-import LiveMap from '../components/map/LiveMap.jsx'
+import { LiveMap } from '../components/map/LazyMaps.jsx'
 import ImpactCounter from '../components/ImpactCounter.jsx'
 
 // Full-screen live map of Islamabad.

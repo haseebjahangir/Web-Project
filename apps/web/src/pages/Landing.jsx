@@ -5,7 +5,7 @@ import { useApi } from '../lib/hooks.js'
 import { useAuth, homeFor } from '../auth/AuthContext.jsx'
 import DeadlineTag from '../components/DeadlineTag.jsx'
 import { Button, ModeBadge } from '../components/ui.jsx'
-import LiveMap from '../components/map/LiveMap.jsx'
+import { LiveMap } from '../components/map/LazyMaps.jsx'
 import ImpactCounter from '../components/ImpactCounter.jsx'
 
 // "tonight." sits on a tilted basil block, like a label slapped on a crate.

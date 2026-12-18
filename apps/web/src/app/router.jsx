@@ -1,76 +1,55 @@
-import HowWeCount from '../pages/HowWeCount.jsx'
-import MapPage from '../pages/MapPage.jsx'
 import { createBrowserRouter } from 'react-router-dom'
 import Layout from '../components/Layout.jsx'
 import RoleGuard from '../components/RoleGuard.jsx'
-
 import Landing from '../pages/Landing.jsx'
-import Browse from '../pages/Browse.jsx'
-import ListingDetail from '../pages/ListingDetail.jsx'
-import Login from '../pages/Login.jsx'
-import Register from '../pages/Register.jsx'
-import Pending from '../pages/Pending.jsx'
-import NotFound from '../pages/NotFound.jsx'
 
-import MyReservations from '../pages/recipient/MyReservations.jsx'
-
-import ProviderDashboard from '../pages/provider/ProviderDashboard.jsx'
-import ListingForm from '../pages/provider/ListingForm.jsx'
-import ManageListing from '../pages/provider/ManageListing.jsx'
-import Schedules from '../pages/provider/Schedules.jsx'
-
-import VolunteerTasks from '../pages/volunteer/VolunteerTasks.jsx'
-
-import AdminOverview from '../pages/admin/AdminOverview.jsx'
-import Verifications from '../pages/admin/Verifications.jsx'
-import Reports from '../pages/admin/Reports.jsx'
-import Users from '../pages/admin/Users.jsx'
-import Activity from '../pages/admin/Activity.jsx'
+// Every page but the home page loads when first visited, so the first load stays small.
+const page = (load) => ({ lazy: async () => ({ Component: (await load()).default }) })
 
 export const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
       { path: '/', element: <Landing /> },
-      { path: '/browse', element: <Browse /> },
-      { path: '/map', element: <MapPage /> },
-      { path: '/impact/how', element: <HowWeCount /> },
-      { path: '/listings/:id', element: <ListingDetail /> },
-      { path: '/login', element: <Login /> },
-      { path: '/register', element: <Register /> },
+      { path: '/browse', ...page(() => import('../pages/Browse.jsx')) },
+      { path: '/map', ...page(() => import('../pages/MapPage.jsx')) },
+      { path: '/impact/how', ...page(() => import('../pages/HowWeCount.jsx')) },
+      { path: '/listings/:id', ...page(() => import('../pages/ListingDetail.jsx')) },
+      { path: '/login', ...page(() => import('../pages/Login.jsx')) },
+      { path: '/register', ...page(() => import('../pages/Register.jsx')) },
       {
         element: <RoleGuard roles={['PROVIDER', 'ORGANIZATION']} />,
-        children: [{ path: '/pending', element: <Pending /> }],
+        children: [{ path: '/pending', ...page(() => import('../pages/Pending.jsx')) }],
       },
       {
         element: <RoleGuard roles={['RECIPIENT', 'ORGANIZATION']} />,
-        children: [{ path: '/me/reservations', element: <MyReservations /> }],
+        children: [{ path: '/me/reservations', ...page(() => import('../pages/recipient/MyReservations.jsx')) }],
       },
       {
         element: <RoleGuard roles={['PROVIDER']} requireVerified />,
         children: [
-          { path: '/provider', element: <ProviderDashboard /> },
-          { path: '/provider/new', element: <ListingForm /> },
-          { path: '/provider/listings/:id', element: <ManageListing /> },
-          { path: '/provider/listings/:id/edit', element: <ListingForm /> },
-          { path: '/provider/schedules', element: <Schedules /> },
+          { path: '/provider', ...page(() => import('../pages/provider/ProviderDashboard.jsx')) },
+          { path: '/provider/new', ...page(() => import('../pages/provider/ListingForm.jsx')) },
+          { path: '/provider/listings/:id', ...page(() => import('../pages/provider/ManageListing.jsx')) },
+          { path: '/provider/listings/:id/edit', ...page(() => import('../pages/provider/ListingForm.jsx')) },
+          { path: '/provider/schedules', ...page(() => import('../pages/provider/Schedules.jsx')) },
         ],
       },
       {
         element: <RoleGuard roles={['VOLUNTEER']} />,
-        children: [{ path: '/volunteer', element: <VolunteerTasks /> }],
+        children: [{ path: '/volunteer', ...page(() => import('../pages/volunteer/VolunteerTasks.jsx')) }],
       },
       {
         element: <RoleGuard roles={['ADMIN']} />,
         children: [
-          { path: '/admin', element: <AdminOverview /> },
-          { path: '/admin/verifications', element: <Verifications /> },
-          { path: '/admin/reports', element: <Reports /> },
-          { path: '/admin/users', element: <Users /> },
-          { path: '/admin/activity', element: <Activity /> },
+          { path: '/admin', ...page(() => import('../pages/admin/AdminOverview.jsx')) },
+          { path: '/admin/verifications', ...page(() => import('../pages/admin/Verifications.jsx')) },
+          { path: '/admin/reports', ...page(() => import('../pages/admin/Reports.jsx')) },
+          { path: '/admin/users', ...page(() => import('../pages/admin/Users.jsx')) },
+          { path: '/admin/activity', ...page(() => import('../pages/admin/Activity.jsx')) },
         ],
       },
-      { path: '*', element: <NotFound /> },
+      { path: '*', ...page(() => import('../pages/NotFound.jsx')) },
     ],
   },
 ])
