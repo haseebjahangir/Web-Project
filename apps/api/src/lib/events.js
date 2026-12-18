@@ -6,8 +6,9 @@ import { now } from './clock.js';
 const subscribers = new Set();
 let nextId = 1;
 
-export function publish(type, data = {}) {
-  const event = { id: nextId++, type, at: now().toISOString(), data };
+/** to: user ids, for a private event (chat); only those users' live streams get it. */
+export function publish(type, data = {}, { to } = {}) {
+  const event = { id: nextId++, type, at: now().toISOString(), data, ...(to && { to }) };
   for (const fn of subscribers) {
     try {
       fn(event);

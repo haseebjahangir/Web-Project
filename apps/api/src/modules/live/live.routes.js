@@ -1,6 +1,7 @@
 // GET /live: a public Server-Sent Events stream of platform activity.
 import { Router } from 'express';
 import { subscribe } from '../../lib/events.js';
+import { optionalAuth } from '../../middleware/auth.js';
 import { mapSnapshot } from './map.service.js';
 
 export const liveRouter = Router();
@@ -26,7 +27,11 @@ export function openLiveStream(req, res) {
   res.flushHeaders();
   res.write('retry: 2000\n: connected\n\n');
 
-  const off = subscribe((e) => {
+  // Signed in (the login cookie travels with the stream): private events addressed to
+  // this user come through too. Everyone else gets public events only.
+  const userId = req.user?.id;
+  const off = subscribe(({ to, ...e }) => {
+    if (to && !to.includes(userId)) return;
     res.write(`id: ${e.id}\nevent: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`);
   });
   const ping = setInterval(() => res.write(': ping\n\n'), 25_000);
@@ -37,7 +42,7 @@ export function openLiveStream(req, res) {
   });
 }
 
-liveRouter.get('/live', openLiveStream);
+liveRouter.get('/live', optionalAuth, openLiveStream);
 
 liveRouter.get('/map', async (_req, res) => {
   res.json(await mapSnapshot());

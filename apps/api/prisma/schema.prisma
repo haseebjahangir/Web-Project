@@ -101,6 +101,7 @@ model User {
   resolved      FeedbackReport[] @relation("resolver")
   notifications Notification[]
   auditLogs     AuditLog[]
+  messages      Message[]
   follows       Follow[]           @relation("follower")
   followers     Follow[]           @relation("followedProvider")
   pushSubscriptions PushSubscription[]
@@ -228,6 +229,7 @@ model Reservation {
   task     CollectionTask?
   handover HandoverRecord?
   rating   Rating?
+  messages Message[]
 
   @@index([status, holdExpiresAt])
   @@index([listingId, status])
@@ -378,4 +380,17 @@ model Rating {
   asDescribed   Boolean
   note          String?
   createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+}
+
+// Chat about one pickup, between its requester, the provider and the volunteer.
+model Message {
+  id            Int         @id @default(autoincrement())
+  reservationId Int
+  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  senderId      Int
+  sender        User        @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body          String
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@index([reservationId, createdAt])
 }

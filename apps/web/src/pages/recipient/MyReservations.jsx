@@ -15,6 +15,7 @@ import WhyPanel from '../../components/WhyPanel.jsx'
 import QrCode from '../../components/QrCode.jsx'
 import MyImpact from '../../components/MyImpact.jsx'
 import AlertsPanel from '../../components/AlertsPanel.jsx'
+import Chat from '../../components/Chat.jsx'
 import { serverNow } from '../../lib/time.js'
 import { RatePickup, StarsShown } from '../../components/Rating.jsx'
 
@@ -106,6 +107,7 @@ function ActiveReservation({ r }) {
             ) : (
               <p>Show this code at the counter. The provider scans the QR code or types the numbers to hand over your food.</p>
             )}
+            {!r.recipientConfirmed && <Chat reservationId={r.id} className="mt-3" />}
             {r.providerConfirmed ? (
               <Button className="mt-3" busy={receiving} onClick={received}><PackageCheck size={18} /> I received it</Button>
             ) : (

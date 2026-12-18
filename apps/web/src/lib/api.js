@@ -150,6 +150,8 @@ export const api = {
   confirmReservation: (id, needsVolunteer) => request('POST', `/reservations/${id}/confirm`, { needsVolunteer }),
   cancelReservation: (id) => request('POST', `/reservations/${id}/cancel`),
   markReceived: (id) => request('POST', `/reservations/${id}/received`),
+  messages: (id) => request('GET', `/reservations/${id}/messages`),
+  sendMessage: (id, body) => request('POST', `/reservations/${id}/messages`, { body }),
   ratePickup: (id, rating) => request('POST', `/reservations/${id}/rating`, rating),
 
   // volunteers

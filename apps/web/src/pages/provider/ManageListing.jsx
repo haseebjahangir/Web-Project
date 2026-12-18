@@ -10,6 +10,7 @@ import DeadlineTag from '../../components/DeadlineTag.jsx'
 import { Button, ErrorNote, Input, Loading, ModeBadge, Panel, StatusPill } from '../../components/ui.jsx'
 import { units } from '../../lib/constants.js'
 import WhyPanel from '../../components/WhyPanel.jsx'
+import Chat from '../../components/Chat.jsx'
 const QrScanner = lazy(() => import('../../components/QrScanner.jsx'))
 
 function CodeEntry({ r }) {
@@ -140,6 +141,7 @@ export default function ManageListing() {
                     <p className="text-sm text-muted">Collecting in person</p>
                   )}
                   {l.mode === 'RESCUE_DEAL' && <p className="tabular text-sm font-bold">Collect Rs {r.quantity * l.price} in cash</p>}
+                  <Chat reservationId={r.id} className="mt-2" />
                 </div>
                 <CodeEntry r={r} />
               </Panel>

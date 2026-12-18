@@ -9,6 +9,7 @@ export const LIVE_TYPES = [
   'queue.joined', 'allocation.decided', 'reservation.made',
   'task.accepted', 'task.picked_up', 'task.delivered', 'task.ended',
   'handover.confirmed', 'impact.changed', 'livenight.step',
+  'message.new', // private: only reaches the people on that pickup
 ]
 
 const MOCK = import.meta.env?.VITE_USE_MOCK === 'true'

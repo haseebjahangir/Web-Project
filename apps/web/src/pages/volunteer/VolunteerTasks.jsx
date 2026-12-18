@@ -6,6 +6,7 @@ import { useAction, useApi } from '../../lib/hooks.js'
 import { formatDateTime } from '../../lib/time.js'
 import { useAuth } from '../../auth/AuthContext.jsx'
 import { celebrate } from '../../lib/celebrate.js'
+import Chat from '../../components/Chat.jsx'
 import { useToast } from '../../components/Toast.jsx'
 import DeadlineTag from '../../components/DeadlineTag.jsx'
 import { Button, EmptyState, Loading, PageHeader, Panel, StatusPill } from '../../components/ui.jsx'
@@ -62,6 +63,7 @@ function TaskCard({ task, mine }) {
       {mine ? (
         <div className="mt-4 border-t border-line pt-4">
           {['ACCEPTED', 'PICKED_UP', 'DELIVERED'].includes(task.status) ? <Stepper status={task.status} /> : <StatusPill status={task.status} />}
+          {['ACCEPTED', 'PICKED_UP'].includes(task.status) && <Chat reservationId={r.id} className="mt-3" />}
           {task.status === 'ACCEPTED' && (
             <div className="mt-4 grid gap-3 sm:grid-cols-[auto_1fr] sm:items-center">
               <div className="ticket rounded-lg border-2 border-dashed border-basil bg-paper px-8 py-3 text-center">
