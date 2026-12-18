@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, USE_MOCK } from '../../lib/api.js'
 import { useAction } from '../../lib/hooks.js'
@@ -8,6 +8,7 @@ import { useToast } from '../../components/Toast.jsx'
 import { Button, ChipGroup, Field, Input, Loading, PageHeader, Select, Textarea } from '../../components/ui.jsx'
 import CategoryArt from '../../components/CategoryArt.jsx'
 import { suggestCategory } from '@foodloop/shared'
+import { suggestCategoryFromPhoto } from '../../lib/photoCategory.js'
 
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const PHOTO_MAX = 2 * 1024 * 1024
@@ -31,11 +32,25 @@ export default function ListingForm() {
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
   // The category follows the name ("Chicken biryani" → Cooked meals) until the provider picks one.
   const [categoryPicked, setCategoryPicked] = useState(editing)
-  const [suggested, setSuggested] = useState(false)
+  const [suggested, setSuggested] = useState(false) // false, 'name' or 'photo'
+  const [lookingAtPhoto, setLookingAtPhoto] = useState(false)
+  // Read after the photo check finishes, which may be after the provider picked or typed.
+  const latest = useRef({})
+  latest.current = { categoryPicked, suggested }
   const setTitle = (title) => {
     const guess = categoryPicked ? null : suggestCategory(title)
     setForm((f) => ({ ...f, title, ...(guess && { category: guess }) }))
-    if (!categoryPicked) setSuggested(Boolean(guess))
+    if (!categoryPicked) setSuggested(guess ? 'name' : false)
+  }
+  // The name wins over the photo: only suggest from the photo when nothing else decided.
+  const suggestFromPhoto = async (url) => {
+    if (categoryPicked || suggested === 'name') return
+    setLookingAtPhoto(true)
+    const guess = await suggestCategoryFromPhoto(url)
+    setLookingAtPhoto(false)
+    if (!guess || latest.current.categoryPicked || latest.current.suggested === 'name') return
+    set('category', guess)
+    setSuggested('photo')
   }
 
   useEffect(() => {
@@ -98,7 +113,9 @@ export default function ListingForm() {
     if (!PHOTO_TYPES.includes(file.type)) return setErrors((x) => ({ ...x, photo: 'Choose a JPEG, PNG or WebP image.' }))
     if (file.size > PHOTO_MAX) return setErrors((x) => ({ ...x, photo: 'Images must be 2 MB or smaller.' }))
     setErrors(({ photo: _, ...rest }) => rest)
-    setPhoto({ file, url: URL.createObjectURL(file) })
+    const url = URL.createObjectURL(file)
+    setPhoto({ file, url })
+    suggestFromPhoto(url)
   }
 
   if (!loaded) return <Loading />
@@ -142,7 +159,7 @@ export default function ListingForm() {
               {UNITS.map((u) => <option key={u}>{u}</option>)}
             </Select>
           </Field>
-          <Field label="Category" id="cat" error={errors.category} hint={suggested ? 'Suggested from the name. Change it if it is wrong.' : undefined}>
+          <Field label="Category" id="cat" error={errors.category} hint={lookingAtPhoto ? 'Looking at the photo to suggest a category…' : suggested ? `Suggested from the ${suggested}. Change it if it is wrong.` : undefined}>
             <Select id="cat" value={form.category} onChange={(e) => { set('category', e.target.value); setCategoryPicked(true); setSuggested(false) }}>
               {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
             </Select>

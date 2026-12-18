@@ -38,7 +38,12 @@ export function createApp({ webDist = config.isProduction ? defaultWebDist : nul
   app.use(helmet({
     contentSecurityPolicy: {
       // The live map loads OpenStreetMap tiles; the photo picker previews a local blob.
-      directives: { 'img-src': ["'self'", 'data:', 'blob:', 'https://*.tile.openstreetmap.org'] },
+      // The photo category suggestion downloads its model from TensorFlow Hub (which
+      // may redirect to Kaggle's storage); the photo itself never leaves the device.
+      directives: {
+        'img-src': ["'self'", 'data:', 'blob:', 'https://*.tile.openstreetmap.org'],
+        'connect-src': ["'self'", 'https://tfhub.dev', 'https://www.kaggle.com', 'https://storage.googleapis.com'],
+      },
     },
   }));
   app.use(cors({ origin: config.webOrigin, credentials: true }));

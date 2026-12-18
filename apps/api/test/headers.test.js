@@ -11,4 +11,10 @@ describe('security headers', () => {
     expect(imgSrc).toContain('blob:');
     expect(imgSrc).toContain("'self'");
   });
+
+  it('let the browser fetch the photo classifier model, and nothing else off-site', async () => {
+    const res = await as(null).get('/impact');
+    const connect = res.headers['content-security-policy'].split(';').map((d) => d.trim()).find((d) => d.startsWith('connect-src'));
+    expect(connect.split(' ').slice(1).sort()).toEqual(["'self'", 'https://storage.googleapis.com', 'https://tfhub.dev', 'https://www.kaggle.com']);
+  });
 });
