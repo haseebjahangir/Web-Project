@@ -28,7 +28,7 @@ function ThemeToggle() {
   const [preference, cycle] = useTheme()
   const Icon = THEME_ICON[preference]
   return (
-    <button onClick={cycle} className="flex h-10 w-10 items-center justify-center rounded-md hover:bg-leaf"
+    <button onClick={cycle} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md hover:bg-leaf"
       aria-label={`${THEME_LABEL[preference]}. Change theme`} title={THEME_LABEL[preference]}>
       <Icon size={19} aria-hidden="true" />
     </button>
@@ -37,13 +37,14 @@ function ThemeToggle() {
 
 function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2 font-display text-xl font-extrabold text-basil">
+    <Link to="/" className="flex h-10 min-w-10 shrink-0 items-center gap-2 font-display text-xl font-extrabold text-basil">
       <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
         <path d="M6 4h14l8 8v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#FFCE3A" />
         <circle cx="20" cy="10" r="2.5" fill="#1E4D3B" />
         <path d="M10 17a6 6 0 1 0 6-6" stroke="#1E4D3B" strokeWidth="3" fill="none" strokeLinecap="round" />
       </svg>
-      FoodLoop
+      {/* The narrowest phones (under 360px) show the mark alone; the name stays for screen readers. */}
+      <span className="max-[359px]:sr-only">FoodLoop</span>
     </Link>
   )
 }
@@ -61,7 +62,7 @@ function Notifications() {
   }
 
   return (
-    <div className="relative">
+    <div className="shrink-0 sm:relative">
       <button
         onClick={toggle}
         className="relative flex h-10 w-10 items-center justify-center rounded-md hover:bg-leaf"
@@ -76,7 +77,7 @@ function Notifications() {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] nb nb-lg rounded-lg bg-paper">
+        <div className="absolute inset-x-4 top-full z-40 mt-2 nb sm:left-auto sm:right-0 sm:w-88 nb-lg rounded-lg bg-paper">
           <p className="border-b border-line px-4 py-3 font-bold">Notifications</p>
           <ul className="max-h-96 overflow-y-auto">
             {(data?.items || []).length === 0 && <li className="px-4 py-6 text-muted">Nothing new.</li>}
@@ -125,14 +126,14 @@ export default function Layout() {
         {t('skip')}
       </a>
       <header className="sticky top-0 z-30 print:hidden border-b-2 border-ink bg-crate/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-4">
           <Logo />
           <nav className={`ms-4 hidden items-center gap-1 ${bp.show}`} aria-label="Main">
             {links.map(([to, label]) => (
               <NavLink key={to} to={to} end={to === '/provider' || to === '/admin'} className={linkClass}>{label}</NavLink>
             ))}
           </nav>
-          <div className="ms-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-0.5 sm:gap-2">
             <LanguageSwitch />
             <ThemeToggle />
             {user ? (
@@ -145,11 +146,11 @@ export default function Layout() {
               </>
             ) : (
               <>
-                <Link to="/login" className="hidden rounded-md px-3 py-2 font-bold hover:text-basil sm:block">{t('auth.logIn')}</Link>
-                <Link to="/register" className="rounded-md bg-basil px-4 py-2 font-bold text-white hover:bg-basil-dark">{t('auth.signUp')}</Link>
+                <Link to="/login" className="hidden whitespace-nowrap rounded-md px-3 py-2 font-bold hover:text-basil sm:block">{t('auth.logIn')}</Link>
+                <Link to="/register" className="hidden whitespace-nowrap rounded-md bg-basil px-4 py-2 font-bold text-white hover:bg-basil-dark sm:block">{t('auth.signUp')}</Link>
               </>
             )}
-            <button className={`flex h-10 w-10 items-center justify-center rounded-md hover:bg-leaf ${bp.hide}`} onClick={() => setMenuOpen((o) => !o)} aria-label={t('menu')} aria-expanded={menuOpen}>
+            <button className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md hover:bg-leaf ${bp.hide}`} onClick={() => setMenuOpen((o) => !o)} aria-label={t('menu')} aria-expanded={menuOpen}>
               {menuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
@@ -163,7 +164,10 @@ export default function Layout() {
               {user ? (
                 <button onClick={doLogout} className="rounded-md px-3 py-2 text-start font-bold">{t('auth.logOut')} ({user.displayName})</button>
               ) : (
-                <NavLink to="/login" className={linkClass} onClick={() => setMenuOpen(false)}>{t('auth.logIn')}</NavLink>
+                <>
+                  <NavLink to="/login" className={linkClass} onClick={() => setMenuOpen(false)}>{t('auth.logIn')}</NavLink>
+                  <Link to="/register" onClick={() => setMenuOpen(false)} className="mt-1 rounded-md bg-basil px-4 py-2.5 text-center font-bold text-white hover:bg-basil-dark sm:hidden">{t('auth.signUp')}</Link>
+                </>
               )}
             </div>
           </nav>
